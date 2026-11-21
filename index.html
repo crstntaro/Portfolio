@@ -1,1263 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Cristian Gannaban — Developer & Data Specialist. Building web applications and data systems in Manila.">
-<title>Cristian Gannaban — Developer & Data Specialist</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2313121a'/><text x='50%25' y='57%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='900' font-size='11' fill='%23ff4d52'>CG</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
-<style>
-
-/* ── Tokens ─────────────────────────────── */
-:root {
-  --bg:      #13121a;
-  --surface: #1c1b26;
-  --border:  #252433;
-  --ink:     #f3f0ea;
-  --muted:   #9d98b0;
-  --dim:     #56526a;
-  --line:    #0a0910;
-  --red:     #ff4d52;
-  --green:   #54d98c;
-  --sh:      4px 4px 0 var(--line);
-  --px:      'Press Start 2P', monospace;
-  --ui:      'Inter', system-ui, sans-serif;
-}
-
-/* ── Reset ──────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--ui);
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--ink);
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
-  background-size: 34px 34px;
-  overflow-x: hidden;
-}
-a { text-decoration: none; color: inherit; }
-img { display: block; max-width: 100%; }
-::selection { background: var(--red); color: #fff; }
-*::-webkit-scrollbar { width: 8px; }
-*::-webkit-scrollbar-track { background: var(--bg); }
-*::-webkit-scrollbar-thumb { background: var(--border); }
-*::-webkit-scrollbar-thumb:hover { background: var(--red); }
-
-/* ── Layout ─────────────────────────────── */
-.wrap {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 clamp(20px, 5vw, 72px);
-  position: relative; z-index: 2;
-}
-
-/* ── Tetris background canvas ───────────── */
-#tetris-cv {
-  position: fixed; inset: 0;
-  z-index: 1; pointer-events: none;
-  width: 100%; height: 100%;
-  image-rendering: pixelated;
-  opacity: .18;
-}
-
-/* ── Battle canvas (fixed, flies over cards) */
-#battle-cv {
-  position: fixed; inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  width: 100%; height: 100%;
-  image-rendering: pixelated;
-}
-
-/* ── CRT boot overlay ───────────────────── */
-#crt-boot {
-  position: fixed; inset: 0; z-index: 9000;
-  background: var(--ink);
-  pointer-events: none;
-  animation: crt-boot .55s ease-out forwards;
-}
-@keyframes crt-boot {
-  0%   { clip-path: inset(50% 0 50% 0); opacity: .85; }
-  38%  { clip-path: inset(0% 0 0% 0);   opacity: .85; }
-  78%  { clip-path: inset(0% 0 0% 0);   opacity: .15; }
-  100% { clip-path: inset(0% 0 0% 0);   opacity: 0;   visibility: hidden; }
-}
-
-/* ── Nav ────────────────────────────────── */
-#nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  height: 60px;
-  display: flex; align-items: center;
-  padding: 0 clamp(20px, 5vw, 72px);
-  background: rgba(19,18,26,.94);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  animation: nav-drop .4s .52s both;
-}
-@keyframes nav-drop {
-  from { transform: translateY(-100%); }
-  to   { transform: none; }
-}
-.nav-brand { font-family: var(--px); font-size: 11px; }
-.nav-brand b { color: var(--red); font-weight: 400; }
-.nav-sp { flex: 1; }
-.nav-links { display: flex; align-items: center; gap: 28px; }
-.nav-links a {
-  font-size: 12px; font-weight: 500;
-  letter-spacing: .07em; text-transform: uppercase;
-  color: var(--muted);
-  position: relative;
-  transition: color .18s;
-}
-.nav-links a:hover, .nav-links a.active { color: var(--ink); }
-/* underline draws left-to-right */
-.nav-links a:not(.nav-cta)::after {
-  content: '';
-  position: absolute; bottom: -3px; left: 0;
-  width: 100%; height: 1.5px;
-  background: var(--red);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform .2s;
-}
-.nav-links a:not(.nav-cta):hover::after,
-.nav-links a:not(.nav-cta).active::after { transform: scaleX(1); }
-.nav-cta {
-  padding: 7px 18px;
-  border: 2px solid var(--red);
-  color: var(--red) !important;
-  box-shadow: var(--sh);
-  font-family: var(--px);
-  font-size: 8px !important;
-  letter-spacing: .04em;
-  transition: background .18s, color .18s !important;
-}
-.nav-cta:hover { background: var(--red) !important; color: #fff !important; }
-
-/* ── Hero ───────────────────────────────── */
-#hero {
-  position: relative; z-index: 25; /* above battle canvas */
-  min-height: 100svh;
-  display: flex; align-items: center;
-  background: #080610;
-  overflow: hidden;
-}
-#bg3d {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  image-rendering: pixelated;
-  opacity: .48; z-index: 0;
-}
-.hero-vignette {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse 65% 75% at 50% 50%, transparent 40%, rgba(8,6,16,.65) 100%);
-}
-/* fade hero into the sections below */
-#hero::after {
-  content: '';
-  position: absolute; bottom: 0; left: 0; right: 0;
-  height: 180px;
-  background: linear-gradient(to bottom, transparent, var(--bg));
-  z-index: 1; pointer-events: none;
-}
-.hero-content {
-  position: relative; z-index: 2;
-  padding-top: 100px; padding-bottom: 80px;
-  will-change: transform, opacity;
-  display: flex; flex-direction: column; align-items: center;
-  text-align: center;
-}
-
-/* hero elements cascade in after CRT boot */
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: none; }
-}
-.hero-eyebrow { animation: fade-up .48s .62s both; }
-h1.hero-name  { animation: fade-up .55s .78s both; }
-.hero-desc    { animation: fade-up .48s .96s both; }
-.hero-scroll  { animation: fade-up .4s  1.5s  both; }
-
-.hero-eyebrow {
-  display: flex; align-items: center; gap: 12px;
-  font-size: 12px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
-  color: var(--red);
-  margin-bottom: 22px;
-}
-.hero-eyebrow::before {
-  content: '';
-  display: block; width: 30px; height: 2px;
-  background: var(--red); flex-shrink: 0;
-}
-h1.hero-name {
-  font-family: var(--px);
-  font-size: clamp(2.2rem, 7.2vw, 6.4rem);
-  line-height: 1.18; letter-spacing: -.01em;
-  color: var(--ink);
-  margin-bottom: 26px;
-  text-shadow: 0 2px 28px rgba(8,6,16,.9);
-}
-.hero-desc {
-  font-size: clamp(14px, 1.7vw, 17px);
-  color: rgba(243,240,234,.76);
-  max-width: 440px; line-height: 1.85;
-  margin-bottom: 0;
-  text-shadow: 0 1px 16px rgba(8,6,16,.85);
-}
-
-/* cascading chevron scroll cue */
-.hero-scroll {
-  position: absolute; bottom: 36px; left: 0; right: 0;
-  z-index: 4;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  text-decoration: none;
-  animation: fade-up .4s 1.5s both;
-  color: var(--muted);
-}
-.scroll-label {
-  font-size: 9px; font-weight: 600;
-  letter-spacing: .2em; text-transform: uppercase;
-}
-.scroll-arr {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-}
-.scroll-arr i {
-  display: block; width: 12px; height: 12px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  opacity: 0;
-  animation: arr-wave 1.9s ease-in-out infinite;
-}
-.scroll-arr i:nth-child(1) { animation-delay: 0s; }
-.scroll-arr i:nth-child(2) { animation-delay: .22s; }
-.scroll-arr i:nth-child(3) { animation-delay: .44s; }
-@keyframes arr-wave {
-  0%,100% { opacity: .12; }
-  40%     { opacity: .85; }
-}
-
-/* ── Section base ───────────────────────── */
-section.ms {
-  padding: clamp(72px, 10vw, 120px) 0;
-  border-top: 1px solid var(--border);
-  position: relative;
-  overflow: hidden;
-}
-/* ghost section number watermark */
-section.ms::before {
-  font-family: var(--px);
-  font-size: min(26vw, 360px);
-  line-height: 1;
-  position: absolute; top: -0.05em; right: clamp(-20px, -1vw, 0px);
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255,255,255,.028);
-  pointer-events: none; user-select: none;
-  z-index: 0; white-space: nowrap;
-}
-#work::before   { content: '01'; }
-#about::before  { content: '02'; }
-#contact::before { content: '03'; }
-/* ambient glow per section */
-#work   { background: radial-gradient(ellipse 65% 55% at 88% 65%, rgba(255,77,82,.05) 0%, transparent 65%); }
-#about  { background: radial-gradient(ellipse 55% 65% at 12% 50%, rgba(255,77,82,.044) 0%, transparent 65%); }
-#contact { background: radial-gradient(ellipse 70% 50% at 50% 15%, rgba(255,77,82,.05) 0%, transparent 65%); }
-.sec-head {
-  display: flex; align-items: baseline; gap: 16px;
-  margin-bottom: clamp(36px, 5vw, 58px);
-  overflow: hidden; /* clip for wipe */
-}
-.sec-num {
-  font-family: var(--px); font-size: 9px;
-  color: var(--red); flex-shrink: 0;
-  opacity: 0; transform: translateY(4px);
-  transition: opacity .25s, transform .25s;
-}
-.sec-head--in .sec-num { opacity: 1; transform: none; }
-.sec-title {
-  font-family: var(--px);
-  font-size: clamp(1rem, 2.8vw, 1.8rem);
-  color: var(--ink);
-  /* wipe in from left */
-  clip-path: inset(0 105% 0 0);
-  transition: clip-path .65s .12s cubic-bezier(.16,1,.3,1);
-}
-.sec-head--in .sec-title { clip-path: inset(0 0% 0 0); }
-
-/* ── Scroll reveal — base + per-section ─── */
-.reveal { opacity: 0; }
-
-/* fallback for any reveal without a section override */
-@keyframes card-in {
-  0%   { opacity: 0; transform: translateY(20px); }
-  62%  { opacity: 1; transform: translateY(-4px); }
-  100% { opacity: 1; transform: none; }
-}
-.reveal.vis { animation: card-in .52s var(--d,0s) ease-out both; }
-
-/* Work — horizontal print scan (clip-path wipe, like data streaming in) */
-@keyframes work-print {
-  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
-  14%  { opacity: 1; }
-  100% { clip-path: inset(0 0% 0 0); opacity: 1; }
-}
-.wcard.reveal.vis {
-  animation: work-print .5s var(--d,0s) ease-out both;
-}
-
-/* About — single panel slides in from right */
-@keyframes about-slide {
-  from { opacity: 0; transform: translateX(42px); }
-  to   { opacity: 1; transform: none; }
-}
-.about-grid.reveal.vis {
-  animation: about-slide .58s .04s cubic-bezier(.16,1,.3,1) both;
-}
-
-/* Contact — rises from below, slower settle */
-@keyframes contact-rise {
-  from { opacity: 0; transform: translateY(48px); }
-  to   { opacity: 1; transform: none; }
-}
-.contact-inner.reveal.vis {
-  animation: contact-rise .62s .04s cubic-bezier(.22,1,.36,1) both;
-}
-
-/* ── Work grid ──────────────────────────── */
-.work-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-.wcard {
-  position: relative; overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--sh);
-  padding: 24px 26px 22px;
-  display: flex; flex-direction: column; gap: 12px;
-  transition: transform .14s, border-color .14s, box-shadow .14s;
-}
-/* top edge draws on hover — the key retro micro-interaction */
-.wcard::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: var(--red);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform .22s ease-out;
-}
-.wcard:hover::before { transform: scaleX(1); }
-.wcard:hover {
-  transform: translate(-2px,-2px);
-  border-color: var(--red);
-  box-shadow: 6px 6px 0 var(--line);
-}
-.wcard.feat { grid-column: span 2; }
-
-.wcard-top {
-  display: flex; align-items: center; justify-content: space-between;
-}
-.badge {
-  font-size: 10px; font-weight: 700;
-  letter-spacing: .07em; text-transform: uppercase;
-  padding: 2px 8px; border: 1.5px solid;
-}
-.b-client{ color: #f5a623;       border-color: #f5a623; }
-.b-hack  { color: var(--red);    border-color: var(--red); }
-.b-pers  { color: var(--muted);  border-color: var(--dim); }
-.wcard-n { font-family: var(--px); font-size: 8px; color: var(--dim); }
-.wcard-title { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-.wcard.feat .wcard-title { font-size: 20px; }
-.wcard-desc { font-size: 13px; color: var(--muted); line-height: 1.75; flex: 1; }
-.wcard-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.wtag {
-  font-size: 10px; font-weight: 600;
-  letter-spacing: .05em; text-transform: uppercase;
-  color: var(--dim);
-  padding: 2px 7px;
-  background: rgba(255,255,255,.03);
-  border: 1px solid var(--border);
-}
-.wcard-link {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--red); margin-top: 2px;
-  transition: gap .14s;
-}
-.wcard:hover .wcard-link { gap: 10px; }
-
-/* ── About ──────────────────────────────── */
-.about-grid {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: clamp(36px, 6vw, 80px);
-  align-items: start;
-}
-.about-photo { position: relative; }
-.about-photo img {
-  width: 100%; aspect-ratio: 1; object-fit: cover;
-  filter: grayscale(25%);
-  border: 1px solid var(--border);
-  box-shadow: var(--sh);
-  transition: filter .35s;
-}
-.about-photo:hover img { filter: grayscale(0); }
-/* corner bracket draws in when section enters */
-.about-photo::before {
-  content: '';
-  position: absolute; top: -7px; left: -7px;
-  width: 0; height: 0;
-  border-top: 2px solid var(--red);
-  border-left: 2px solid var(--red);
-  pointer-events: none; z-index: 1;
-  transition: width .45s .42s ease, height .45s .68s ease;
-}
-.about-grid.vis .about-photo::before {
-  width: calc(100% + 7px);
-  height: calc(100% + 7px);
-}
-.about-photo-name {
-  font-family: var(--px); font-size: 8px;
-  color: var(--dim); margin-top: 14px; letter-spacing: .04em;
-}
-.about-body p {
-  font-size: 15px; color: var(--muted);
-  line-height: 1.85; margin-bottom: 14px;
-}
-.about-body p strong { color: var(--ink); font-weight: 600; }
-.skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; margin-bottom: 28px; }
-.stag {
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .05em; text-transform: uppercase;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  background: rgba(255,255,255,.02);
-  transition: border-color .16s, color .16s;
-}
-.stag:hover { border-color: var(--muted); color: var(--ink); }
-.stag.hi { border-color: rgba(255,77,82,.38); color: var(--ink); background: rgba(255,77,82,.06); }
-.cv-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 11px 20px;
-  border: 2px solid var(--border);
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--muted); box-shadow: var(--sh);
-  transition: border-color .16s, color .16s, transform .14s, box-shadow .14s;
-}
-.cv-btn:hover { border-color: var(--ink); color: var(--ink); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--line); }
-
-/* ── Contact ────────────────────────────── */
-.contact-inner { max-width: 600px; }
-.contact-heading {
-  font-family: var(--ui); font-style: italic; font-weight: 700;
-  font-size: clamp(2rem, 5vw, 3.4rem);
-  color: var(--ink); line-height: 1.2; margin-bottom: 18px;
-}
-.contact-heading em { color: var(--red); font-style: normal; }
-.contact-sub {
-  font-size: 15px; color: var(--muted);
-  line-height: 1.85; margin-bottom: 32px; max-width: 420px;
-}
-/* block cursor blink — CSS only, no JS */
-.contact-email {
-  display: inline-block;
-  font-family: var(--px);
-  font-size: clamp(8px, 1.5vw, 11px);
-  color: var(--red); padding: 14px 22px;
-  border: 2px solid var(--red); box-shadow: var(--sh);
-  margin-bottom: 28px; letter-spacing: .04em;
-  transition: background .18s, color .18s;
-}
-.contact-email::after {
-  content: ' █';
-  animation: cur-blink .9s steps(1) infinite;
-  font-size: .88em;
-}
-@keyframes cur-blink { 50%{opacity:0} }
-.contact-email:hover { background: var(--red); color: #fff; }
-.socials { display: flex; gap: 12px; flex-wrap: wrap; }
-.slink {
-  display: flex; align-items: center; gap: 9px;
-  padding: 9px 16px;
-  border: 1px solid var(--border); font-size: 12px; font-weight: 500;
-  color: var(--muted); box-shadow: 3px 3px 0 var(--line);
-  transition: border-color .14s, color .14s, transform .14s, box-shadow .14s;
-}
-.slink:hover { border-color: var(--ink); color: var(--ink); transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--line); }
-.slink svg { width: 15px; height: 15px; flex-shrink: 0; }
-
-/* ── Footer ─────────────────────────────── */
-footer { border-top: 1px solid var(--border); padding: 28px 0; }
-.footer-inner {
-  display: flex; align-items: center;
-  justify-content: space-between; flex-wrap: wrap; gap: 10px;
-}
-.footer-brand { font-family: var(--px); font-size: 9px; color: var(--dim); }
-.footer-brand b { color: var(--red); font-weight: 400; }
-.footer-copy { font-size: 12px; color: var(--dim); }
-
-/* ── Responsive ─────────────────────────── */
-@media (max-width: 960px) {
-  .work-grid { grid-template-columns: repeat(2,1fr); }
-  .wcard.feat { grid-column: span 2; }
-}
-@media (max-width: 640px) {
-  .nav-links { gap: 16px; }
-  .nav-links a:not(.nav-cta) { font-size: 11px; }
-  .work-grid { grid-template-columns: 1fr; }
-  .wcard.feat { grid-column: span 1; }
-  .about-grid { grid-template-columns: 1fr; }
-  .about-photo { max-width: 200px; }
-  h1.hero-name { line-height: 1.28; }
-}
-@media (max-width: 420px) {
-  .nav-links a:not(.nav-cta):not(:last-of-type) { display: none; }
-}
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e9e4da">
+  <script>(()=>{let theme;try{theme=localStorage.getItem('dojo-theme')}catch{}theme=theme==='day'||theme==='night'?theme:matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';document.documentElement.classList.add('dojo-boot');document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme==='night'?'dark':'light'})()</script>
+  <style>
+    .dojo-boot #plain-portfolio { display: none; }
+    .dojo-boot #experience { display: block !important; position: fixed; inset: 0; background: #e9e4da; }
+    .dojo-boot[data-theme="night"] #experience { background: #14202a; color: #f7ebd6; }
+  </style>
+  <meta name="description" content="Cristian Gannaban is a freelance software and web developer in Manila with more than two years of experience building websites and systems for clients.">
+  <title>Cristian Gannaban — Software &amp; Web Developer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23292724'/%3E%3Cpath d='M10 19h28M14 20v18m20-18v18M8 15l16-6 16 6' stroke='%23e9e4da' stroke-width='3' fill='none'/%3E%3Ccircle cx='35' cy='9' r='4' fill='%23b74334'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/zen-old-mincho-500.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/zen-kaku-gothic-new-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/kaushan-script-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/reading-dojo-ink.jpg" as="image" fetchpriority="low">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/fonts/dojo-type.css">
+  <link rel="stylesheet" href="assets/project-demos.css">
+  <link rel="stylesheet" href="assets/dojo.css">
+  <link rel="stylesheet" href="assets/dojo-content.css">
+  <link rel="stylesheet" href="assets/dojo-night.css">
+  <link rel="stylesheet" href="assets/portfolio.css">
+  <link rel="stylesheet" href="assets/text-edition.css">
+  <script type="module">
+    import('./script.js').catch(error => {
+      document.documentElement.classList.remove('dojo-boot', 'dojo-app');
+      document.querySelector('#experience').hidden = true;
+      document.querySelector('#plain-portfolio').hidden = false;
+      console.error(error);
+    });
+  </script>
 </head>
 <body>
-
-<!-- CRT boot flash -->
-<div id="crt-boot" aria-hidden="true"></div>
-
-<!-- Tetris background — fixed, behind all section content -->
-<canvas id="tetris-cv" aria-hidden="true"></canvas>
-
-<!-- Battle canvas — fixed, flies over portfolio section -->
-<canvas id="battle-cv" aria-hidden="true"></canvas>
-
-<!-- ══ NAV ══ -->
-<nav id="nav">
-  <a href="#" class="nav-brand">CG<b>.</b></a>
-  <div class="nav-sp"></div>
-  <div class="nav-links">
-    <a href="#work">Work</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-    <a href="mailto:cristian.gannaban24@gmail.com" class="nav-cta">Hire Me</a>
-  </div>
-</nav>
-
-<!-- ══ HERO ══ -->
-<section id="hero">
-  <canvas id="bg3d" aria-hidden="true"></canvas>
-  <div class="hero-vignette" aria-hidden="true"></div>
-  <div class="hero-content wrap">
-    <p class="hero-eyebrow">Developer &amp; Data Specialist</p>
-    <h1 class="hero-name">CRISTIAN<br>GANNABAN</h1>
-    <p class="hero-desc">Building production-ready web apps and data tools.<br>Based in Manila, available worldwide.</p>
-  </div>
-  <a href="#work" class="hero-scroll" aria-label="Scroll to work">
-    <span class="scroll-label">scroll</span>
-    <span class="scroll-arr"><i></i><i></i><i></i></span>
-  </a>
-</section>
-
-<!-- ══ WORK ══ -->
-<section id="work" class="ms">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">01</span>
-      <h2 class="sec-title">Work</h2>
-    </div>
-    <div class="work-grid">
-
-      <article class="wcard feat reveal" style="--d:.04s">
-        <div class="wcard-top">
-          <span class="wcard-n">★</span>
-        </div>
-        <div class="wcard-title">Nippon Hasha Survey</div>
-        <p class="wcard-desc">Full-stack survey platform built for a real company — handling real data every day.</p>
-        <div class="wcard-tags">
-          <span class="wtag">Full Stack</span><span class="wtag">JavaScript</span>
-          <span class="wtag">SQL</span><span class="wtag">Auth</span>
-        </div>
-        <a href="https://survey.nipponhasha.com" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.09s">
-        <div class="wcard-top">
-          <span class="wcard-n">07</span>
-        </div>
-        <div class="wcard-title">CG.dev</div>
-        <p class="wcard-desc">Document management app for freelancers — quotations, invoices, proposals. Auth, activity tracking, import/export.</p>
-        <div class="wcard-tags">
-          <span class="wtag">JavaScript</span><span class="wtag">Web App</span>
-          <span class="wtag">UI/UX</span><span class="wtag">Auth</span>
-        </div>
-        <a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.14s">
-        <div class="wcard-top">
-          <span class="badge b-client">Client</span>
-          <span class="wcard-n">01</span>
-        </div>
-        <div class="wcard-title">Twistara</div>
-        <p class="wcard-desc">E-commerce platform commissioned and delivered for a client. Products, cart, checkout — built to convert.</p>
-        <div class="wcard-tags">
-          <span class="wtag">HTML</span><span class="wtag">CSS</span><span class="wtag">JavaScript</span>
-        </div>
-        <a href="https://crstntaro.github.io/Twistara" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.19s">
-        <div class="wcard-top">
-          <span class="badge b-client">Client</span>
-          <span class="wcard-n">02</span>
-        </div>
-        <div class="wcard-title">Bambrella</div>
-        <p class="wcard-desc">Commissioned e-commerce storefront for a small business. Polished design, delivered to spec.</p>
-        <div class="wcard-tags">
-          <span class="wtag">HTML</span><span class="wtag">CSS</span><span class="wtag">JavaScript</span>
-        </div>
-        <a href="https://crstntaro.github.io/Bambrella" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.24s">
-        <div class="wcard-top">
-          <span class="badge b-hack">Hackathon</span>
-          <span class="wcard-n">03</span>
-        </div>
-        <div class="wcard-title">BoneAppetite</div>
-        <p class="wcard-desc">Dog-friendly restaurant locator built under hackathon pressure. Real-time maps via Leaflet + Google Maps API.</p>
-        <div class="wcard-tags">
-          <span class="wtag">JavaScript</span><span class="wtag">Leaflet</span><span class="wtag">Maps API</span>
-        </div>
-        <a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.29s">
-        <div class="wcard-top">
-          <span class="badge b-client">Client</span>
-          <span class="wcard-n">04</span>
-        </div>
-        <div class="wcard-title">Navitas</div>
-        <p class="wcard-desc">Company portfolio site for a freelance client. Clean, professional, delivered to spec.</p>
-        <div class="wcard-tags">
-          <span class="wtag">HTML</span><span class="wtag">CSS</span>
-        </div>
-        <a href="https://crstntaro.github.io/navitas" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.34s">
-        <div class="wcard-top">
-          <span class="badge b-pers">Personal</span>
-          <span class="wcard-n">05</span>
-        </div>
-        <div class="wcard-title">Wordle Clone</div>
-        <p class="wcard-desc">Faithful recreation of the viral word game, built from scratch in pure JavaScript — zero libraries.</p>
-        <div class="wcard-tags">
-          <span class="wtag">JavaScript</span><span class="wtag">Game Dev</span>
-        </div>
-        <a href="https://crstntaro.github.io/wordle-clone" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-      <article class="wcard reveal" style="--d:.39s">
-        <div class="wcard-top">
-          <span class="badge b-pers">Personal</span>
-          <span class="wcard-n">06</span>
-        </div>
-        <div class="wcard-title">Pixel Art Board</div>
-        <p class="wcard-desc">Collaborative 16×16 pixel canvas. Visitors draw and leave a mark — a small social experiment.</p>
-        <div class="wcard-tags">
-          <span class="wtag">JavaScript</span><span class="wtag">Interactive</span>
-        </div>
-        <a href="https://crstntaro.github.io/pixel-art-wall" target="_blank" rel="noopener" class="wcard-link">Visit Project ↗</a>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══ ABOUT ══ -->
-<section id="about" class="ms">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">02</span>
-      <h2 class="sec-title">About</h2>
-    </div>
-    <div class="about-grid reveal">
-      <div>
-        <div class="about-photo">
-          <img src="taro.jpg" alt="Cristian Gannaban" loading="lazy">
-        </div>
-        <p class="about-photo-name">Cristian Gannaban</p>
+  <a class="skip-link" href="#plain-portfolio" id="skip-content">Read the portfolio</a>
+  <div class="experience" id="experience" role="main" aria-label="The dojo portfolio" hidden>
+    <div class="scene-backdrop" aria-hidden="true"></div>
+    <canvas id="dojo-canvas" aria-label="An explorable Japanese dojo with sakura trees, a stone approach, sliding doors, and a furnished interior."></canvas>
+    <div class="scene-tone" aria-hidden="true"></div>
+    <div class="arrival-mist" aria-hidden="true"></div>
+    <header class="portfolio-header">
+      <a class="portfolio-signature" href="#garden" data-destination="garden" aria-label="Cristian Gannaban, back to courtyard">CG<span>.</span></a>
+      <details class="portfolio-directory" id="dojo-directory" hidden>
+        <summary>Sections</summary>
+        <nav id="dojo-navigation" aria-label="Portfolio sections">
+          <a href="#about" data-destination="about">About</a>
+          <a href="#work" data-destination="work">Work</a>
+          <a href="#practice" data-destination="practice">Skills</a>
+          <a href="#contact" data-destination="contact">Contact</a>
+          <a href="#ink" data-destination="ink">Ink desk</a>
+        </nav>
+      </details>
+      <div class="scene-tools">
+        <a href="#dojo" id="room-overview" data-destination="hub" hidden>Room view</a>
       </div>
-      <div class="about-body">
-        <p>Developer based in Manila. Background in web development and data science. I care about whether things work <strong>well</strong> — not just whether they work.</p>
-        <p>Shipped e-commerce platforms for real clients, <strong>production systems in active use</strong>, and tools built under hackathon pressure. 2+ years building things that ship.</p>
-        <p>I respond within 24 hours and I'll give you a straight answer about what your project actually needs.</p>
-        <div class="skills">
-          <span class="stag hi">Python</span>
-          <span class="stag hi">JavaScript</span>
-          <span class="stag hi">SQL</span>
-          <span class="stag">HTML / CSS</span>
-          <span class="stag">Java</span>
-          <span class="stag">R</span>
-          <span class="stag hi">Full Stack</span>
-          <span class="stag">Data Science</span>
-          <span class="stag">REST APIs</span>
-          <span class="stag">UI / UX</span>
-          <span class="stag">Statistics</span>
+    </header>
+
+    <section class="courtyard-title" id="introduction" aria-labelledby="intro-title" hidden>
+      <h1 id="intro-title" tabindex="-1">Cristian Gannaban</h1>
+      <p class="courtyard-role">Software &amp; Web Developer</p>
+    </section>
+    <a href="#dojo" class="scene-link courtyard-enter" id="enter-dojo" data-destination="hub" hidden><span>Enter the dojo</span></a>
+    <a href="#pond" id="pond-link" class="scene-link pond-link" data-destination="pond" hidden><span>Koi pond</span></a>
+    <button type="button" id="theme-toggle" class="scene-link lamp-link" data-theme-toggle aria-label="Switch to night mode" aria-pressed="false" hidden><span class="lamp-mark" aria-hidden="true"></span></button>
+    <div class="read-shortcut" id="read-shortcut" hidden><p>Want to get straight to the point?</p><button type="button" id="open-text-edition">Read the portfolio</button></div>
+    <nav class="room-locations" id="room-locations" aria-label="Locations in the dojo" hidden>
+      <a href="#about" class="scene-link" data-destination="about" aria-label="About, at the portrait"><span>About</span><small>Portrait</small></a>
+      <a href="#work" class="scene-link" data-destination="work" aria-label="Work, at the project wall"><span>Work</span><small>Project wall</small></a>
+      <a href="#practice" class="scene-link" data-destination="practice" aria-label="Skills, at the training rack"><span>Skills</span><small>Training rack</small></a>
+      <a href="#contact" class="scene-link" data-destination="contact" aria-label="Contact, at the writing desk"><span>Contact</span><small>Writing desk</small></a>
+      <a href="#ink" class="scene-link" data-destination="ink" aria-label="Ink desk, at the calligraphy shelf"><span>Ink desk</span><small>Calligraphy shelf</small></a>
+    </nav>
+    <div class="pond-tools" id="pond-caption" hidden>
+      <a href="#garden" data-destination="garden" class="scene-link pond-return"><span>Courtyard</span></a>
+      <button type="button" id="pond-ripple" class="scene-link pond-ripple" aria-label="Make a ripple in the koi pond"><span>Make a ripple</span></button>
+    </div>
+    <button type="button" class="skip-motion" id="skip-flight" hidden>Skip movement</button>
+    <p class="look-guide" id="look-guide" hidden>Look around the room.<br>Drag to turn, or choose an object to explore.</p>
+    <button class="reset-view" id="reset-view" type="button" hidden>Center view</button>
+    <p class="sr-only" id="room-keyboard">Use the arrow keys to look around, Home to center the view, and Enter to greet the Shiba when it’s in view.</p>
+
+    <section class="interior-panel" id="interior-panel" aria-label="Portfolio information" hidden>
+      <div class="scroll-paper" aria-hidden="true"></div>
+      <div class="scroll-roller scroll-roller-top" aria-hidden="true"></div>
+      <div class="interior-content" id="interior-content"></div>
+      <div class="scroll-roller scroll-roller-bottom" aria-hidden="true"></div>
+    </section>
+    <div id="sakura-fall" aria-hidden="true"></div>
+    <p class="sr-only" id="scene-announcement" role="status" aria-live="polite"></p>
+  </div>
+
+  <main class="plain-portfolio" id="plain-portfolio" tabindex="-1">
+    <div class="reading-nav">
+      <a class="reading-monogram" href="#plain-home" aria-label="Cristian Gannaban, top of portfolio">CG<span>.</span></a>
+      <nav aria-label="Portfolio content">
+        <a href="#plain-about">About</a><a href="#plain-work">Work</a><a href="#plain-skills">Skills</a><a href="#plain-contact">Contact</a>
+      </nav>
+      <button type="button" id="return-experience" hidden>Back to the dojo <span aria-hidden="true">↗</span></button>
+    </div>
+    <header class="reading-hero" id="plain-home" data-reading-page>
+      <div class="reading-hero-copy">
+        <p class="reading-eyebrow">Freelance software &amp; web developer</p>
+        <h1><span class="reading-name-line">Cristian</span><span class="reading-name-line">Gannaban<span>.</span></span></h1>
+        <p class="reading-lead">I build websites, applications, and software systems around the work my clients need to get done.</p>
+        <p class="reading-location">Based in Manila · Available worldwide</p>
+        <div class="reading-links"><a class="reading-primary" href="#plain-work">Explore my work <span aria-hidden="true">→</span></a><a href="mailto:cristian.gannaban24@gmail.com">Hire me <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </header>
+    <section id="plain-about" class="reading-about" data-reading-page>
+      <figure class="reading-portrait"><img src="taro.jpg" width="1024" height="1014" alt="Cristian Gannaban, smiling in a barong." loading="lazy"></figure>
+      <div class="reading-bio"><div class="reading-section-head"><h2>About me</h2></div>
+        <p>I’m a freelance software and web developer based in Manila. For more than two years, I’ve been building websites and software systems tailored to clients, including commissioned storefronts and a restaurant survey system that’s still in use.</p>
+        <p>I work across the interface, application logic, and database. I start by making the client’s workflow reliable, from collecting survey responses to completing checkout. Then I refine the layout and visual details to fit the client’s brand and preferences.</p>
+        <div class="reading-about-links">
+          <a class="reading-cv" href="mailto:cristian.gannaban24@gmail.com?subject=CV%20request">Request my CV <span aria-hidden="true">↗</span></a>
+          <a class="reading-cv" href="https://open.spotify.com/user/12142799692" target="_blank" rel="noopener noreferrer">Find me on Spotify <span aria-hidden="true">↗</span></a>
         </div>
-        <a href="GANNABAN-CV.pdf" download class="cv-btn">↓ Download CV</a>
+        <a class="reading-next" href="#plain-work">See my work <span aria-hidden="true">→</span></a>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══ CONTACT ══ -->
-<section id="contact" class="ms">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-num">03</span>
-      <h2 class="sec-title">Contact</h2>
-    </div>
-    <div class="contact-inner reveal">
-      <h3 class="contact-heading">Got a project?<br><em>Let's talk.</em></h3>
-      <p class="contact-sub">No commitment. Tell me what you're building and I'll give you an honest take on what it takes.</p>
-      <a href="mailto:cristian.gannaban24@gmail.com" class="contact-email">cristian.gannaban24@gmail.com</a>
-      <div class="socials">
-        <a href="https://github.com/crstntaro" target="_blank" rel="noopener" class="slink">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013 0c2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.83.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          GitHub
-        </a>
-        <a href="https://linkedin.com/in/crstntaro" target="_blank" rel="noopener" class="slink">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.26 2.37 4.26 5.45v6.29zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45C23.21 24 24 23.23 24 22.27V1.73C24 .77 23.21 0 22.22 0z"/></svg>
-          LinkedIn
-        </a>
-        <a href="https://facebook.com/crstntaro" target="_blank" rel="noopener" class="slink">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
-          Facebook
-        </a>
+    </section>
+    <section id="plain-work" data-reading-page><div class="reading-section-head"><h2>Selected work</h2><p>Client deliveries, applications, and browser experiments.</p></div><div class="plain-projects">
+      <article><img src="assets/project-previews/nippon.jpg" width="1280" height="800" alt="Nippon Hasha Survey landing page" loading="lazy" decoding="async"><p class="project-category">Client · Full stack</p><h3>Nippon Hasha Survey</h3><p>Built a full-stack customer survey in active use, connecting authenticated access and response collection to a SQL-backed system.</p><p class="project-tools">JavaScript · SQL · Authentication</p><a href="https://survey.nipponhasha.com" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/cgdev.jpg" width="1280" height="800" alt="CG.dev landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Web application</p><h3>CG.dev</h3><p>A document system for freelancers to manage quotations, invoices, and proposals, with sign-in, activity tracking, and import/export.</p><p class="project-tools">JavaScript · UI/UX · Authentication</p><a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/bone.jpg" width="1280" height="800" alt="BoneAppetite landing page" loading="lazy" decoding="async"><p class="project-category">Hackathon · Maps</p><h3>BoneAppetite</h3><p>A map-based restaurant locator built under a hackathon deadline that helps users find dog-friendly places nearby.</p><p class="project-tools">JavaScript · Leaflet · Google Maps API</p><a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/twistara.jpg" width="1280" height="800" alt="Twistara landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Twistara</h3><p>Commissioned storefront that takes shoppers from product browsing through cart and checkout.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Twistara" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/bambrella.jpg" width="1280" height="800" alt="Bambrella landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Bambrella</h3><p>A small-business storefront built around the client’s product and branding requirements.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Bambrella" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/navitas.jpg" width="1280" height="800" alt="Navitas landing page" loading="lazy" decoding="async"><p class="project-category">Freelance · Company site</p><h3>Navitas</h3><p>A company portfolio built for a freelance client to present their services and work.</p><p class="project-tools">HTML · CSS</p><a href="https://crstntaro.github.io/navitas" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/wordle.jpg" width="1280" height="800" alt="Wordle Clone landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Browser game</p><h3>Wordle Clone</h3><p>A five-letter word game implemented from scratch in plain JavaScript.</p><p class="project-tools">JavaScript</p><a href="https://crstntaro.github.io/wordle-clone" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+      <article><img src="assets/project-previews/pixel.jpg" width="1280" height="800" alt="Pixel Art Board landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Interactive</p><h3>Pixel Art Board</h3><p>A shared 16 × 16 canvas where visitors can draw and leave a mark.</p><p class="project-tools">JavaScript</p><a href="https://crstntaro.github.io/pixel-art-wall" target="_blank" rel="noopener noreferrer">Visit project ↗</a></article>
+    </div><a class="reading-next" href="#plain-skills">Explore my skills <span aria-hidden="true">→</span></a></section>
+    <section id="plain-skills" data-reading-page>
+      <div class="reading-section-head"><h2>Skills</h2><p>I work across the interface, application logic, and database.</p></div>
+      <div class="reading-skills">
+        <article><h3>Interfaces</h3><p>I build responsive websites and applications, including product catalogs, forms, and map-based search.</p><p class="reading-tools">HTML · CSS · JavaScript · UI/UX</p></article>
+        <article><h3>Application logic</h3><p>I connect sign-in, application workflows, and databases. The Nippon Hasha survey is an example of my full-stack work.</p><p class="reading-tools">JavaScript · Java · SQL · REST APIs</p></article>
+        <article><h3>Data</h3><p>My data science background helps me build systems that collect usable data and answer practical questions.</p><p class="reading-tools">Python · R · SQL · Statistics</p></article>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══ FOOTER ══ -->
-<footer>
-  <div class="wrap footer-inner">
-    <div class="footer-brand">CG<b>.</b> — Cristian Gannaban</div>
-    <div class="footer-copy">© 2026 · Manila, PH</div>
-  </div>
-</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-/* ── Warp-stars hero scene ───────────────────────────────────────── */
-(function(){
-  const COL={bg:0x080610,red:0xff4d52,cyan:0x00f5d4,white:0xf3f0ea};
-  const PIX=5,N=420;
-  let R,scene,cam,clock,planet,rings=[],asteroids=[],warp,ok=false;
-  const sv=[];
-
-  function init(){
-    const cv=document.getElementById('bg3d');
-    if(!cv||typeof THREE==='undefined')return fb(cv);
-    try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power'});}
-    catch(e){return fb(cv);}
-    scene=new THREE.Scene();
-    scene.background=new THREE.Color(COL.bg);
-    scene.fog=new THREE.FogExp2(COL.bg,.006);
-    cam=new THREE.PerspectiveCamera(72,1,.1,240);
-    cam.position.set(0,0,10);cam.lookAt(0,0,0);
-    scene.add(new THREE.AmbientLight(0x221133,.7));
-    const k=new THREE.DirectionalLight(COL.red,.85);k.position.set(6,4,6);scene.add(k);
-    const f=new THREE.DirectionalLight(COL.cyan,.28);f.position.set(-5,-3,-6);scene.add(f);
-    /* warp stars */
-    const sG=new THREE.BufferGeometry();
-    const sP=new Float32Array(N*3);
-    for(let i=0;i<N;i++){
-      const r=1+Math.random()*70,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
-      sP[i*3]=r*Math.sin(ph)*Math.cos(th);
-      sP[i*3+1]=r*Math.sin(ph)*Math.sin(th)*.55;
-      sP[i*3+2]=-Math.random()*130;
-      sv.push(.22+Math.random()*.52);
-    }
-    sG.setAttribute('position',new THREE.BufferAttribute(sP,3));
-    warp=new THREE.Points(sG,new THREE.PointsMaterial({color:COL.white,size:.16,sizeAttenuation:true}));
-    scene.add(warp);
-    /* planet */
-    const pG=new THREE.IcosahedronGeometry(14,1);
-    planet=new THREE.Mesh(pG,new THREE.MeshStandardMaterial({color:0x1a0824,flatShading:true,roughness:1}));
-    planet.position.set(-32,14,-70);scene.add(planet);
-    planet.add(new THREE.LineSegments(new THREE.EdgesGeometry(pG),new THREE.LineBasicMaterial({color:COL.red,transparent:true,opacity:.2})));
-    /* rings */
-    [[3.2,.06,COL.red,Math.PI*.35,0],[2.0,.06,COL.cyan,-Math.PI*.25,1]].forEach(([r,t,c,rx,i])=>{
-      const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,52),new THREE.MeshBasicMaterial({color:c,wireframe:true}));
-      m.rotation.x=rx;m.position.set(0,0,-4);m.userData={sp:.28+i*.18};
-      scene.add(m);rings.push(m);
-    });
-    /* asteroids */
-    const ac=[0xff4d52,0x2a2838,0x3b3950,0x00f5d4,0x201f2b];
-    for(let i=0;i<16;i++){
-      const s=.14+Math.random()*.42;
-      const aG=new THREE.IcosahedronGeometry(s,0);
-      const a=new THREE.Mesh(aG,new THREE.MeshStandardMaterial({color:ac[i%ac.length],flatShading:true,roughness:.9}));
-      a.position.set((Math.random()-.5)*46,(Math.random()-.5)*26,-3-Math.random()*22);
-      a.userData={vx:(Math.random()-.5)*.022,vz:.016+Math.random()*.022,rx:(Math.random()-.5)*.038,ry:(Math.random()-.5)*.028};
-      a.add(new THREE.LineSegments(new THREE.EdgesGeometry(aG),new THREE.LineBasicMaterial({color:i%4===3?COL.cyan:COL.white,transparent:true,opacity:.5})));
-      scene.add(a);asteroids.push(a);
-    }
-    ok=true;window.addEventListener('resize',resize);resize();clock=new THREE.Clock();loop();
-  }
-
-  function resize(){
-    if(!ok)return;
-    const w=window.innerWidth,h=window.innerHeight;
-    R.setPixelRatio(1);R.setSize(Math.max(1,Math.floor(w/PIX)),Math.max(1,Math.floor(h/PIX)),false);
-    R.domElement.style.width=w+'px';R.domElement.style.height=h+'px';
-    cam.aspect=w/h;cam.updateProjectionMatrix();
-  }
-
-  function loop(){
-    requestAnimationFrame(loop);
-    const t=clock.getElapsedTime();
-    const p=warp.geometry.attributes.position.array;
-    for(let i=0;i<N;i++){
-      p[i*3+2]+=sv[i];
-      if(p[i*3+2]>14){
-        const r=1+Math.random()*65,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
-        p[i*3]=r*Math.sin(ph)*Math.cos(th);
-        p[i*3+1]=r*Math.sin(ph)*Math.sin(th)*.55;
-        p[i*3+2]=-120;
-      }
-    }
-    warp.geometry.attributes.position.needsUpdate=true;
-    planet.rotation.y=t*.038;
-    rings.forEach((r,i)=>{r.rotation.y=t*r.userData.sp*(i?-1:1);r.rotation.x+=.003*(i?-1:1);r.position.y=Math.sin(t*.4+i)*.35;});
-    asteroids.forEach(a=>{a.rotation.x+=a.userData.rx;a.rotation.y+=a.userData.ry;a.position.x+=a.userData.vx;a.position.z+=a.userData.vz;if(a.position.z>12)a.position.set((Math.random()-.5)*46,(Math.random()-.5)*26,-24);});
-    cam.position.x=Math.sin(t*.07)*1.4;cam.position.y=Math.cos(t*.055)*.5;cam.lookAt(0,0,0);
-    R.render(scene,cam);
-  }
-
-  function fb(cv){
-    if(cv)cv.style.display='none';
-    const h=document.getElementById('hero');
-    if(h)h.style.background='radial-gradient(ellipse 80% 60% at 50% 40%,#1a0824 0%,#080610 70%)';
-  }
-  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
-})();
-
-/* ── Battle system — ambient retro dogfight ──────────────────────── */
-(function(){
-  const CV=document.getElementById('battle-cv');
-  if(!CV)return;
-  const CTX=CV.getContext('2d');
-  let W=0,H=0;
-  function resize(){W=CV.width=window.innerWidth;H=CV.height=window.innerHeight;}
-  window.addEventListener('resize',resize);resize();
-
-  const P=1.9;
-
-  function drawJet(ctx,x,y,angle,team){
-    const body=team===0?'#ff4d52':'#00f5d4';
-    const wing=team===0?'#cc3d42':'#00c4aa';
-    const flame=team===0?'#ffce54':'#54d98c';
-    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-    ctx.fillStyle=flame;
-    ctx.fillRect(-P*5.5,-P*.55,P*2.2,P*1.1);
-    ctx.fillStyle='rgba(255,255,255,.4)';
-    ctx.fillRect(-P*4.8,-P*.28,P*.9,P*.56);
-    ctx.fillStyle=body;
-    ctx.fillRect(-P*3.2,-P,P*5.8,P*2);
-    ctx.fillRect(P*2.6,-P*.48,P*1.8,P*.96);
-    ctx.fillStyle=wing;
-    ctx.fillRect(-P*2.5,-P*3.1,P*3.5,P*2.1);
-    ctx.fillRect(-P*2.5,P*1.0,P*3.5,P*2.1);
-    ctx.fillStyle=body;
-    ctx.fillRect(-P*3.4,-P*1.8,P*.65,P*.8);
-    ctx.fillRect(-P*3.4,P*1.0,P*.65,P*.8);
-    ctx.fillStyle='rgba(180,225,255,.88)';
-    ctx.fillRect(P*.1,-P*.42,P*.8,P*.84);
-    ctx.restore();
-  }
-
-  function drawBullet(ctx,b){
-    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.angle);
-    ctx.fillStyle=b.team===0?'rgba(255,77,82,.22)':'rgba(0,245,212,.22)';
-    ctx.fillRect(-8,-2.2,16,4.4);
-    ctx.fillStyle=b.team===0?'#ff4d52':'#00f5d4';
-    ctx.fillRect(-5,-1.1,10,2.2);
-    ctx.fillStyle='#fff';ctx.fillRect(3.5,-.7,3,1.4);
-    ctx.restore();
-  }
-
-  function mkExp(x,y,team){
-    const col=team===0?'#ff4d52':'#00f5d4';
-    const wing=team===0?'#cc3d42':'#00c4aa';
-    const flame=team===0?'#ffce54':'#54d98c';
-    // Chunks mirror the jet's actual pixel parts
-    const chunkDefs=[
-      {w:P*5.8,h:P*2,  c:col},
-      {w:P*3.5,h:P*2.1,c:wing},
-      {w:P*3.5,h:P*2.1,c:wing},
-      {w:P*1.8,h:P*.96,c:col},
-      {w:P*.65,h:P*.8, c:flame},
-      {w:P*.65,h:P*.8, c:flame},
-      {w:P*.8, h:P*.84,c:'rgba(180,225,255,.9)'},
-    ];
-    const chunks=chunkDefs.map(d=>{
-      const a=Math.random()*Math.PI*2;
-      const spd=1.6+Math.random()*3.4;
-      return{...d,x:0,y:0,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,
-        rot:Math.random()*Math.PI*2,vrot:(Math.random()-.5)*.28};
-    });
-    const sparks=Array.from({length:16},()=>({
-      x:0,y:0,vx:(Math.random()-.5)*7.5,vy:(Math.random()-.5)*7.5,
-      c:Math.random()>.45?col:flame,s:P*(1+~~(Math.random()*2)),
-    }));
-    return{x,y,team,f:0,chunks,sparks};
-  }
-
-  function drawExp(ctx,e){
-    const LIFE=52;
-    const t=e.f/LIFE;
-    // Stepped opacity — retro feel
-    const a=t<.2?1:t<.45?.72:t<.7?.42:t<.9?.2:0;
-    if(a<=0)return;
-    const col=e.team===0?'#ff4d52':'#00f5d4';
-    const flame=e.team===0?'#ffce54':'#54d98c';
-    ctx.save();
-    // White flash square — first 4 frames
-    if(e.f<5){
-      ctx.globalAlpha=1-e.f/5;
-      ctx.fillStyle='#fff';
-      const fs=P*9;ctx.fillRect(e.x-fs*.5,e.y-fs*.5,fs,fs);
-    }
-    // Pixel shockwave ring (8-dot circle expanding)
-    if(e.f<22){
-      const ra=1-e.f/22;ctx.globalAlpha=ra;
-      const rr=e.f*3.8;
-      for(let i=0;i<8;i++){
-        const ang=(i/8)*Math.PI*2;
-        ctx.fillStyle=i%2===0?col:flame;
-        ctx.fillRect(e.x+Math.cos(ang)*rr-2,e.y+Math.sin(ang)*rr-2,4,4);
-      }
-    }
-    // Debris chunks (tumbling pixel blocks)
-    ctx.globalAlpha=a;
-    e.chunks.forEach(ch=>{
-      ctx.save();
-      ctx.translate(e.x+ch.x,e.y+ch.y);ctx.rotate(ch.rot);
-      ctx.fillStyle=ch.c;
-      ctx.fillRect(-ch.w*.5,-ch.h*.5,ch.w,ch.h);
-      ctx.restore();
-    });
-    // Pixel sparks
-    e.sparks.forEach(sp=>{
-      ctx.fillStyle=sp.c;ctx.globalAlpha=a*.9;
-      ctx.fillRect(e.x+sp.x-sp.s*.5,e.y+sp.y-sp.s*.5,sp.s,sp.s);
-    });
-    ctx.restore();
-  }
-
-  /* angle pools: red goes mostly right, cyan mostly left */
-  const ANG={
-    0:[0,.32,-.32,.52,-.52,Math.PI/4,-Math.PI/4],
-    1:[Math.PI,Math.PI+.32,Math.PI-.32,Math.PI+.52,Math.PI-.52,Math.PI*3/4,-Math.PI*3/4]
-  };
-
-  class Ship{
-    constructor(team,init){this.team=team;this.init=init;this.spawn();}
-    spawn(){
-      const pool=ANG[this.team];
-      this.angle=pool[~~(Math.random()*pool.length)]+(Math.random()-.5)*.18;
-      this.speed=1.1+Math.random()*1.5;
-      this.vx=Math.cos(this.angle)*this.speed;
-      this.vy=Math.sin(this.angle)*this.speed;
-      const m=80;
-      if(this.init){
-        this.x=m+Math.random()*(W-m*2);this.y=m+Math.random()*(H-m*2);
-      } else {
-        if(Math.abs(this.vx)>=Math.abs(this.vy)){
-          this.x=this.vx>0?-m:W+m;this.y=m+Math.random()*(H-m*2);
-        } else {
-          this.y=this.vy>0?-m:H+m;this.x=m+Math.random()*(W-m*2);
-        }
-      }
-      this.px=-Math.sin(this.angle);this.py=Math.cos(this.angle);
-      this.wA=6+Math.random()*14;this.wF=.012+Math.random()*.018;
-      this.wT=Math.random()*Math.PI*2;
-      this.cd=42+~~(Math.random()*56);this.hp=2;this.alive=true;
-    }
-    update(bullets,exps){
-      if(!this.alive)return;
-      this.wT+=this.wF;
-      const w=Math.sin(this.wT)*this.wA*.055;
-      this.x+=this.vx+this.px*w;this.y+=this.vy+this.py*w;
-      const m=90;
-      if(this.x>W+m||this.x<-m||this.y>H+m||this.y<-m)this.spawn();
-      if(--this.cd<=0){
-        bullets.push({
-          x:this.x+Math.cos(this.angle)*22,
-          y:this.y+Math.sin(this.angle)*22,
-          vx:Math.cos(this.angle)*7.2,vy:Math.sin(this.angle)*7.2,
-          angle:this.angle,team:this.team,alive:true
-        });
-        this.cd=42+~~(Math.random()*55);
-      }
-    }
-    hit(exps){
-      if(!this.alive)return;
-      if(--this.hp<=0){
-        this.alive=false;
-        exps.push(mkExp(this.x,this.y,this.team));
-        setTimeout(()=>this.spawn(),1600+Math.random()*2200);
-      }
-    }
-    draw(ctx){
-      if(this.alive)drawJet(ctx,Math.round(this.x),Math.round(this.y),this.angle,this.team);
-    }
-  }
-
-  const ships=[
-    new Ship(0,true),new Ship(0,true),new Ship(0,true),
-    new Ship(1,true),new Ship(1,true),new Ship(1,true),
-  ];
-  let bullets=[],exps=[];
-
-  (function loop(){
-    requestAnimationFrame(loop);
-    CTX.clearRect(0,0,W,H);
-    bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30)b.alive=false;});
-    bullets.forEach(b=>{
-      if(!b.alive)return;
-      ships.forEach(s=>{
-        if(!s.alive||s.team===b.team)return;
-        if(Math.abs(b.x-s.x)<20&&Math.abs(b.y-s.y)<15){b.alive=false;s.hit(exps);}
-      });
-    });
-    ships.forEach(s=>s.update(bullets,exps));
-    exps.forEach(e=>{
-      e.f++;
-      e.chunks.forEach(ch=>{ch.x+=ch.vx;ch.y+=ch.vy;ch.vx*=.91;ch.vy=ch.vy*.91+.06;ch.rot+=ch.vrot;});
-      e.sparks.forEach(sp=>{sp.x+=sp.vx;sp.y+=sp.vy;sp.vx*=.86;sp.vy*=.86;});
-    });
-    bullets=bullets.filter(b=>b.alive);
-    if(bullets.length>60)bullets.splice(0,bullets.length-60);
-    exps=exps.filter(e=>e.f<52);
-    exps.forEach(e=>drawExp(CTX,e));
-    bullets.forEach(b=>drawBullet(CTX,b));
-    ships.forEach(s=>s.draw(CTX));
-  })();
-})();
-
-/* ── Tetris background ───────────────────────────────────────────── */
-(function(){
-  const cv=document.getElementById('tetris-cv');
-  if(!cv)return;
-  const ctx=cv.getContext('2d');
-  const CELL=24,GAP=2;
-  let W,H,COLS,ROWS,grid=[],active=[];
-
-  const SHAPES=[
-    [[0,0],[1,0],[2,0],[3,0]],  // I horiz
-    [[0,0],[0,1],[0,2],[0,3]],  // I vert
-    [[0,0],[1,0],[0,1],[1,1]],  // O
-    [[1,0],[0,1],[1,1],[2,1]],  // T
-    [[1,0],[2,0],[0,1],[1,1]],  // S
-    [[0,0],[1,0],[1,1],[2,1]],  // Z
-    [[0,0],[0,1],[1,1],[2,1]],  // J
-    [[2,0],[0,1],[1,1],[2,1]],  // L
-  ];
-  const WIDTHS=[4,1,2,3,3,3,3,3];
-  const COLORS=['#ff4d52','#00f5d4','#9d98b0','#56526a','#ff4d52','#9d98b0','#56526a','#ff4d52'];
-
-  function init(){
-    W=cv.width=window.innerWidth;
-    H=cv.height=window.innerHeight;
-    COLS=Math.floor(W/CELL);
-    ROWS=Math.ceil(H/CELL)+1;
-    grid=Array.from({length:ROWS},()=>new Array(COLS).fill(0));
-    active=Array.from({length:8},(_,i)=>spawn(true,i));
-  }
-
-  function spawn(spread=false,idx=0){
-    const s=~~(Math.random()*SHAPES.length);
-    const maxC=Math.max(0,COLS-WIDTHS[s]-1);
-    const startY=spread?-(2+~~(Math.random()*ROWS)):-2;
-    return{s,x:~~(Math.random()*(maxC+1)),y:startY,
-      ms:700+~~(Math.random()*700),
-      next:Date.now()+(spread?idx*800+~~(Math.random()*2000):~~(Math.random()*400))
-    };
-  }
-
-  function hits(s,x,y){
-    return SHAPES[s].some(([dx,dy])=>{
-      const nx=x+dx,ny=y+dy;
-      return nx<0||nx>=COLS||ny>=ROWS||(ny>=0&&grid[ny][nx]);
-    });
-  }
-
-  function place(p){
-    SHAPES[p.s].forEach(([dx,dy])=>{
-      const nx=p.x+dx,ny=p.y+dy;
-      if(ny>=0&&ny<ROWS&&nx>=0&&nx<COLS)grid[ny][nx]=COLORS[p.s];
-    });
-    // Clear full rows
-    for(let r=ROWS-1;r>=0;){
-      if(grid[r].every(Boolean)){grid.splice(r,1);grid.unshift(new Array(COLS).fill(0));}
-      else r--;
-    }
-    // Reset top half if stack too high
-    if(grid.slice(0,~~(ROWS*.22)).some(r=>r.some(Boolean))){
-      for(let r=0;r<~~(ROWS*.5);r++)grid[r]=new Array(COLS).fill(0);
-    }
-  }
-
-  init();
-  window.addEventListener('resize',init);
-
-  (function loop(){
-    requestAnimationFrame(loop);
-    const now=Date.now();
-    for(let i=0;i<active.length;i++){
-      const p=active[i];
-      if(now<p.next)continue;
-      if(!hits(p.s,p.x,p.y+1)){p.y++;p.next=now+p.ms;}
-      else{if(p.y>=0)place(p);active[i]=spawn();}
-    }
-    ctx.clearRect(0,0,W,H);
-    for(let r=0;r<ROWS;r++)
-      for(let c=0;c<COLS;c++)
-        if(grid[r][c]){ctx.fillStyle=grid[r][c];ctx.fillRect(c*CELL+1,r*CELL+1,CELL-GAP,CELL-GAP);}
-    active.forEach(p=>{
-      ctx.fillStyle=COLORS[p.s];
-      SHAPES[p.s].forEach(([dx,dy])=>{
-        const ny=p.y+dy;
-        if(ny>=0)ctx.fillRect((p.x+dx)*CELL+1,ny*CELL+1,CELL-GAP,CELL-GAP);
-      });
-    });
-  })();
-})();
-
-/* ── Scroll reveal (spring stagger) ─────────────────────────────── */
-(function(){
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target);}});
-  },{threshold:.08});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-})();
-
-/* ── Section heading: number scramble + title wipe ──────────────── */
-(function(){
-  function scramble(el,final){
-    const d='0123456789';
-    let n=0;
-    const id=setInterval(()=>{
-      if(n++<5){el.textContent=d[~~(Math.random()*10)]+d[~~(Math.random()*10)];}
-      else{el.textContent=final;clearInterval(id);}
-    },48);
-  }
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){
-        e.target.classList.add('sec-head--in');
-        const num=e.target.querySelector('.sec-num');
-        if(num){const f=num.textContent;scramble(num,f);}
-        io.unobserve(e.target);
-      }
-    });
-  },{threshold:.35});
-  document.querySelectorAll('.sec-head').forEach(h=>io.observe(h));
-})();
-
-/* ── Hero parallax — content drifts up slower than scroll, fades out */
-(function(){
-  const content=document.querySelector('#hero .hero-content');
-  const hero=document.getElementById('hero');
-  if(!content||!hero)return;
-  let tick=false;
-  window.addEventListener('scroll',()=>{
-    if(!tick){
-      requestAnimationFrame(()=>{
-        const s=window.scrollY;
-        const h=hero.offsetHeight;
-        content.style.transform=`translateY(${s*.22}px)`;
-        content.style.opacity=Math.max(0,1-(s/h)*1.7);
-        tick=false;
-      });
-      tick=true;
-    }
-  },{passive:true});
-})();
-
-/* ── About parallax — photo and text move at different depths ── */
-(function(){
-  const sec=document.getElementById('about');
-  const photo=sec?.querySelector('.about-photo');
-  const body=sec?.querySelector('.about-body');
-  if(!photo||!body)return;
-  photo.style.willChange='transform';
-  body.style.willChange='transform';
-  let tick=false;
-  window.addEventListener('scroll',()=>{
-    if(!tick){
-      requestAnimationFrame(()=>{
-        const rect=sec.getBoundingClientRect();
-        const progress=(window.innerHeight-rect.top)/(window.innerHeight+rect.height);
-        if(progress>-0.1&&progress<1.1){
-          const d=(progress-.5)*32;
-          photo.style.transform=`translateY(${-d*.45}px)`;
-          body.style.transform=`translateY(${d*.18}px)`;
-        }
-        tick=false;
-      });
-      tick=true;
-    }
-  },{passive:true});
-})();
-
-/* ── Contact — heading scales into view as section enters ── */
-(function(){
-  const sec=document.getElementById('contact');
-  const heading=sec?.querySelector('.contact-heading');
-  if(!heading)return;
-  heading.style.transformOrigin='left top';
-  heading.style.willChange='transform';
-  let tick=false;
-  window.addEventListener('scroll',()=>{
-    if(!tick){
-      requestAnimationFrame(()=>{
-        const rect=sec.getBoundingClientRect();
-        const p=Math.max(0,Math.min(1,(window.innerHeight-rect.top)/(window.innerHeight*.65)));
-        heading.style.transform=`scale(${.88+p*.12})`;
-        tick=false;
-      });
-      tick=true;
-    }
-  },{passive:true});
-})();
-
-/* ── Nav active state ────────────────────────────────────────────── */
-(function(){
-  const sections=document.querySelectorAll('section[id]');
-  const links=document.querySelectorAll('.nav-links a[href^="#"]');
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting){
-        links.forEach(l=>l.classList.remove('active'));
-        document.querySelector(`.nav-links a[href="#${e.target.id}"]`)?.classList.add('active');
-      }
-    });
-  },{rootMargin:'-40% 0px -50% 0px'});
-  sections.forEach(s=>io.observe(s));
-})();
-</script>
+      <a class="reading-next" href="#plain-contact">Get in touch <span aria-hidden="true">→</span></a>
+    </section>
+    <section id="plain-contact" class="reading-contact" data-reading-page>
+      <div class="reading-section-head"><h2>Let’s talk.</h2></div>
+      <p>Have a project in mind? Tell me what you’re building, and I’ll give you a straight answer about what it takes. I aim to reply within 24 hours.</p>
+      <a class="reading-email" href="mailto:cristian.gannaban24@gmail.com">cristian.gannaban24<wbr>@gmail.com</a>
+      <div class="reading-socials">
+        <a href="https://github.com/crstntaro" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://linkedin.com/in/crstntaro" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://facebook.com/crstntaro" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      </div>
+    </section>
+    <div class="reading-transition" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+  </main>
 </body>
 </html>

@@ -1,0 +1,579 @@
+import { mountDojoContent, projects } from './assets/dojo-content.js';
+import { writeScrollInk } from './assets/scroll-ink.js';
+import { mountTextEdition } from './assets/text-edition.js';
+
+const $ = selector => document.querySelector(selector);
+const experience = $('#experience');
+const plain = $('#plain-portfolio');
+const panel = $('#interior-panel');
+const contentHost = $('#interior-content');
+const canvas = $('#dojo-canvas');
+const sakura = $('#sakura-fall');
+const roomLocations = $('#room-locations');
+const locationLinks = [...roomLocations.querySelectorAll('a')];
+const directory = $('#dojo-directory');
+const entrance = $('#enter-dojo');
+const content = mountDojoContent(contentHost);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const textEdition = mountTextEdition(plain, reduced);
+const colorPreference = matchMedia('(prefers-color-scheme: dark)');
+const stations = ['about', 'work', 'practice', 'contact', 'ink'];
+const projectRoutes = new Set(projects.map(project => `project-${project.key}`));
+const inside = target => target === 'hub' || stations.includes(target);
+const fallback = () => ({ travelTo: async () => {}, setMotion() {}, resize() {}, dispose() {} });
+
+let theme = document.documentElement.dataset.theme;
+let explicitTheme = false;
+try { explicitTheme = ['day', 'night'].includes(localStorage.getItem('dojo-theme')); } catch { /* Storage is optional. */ }
+let stage = 'loading';
+let current = { target: 'garden' };
+let pending = current;
+let navigation = 0;
+let scene;
+let textMode = false;
+let entered = false;
+let press;
+let galleryPosition = 0;
+let scrollAnimations = [];
+let labelFrame;
+let exploredRoom = false;
+
+function setInkWords(element, message) {
+  element.replaceChildren(...message.split(/\s+/).flatMap((word, index) => {
+    const mark = document.createElement('span');
+    mark.className = 'ink-word';
+    mark.style.setProperty('--word-index', index);
+    mark.textContent = word;
+    return index ? [' ', mark] : [mark];
+  }));
+}
+
+for (const element of [$('#intro-title'), $('.courtyard-role'), ...document.querySelectorAll('.scene-link > span:not([aria-hidden])')]) {
+  element.classList.add('ink-written');
+  setInkWords(element, element.textContent.trim());
+}
+
+function show(node, visible) {
+  node.hidden = !visible;
+  node.inert = !visible;
+}
+
+function placeSceneLink(link, point) {
+  link.style.setProperty('--scene-x', `${Math.round(point.x)}px`);
+  link.style.setProperty('--scene-y', `${Math.round(point.y)}px`);
+}
+
+function dismissRoomGuide() {
+  if (exploredRoom) return;
+  exploredRoom = true;
+  experience.dataset.explored = '';
+  $('#look-guide').classList.add('is-dismissed');
+}
+
+function updateRoomLocations() {
+  if (stage === 'interior' && current.target === 'hub') {
+    const points = scene?.getRoomLabels?.() ?? {};
+    for (const link of locationLinks) {
+      const point = points[link.dataset.destination];
+      const visible = Boolean(point?.visible && point.y > 68 && point.y < canvas.clientHeight - 49);
+      if (visible) placeSceneLink(link, point);
+      show(link, visible);
+    }
+  }
+  labelFrame = requestAnimationFrame(updateRoomLocations);
+}
+
+function positionWorldControls() {
+  const webgl = experience.dataset.renderer === 'webgl';
+  const garden = stage === 'exterior' && current.target === 'garden';
+  const water = stage === 'exterior' && current.target === 'pond';
+  const pond = garden || water ? scene?.getPondPoint?.() : null;
+  const pondLink = $('#pond-link');
+  const ripple = $('#pond-ripple');
+  show(pondLink, garden && Boolean(pond?.visible));
+  if (pond?.visible) placeSceneLink(water ? ripple : pondLink, pond);
+
+  const lamp = $('#theme-toggle');
+  const lampFits = point => {
+    if (point.x < 22 || point.x > canvas.clientWidth - 22 || point.y < 82 || point.y > canvas.clientHeight - 90) return false;
+    const labels = garden ? [entrance, pondLink] : current.target === 'hub' ? locationLinks : [];
+    return !labels.some(link => {
+      if (link.hidden) return false;
+      const rect = link.getBoundingClientRect();
+      return point.x + 22 > rect.left && point.x - 22 < rect.right && point.y + 22 > rect.top && point.y - 22 < rect.bottom;
+    });
+  };
+  const point = panel.hidden && (stage === 'exterior' || stage === 'interior') ? scene?.getLightControl?.(lampFits) : null;
+  const visible = point?.visible;
+  show(lamp, Boolean(visible) || (!webgl && panel.hidden && (garden || stage === 'interior')));
+  if (visible) {
+    placeSceneLink(lamp, point);
+  } else {
+    lamp.style.removeProperty('--scene-x');
+    lamp.style.removeProperty('--scene-y');
+  }
+}
+
+let controlFrame;
+function trackWorldControls() {
+  positionWorldControls();
+  if (stage === 'interior') controlFrame = requestAnimationFrame(trackWorldControls);
+}
+
+function positionEntrance() {
+  if (entrance.hidden) return;
+  const point = scene?.getEntrancePoint?.();
+  if (point?.visible) placeSceneLink(entrance, point);
+}
+
+function setStage(value) {
+  stage = value;
+  press = null;
+  delete canvas.dataset.dragging;
+  canvas.style.cursor = '';
+  experience.dataset.stage = value;
+  document.documentElement.dataset.stage = value;
+  const exterior = value === 'exterior';
+  const interior = value === 'interior';
+  const canLook = interior && experience.dataset.renderer === 'webgl';
+  const inRoom = interior && current.target === 'hub';
+  experience.dataset.look = canLook ? 'available' : 'off';
+  canvas.tabIndex = canLook ? 0 : -1;
+  if (canLook) canvas.setAttribute('aria-describedby', 'room-keyboard');
+  else canvas.removeAttribute('aria-describedby');
+  const guide = $('#look-guide');
+  const guideFading = value === 'travelling' && current.target === 'hub' && !guide.hidden && exploredRoom;
+  show(guide, canLook && inRoom && !exploredRoom || guideFading);
+  show($('#reset-view'), canLook && inRoom);
+  show($('#introduction'), exterior && current.target === 'garden');
+  show(entrance, exterior && current.target === 'garden');
+  positionEntrance();
+  show(directory, interior);
+  directory.open = inRoom && !canLook;
+  show(roomLocations, inRoom && canLook);
+  roomLocations.toggleAttribute('data-written', inRoom && canLook);
+  cancelAnimationFrame(labelFrame);
+  if (inRoom && canLook) updateRoomLocations();
+  show($('#pond-caption'), exterior && current.target === 'pond');
+  show($('#room-overview'), interior && !inRoom);
+  show($('#read-shortcut'), exterior || inRoom);
+  cancelAnimationFrame(controlFrame);
+  trackWorldControls();
+  show($('#skip-flight'), ['arrival', 'entering', 'travelling'].includes(value));
+}
+
+function announce(message) { $('#scene-announcement').textContent = message; }
+
+function setTheme(value, { persist = true, instant = false } = {}) {
+  theme = value === 'night' ? 'night' : 'day';
+  const night = theme === 'night';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme === 'night' ? 'dark' : 'light';
+  $('meta[name="theme-color"]').content = night ? '#14202a' : '#e9e4da';
+  document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+    const action = `Switch to ${night ? 'day' : 'night'} mode`;
+    button.setAttribute('aria-pressed', String(night));
+    button.setAttribute('aria-label', action);
+    button.title = action;
+  });
+  if (persist) {
+    explicitTheme = true;
+    try { localStorage.setItem('dojo-theme', theme); } catch { /* Keep the preference for this visit. */ }
+  }
+  scene?.setTheme?.(theme, { instant: instant || reduced.matches || textMode || document.hidden });
+}
+
+function readRoute() {
+  const hash = location.hash.slice(1);
+  if (stations.includes(hash) || hash === 'pond') return { target: hash };
+  if (hash === 'dojo') return { target: 'hub' };
+  if (projectRoutes.has(hash)) return { target: 'work', project: hash };
+  if (hash === 'archive') return { target: 'work' };
+  return { target: 'garden' };
+}
+
+function markNavigation(target) {
+  experience.dataset.section = target;
+  for (const link of $('#dojo-navigation').querySelectorAll('a')) {
+    if (link.dataset.destination === target) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (target === 'hub') $('#room-overview').setAttribute('aria-current', 'page');
+  else $('#room-overview').removeAttribute('aria-current');
+}
+
+function finishScrollEffects() {
+  scrollAnimations.forEach(animation => animation.cancel());
+  scrollAnimations = [];
+  sakura.replaceChildren();
+}
+
+function playScrollEffects(active, opening) {
+  finishScrollEffects();
+  if (reduced.matches) return;
+  const unrollDuration = 980;
+  if (opening) {
+    const timing = { duration: unrollDuration, easing: 'cubic-bezier(.43,.12,.25,1)' };
+    const rollerTravel = Math.max(0, panel.offsetHeight - 24);
+    scrollAnimations.push(panel.animate([
+      { clipPath: `inset(-15px -18px ${rollerTravel - 13}px -18px)` },
+      { clipPath: 'inset(-15px -18px -13px -18px)' },
+    ], timing));
+    scrollAnimations.push($('.scroll-roller-bottom').animate([
+      { transform: `translateY(${-rollerTravel}px)` }, { transform: 'translateY(0)' },
+    ], timing));
+
+    const petals = document.createDocumentFragment();
+    const count = matchMedia('(max-width: 690px)').matches ? 18 : 29;
+    for (let index = 0; index < count; index++) {
+      const petal = document.createElement('span');
+      petal.className = 'sakura-petal';
+      petal.style.setProperty('--petal-left', `${(index + Math.random()) / count * 101}%`);
+      petal.style.setProperty('--petal-size', `${8 + Math.random() * 14}px`);
+      petal.style.setProperty('--petal-duration', `${2 + Math.random() * 1.45}s`);
+      petal.style.setProperty('--petal-delay', `${Math.random() * .68}s`);
+      petal.style.setProperty('--petal-drift', `${Math.random() * 19 - 9.5}vw`);
+      petal.style.setProperty('--petal-start', `${Math.floor(Math.random() * 360)}deg`);
+      petal.style.setProperty('--petal-pink', index % 3 ? '#e8a4b6' : '#f3c3c7');
+      petal.style.setProperty('--petal-edge', index % 3 ? '#cb6c864d' : '#a8648244');
+      petal.addEventListener('animationend', () => petal.remove(), { once: true });
+      petals.append(petal);
+    }
+    sakura.append(petals);
+  }
+  const writingStart = opening ? unrollDuration + 70 : 60;
+  scrollAnimations.push(...writeScrollInk(active, contentHost, writingStart));
+  const top = contentHost.getBoundingClientRect().top;
+  for (const image of active.querySelectorAll('img')) {
+    if (image.closest('[data-demo]')) continue;
+    const distance = Math.max(0, image.getBoundingClientRect().top - top);
+    const reveal = image.animate([
+      { opacity: 0, filter: 'blur(5px) saturate(.64)', transform: 'translateY(5px)' },
+      { opacity: 1, filter: 'none', transform: 'none' },
+    ], { delay: writingStart + 110 + Math.min(680, distance * 1.05), duration: 820, easing: 'ease-out', fill: 'backwards' });
+    scrollAnimations.push(reveal);
+    if (image.complete && image.naturalWidth) continue;
+    reveal.pause();
+    image.decode().catch(() => {}).then(() => { if (reveal.playState === 'paused') reveal.play(); });
+  }
+}
+
+function renderPage(route, focus) {
+  const hasPanel = stations.includes(route.target);
+  const opening = panel.hidden || current.target !== route.target;
+  experience.toggleAttribute('data-arrived', stage === 'arrival' && route.target === 'garden');
+  current = route;
+  markNavigation(route.target);
+  panel.toggleAttribute('data-scroll', hasPanel);
+  show(panel, hasPanel);
+  setStage(inside(route.target) ? 'interior' : 'exterior');
+
+  if (hasPanel) {
+    const { active, heading } = content.showSection(route.target, route.project);
+    contentHost.scrollTo({ top: route.target === 'work' && !route.project ? galleryPosition : 0, behavior: 'instant' });
+    playScrollEffects(active, opening);
+    if (focus) heading.focus({ preventScroll: true });
+    return;
+  }
+
+  finishScrollEffects();
+  if (!focus) return;
+  if (route.target === 'garden') $('#intro-title').focus({ preventScroll: true });
+  if (route.target === 'pond') $('#pond-ripple').focus({ preventScroll: true });
+  if (route.target === 'hub') {
+    const focusTarget = experience.dataset.renderer === 'webgl' ? canvas : directory.querySelector('summary');
+    focusTarget.focus({ preventScroll: true });
+    announce('Room view. Choose an object or its label to open its scroll. Drag or use the arrow keys to look around.');
+  }
+}
+
+async function navigate(route, { instant = false, history = true, focus = true } = {}) {
+  const { target, project } = route;
+  if (!inside(target) && target !== 'garden' && target !== 'pond') return;
+  if (current.target === 'hub' && stations.includes(target)) dismissRoomGuide();
+  const token = ++navigation;
+  pending = route;
+  if (current.target === 'work' && !current.project && !panel.hidden) galleryPosition = contentHost.scrollTop;
+  if (history) {
+    const hash = '#' + (project || (target === 'hub' ? 'dojo' : target));
+    if (location.hash !== hash) window.history.pushState(null, '', hash);
+  }
+  if (stage === 'loading' || !scene) await sceneReady;
+  if (token !== navigation || textMode) return;
+  instant ||= reduced.matches || experience.dataset.renderer === 'fallback';
+
+  const travel = async (pose, duration) => {
+    experience.dataset.pose = pose;
+    return scene.travelTo(pose, { duration, instant });
+  };
+
+  if (inside(target) && entered) {
+    const needsCamera = target !== current.target || stage !== 'interior' || instant;
+    if (needsCamera) {
+      finishScrollEffects();
+      show(panel, false);
+      setStage('travelling');
+      await travel(target, target === 'hub' ? 800 : 980);
+      if (token !== navigation || textMode) return;
+    }
+    renderPage(route, focus);
+    return;
+  }
+
+  if (target === 'pond' && experience.dataset.renderer !== 'webgl') route = { target: 'garden' };
+  finishScrollEffects();
+  show(panel, false);
+  setStage(inside(target) ? 'entering' : 'travelling');
+  if (inside(target)) {
+    // The first approach crosses the actual center of the doorway before any station view.
+    await travel('hub', 2250);
+    if (token !== navigation || textMode) return;
+    entered = true;
+    if (target !== 'hub') {
+      await travel(target, 980);
+      if (token !== navigation || textMode) return;
+    }
+    renderPage(route, focus);
+  } else {
+    await travel(route.target === 'pond' ? 'pond' : 'gate', entered ? 1750 : 1150);
+    if (token !== navigation || textMode) return;
+    entered = false;
+    renderPage(route, focus);
+  }
+}
+
+function readTextRoute() {
+  const id = location.hash.slice(1);
+  return textEdition.has(id) ? id : null;
+}
+
+function enterTextMode(id = 'plain-home', { history = true } = {}) {
+  if (textMode) {
+    textEdition.navigate(id);
+    return;
+  }
+  if (history) window.history.pushState({ dojoHash: location.hash }, '', '#' + id);
+  navigation++;
+  textMode = true;
+  finishScrollEffects();
+  cancelAnimationFrame(labelFrame);
+  cancelAnimationFrame(controlFrame);
+  scene?.setMotion(true);
+  show(experience, false);
+  show(plain, true);
+  document.documentElement.classList.remove('dojo-app');
+  $('#return-experience').hidden = false;
+  textEdition.open(id);
+  plain.focus({ preventScroll: true });
+}
+
+function returnToExperience(route, { history = true } = {}) {
+  if (history) {
+    const dojoHash = window.history.state?.dojoHash ?? '#garden';
+    window.history.pushState(null, '', location.pathname + location.search + dojoHash);
+  }
+  textEdition.close();
+  textMode = false;
+  show(plain, false);
+  show(experience, true);
+  document.documentElement.classList.add('dojo-app');
+  scene?.setMotion(reduced.matches || document.hidden);
+  scene?.resize();
+  navigate(route ?? readRoute(), { instant: true, history: false });
+}
+
+function skipTravel() { navigate(pending, { instant: true, history: false }); }
+
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
+  const link = event.target.closest('[data-destination]');
+  if (!link) return;
+  event.preventDefault();
+  navigate({ target: link.dataset.destination, project: link.dataset.project });
+});
+
+$('#skip-content').addEventListener('click', event => { event.preventDefault(); enterTextMode(); });
+$('#open-text-edition').addEventListener('click', () => enterTextMode());
+$('#return-experience').addEventListener('click', () => returnToExperience());
+$('#skip-flight').addEventListener('click', skipTravel);
+$('#pond-ripple').addEventListener('click', () => scene?.ripplePond?.());
+$('#reset-view').addEventListener('click', () => scene?.centerView?.());
+
+document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+  button.addEventListener('click', () => setTheme(theme === 'night' ? 'day' : 'night'));
+});
+colorPreference.addEventListener('change', () => { if (!explicitTheme) setTheme(colorPreference.matches ? 'night' : 'day', { persist: false }); });
+reduced.addEventListener('change', () => {
+  if (reduced.matches) finishScrollEffects();
+  scene?.setMotion(reduced.matches || textMode || document.hidden);
+  if (reduced.matches && ['loading', 'arrival', 'entering', 'travelling'].includes(stage) && !textMode) skipTravel();
+});
+let queuedRestore;
+function restoreRoute() {
+  clearTimeout(queuedRestore);
+  queuedRestore = setTimeout(() => {
+    const edition = readTextRoute();
+    if (edition) {
+      if (textMode) textEdition.navigate(edition);
+      else enterTextMode(edition, { history: false });
+    } else if (textMode) {
+      returnToExperience(readRoute(), { history: false });
+    } else {
+      navigate(readRoute(), { instant: true, history: false });
+    }
+  }, 0);
+}
+window.addEventListener('popstate', restoreRoute);
+window.addEventListener('hashchange', restoreRoute);
+window.addEventListener('resize', () => {
+  scene?.resize();
+  positionEntrance();
+  positionWorldControls();
+}, { passive: true });
+document.addEventListener('visibilitychange', () => scene?.setMotion(document.hidden || reduced.matches || textMode));
+document.addEventListener('keydown', event => {
+  if (textMode || event.key !== 'Escape') return;
+  if (['arrival', 'entering', 'travelling'].includes(stage)) skipTravel();
+  else if (stage === 'interior' && current.target !== 'hub') navigate({ target: 'hub' });
+  else if (current.target === 'pond') navigate({ target: 'garden' });
+});
+
+function stopPress() {
+  press = null;
+  delete canvas.dataset.dragging;
+}
+
+function dismissOpenScroll() {
+  if (stage !== 'interior' || panel.hidden) return false;
+  if (!panel.getAnimations().some(animation => animation.playState === 'running')) navigate({ target: 'hub' });
+  return true;
+}
+
+$('.scene-backdrop').addEventListener('click', dismissOpenScroll);
+
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !event.isPrimary) return;
+  press = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragged: false };
+  if (experience.dataset.look === 'available') canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointercancel', stopPress);
+canvas.addEventListener('lostpointercapture', stopPress);
+canvas.addEventListener('pointermove', event => {
+  if (experience.dataset.look !== 'available') {
+    if (stage === 'exterior' && current.target === 'garden' && event.pointerType !== 'touch') {
+      canvas.style.cursor = scene?.getLocationAt?.(event.clientX, event.clientY) ? 'pointer' : '';
+    }
+    return;
+  }
+  if (press?.id === event.pointerId) {
+    if (!press.dragged && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 6) return;
+    const sensitivity = Math.max(.004, Math.min(.011, Math.PI * 1.8 / canvas.clientWidth));
+    const moved = scene?.lookAround?.((press.lastX - event.clientX) * sensitivity, (event.clientY - press.lastY) * sensitivity * .78);
+    press.lastX = event.clientX;
+    press.lastY = event.clientY;
+    if (moved) {
+      if (current.target === 'hub') dismissRoomGuide();
+      press.dragged = true;
+      canvas.style.cursor = '';
+      canvas.dataset.dragging = '';
+    }
+    return;
+  }
+  if (event.pointerType !== 'touch') {
+    const shiba = scene?.isShibaAt?.(event.clientX, event.clientY);
+    const location = current.target === 'hub' && scene?.getLocationAt?.(event.clientX, event.clientY);
+    canvas.style.cursor = shiba || location ? 'pointer' : '';
+  }
+});
+canvas.addEventListener('pointerup', event => {
+  const start = press;
+  if (start?.id !== event.pointerId) return;
+  stopPress();
+  if (start.dragged || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 12) return;
+  if (stage !== 'exterior' && stage !== 'interior') return;
+  if (dismissOpenScroll()) return;
+  if (stage === 'interior' && scene?.isShibaAt?.(event.clientX, event.clientY) && greetShiba()) return;
+  if (current.target === 'hub' || current.target === 'garden') {
+    const target = scene?.getLocationAt?.(event.clientX, event.clientY);
+    if (target) { navigate({ target }); return; }
+  }
+  if (stage === 'exterior' && scene?.ripplePond?.(event.clientX, event.clientY)) return;
+  if (scene?.isLanternAt?.(event.clientX, event.clientY)) {
+    setTheme(theme === 'night' ? 'day' : 'night');
+  }
+});
+
+function greetShiba() {
+  if (!scene?.greetShiba?.()) return false;
+  announce('The Shiba perks up in surprise.');
+  return true;
+}
+
+canvas.addEventListener('keydown', event => {
+  if (experience.dataset.look !== 'available') return;
+  if (event.key === 'Enter' && greetShiba()) {
+    event.preventDefault();
+    return;
+  }
+  if (event.key === 'Home') {
+    event.preventDefault();
+    scene?.centerView?.();
+    return;
+  }
+  const turn = { ArrowLeft: [-.17, 0], ArrowRight: [.17, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[event.key];
+  if (!turn) return;
+  event.preventDefault();
+  if (scene?.lookAround?.(...turn) && current.target === 'hub') dismissRoomGuide();
+});
+
+show(plain, false);
+show(experience, true);
+document.documentElement.classList.replace('dojo-boot', 'dojo-app');
+setStage('loading');
+setTheme(theme, { persist: false, instant: true });
+const initialEdition = readTextRoute();
+if (initialEdition) enterTextMode(initialEdition, { history: false });
+
+const sceneReady = (async () => {
+  function useFallback() {
+    scene?.dispose();
+    scene = fallback();
+    experience.classList.add('scene-unavailable');
+    experience.dataset.renderer = 'fallback';
+  }
+  try {
+    const { createDojoScene } = await import('./assets/dojo-scene.js');
+    const result = await createDojoScene({ canvas, theme, onFailure: () => {
+      if (!scene || experience.dataset.renderer === 'fallback') return;
+      useFallback();
+      if (!textMode) navigate(pending, { instant: true, history: false });
+    } });
+    if (!result) throw new Error('Scene unavailable');
+    scene = result;
+    experience.dataset.renderer = 'webgl';
+  } catch {
+    useFallback();
+  }
+  scene.setMotion(reduced.matches || textMode || document.hidden);
+  scene.setTheme?.(theme, { instant: true });
+})();
+
+(async () => {
+  await sceneReady;
+  if (navigation || textMode) return;
+  const route = readRoute();
+  if (route.target !== 'garden' || reduced.matches || experience.dataset.renderer !== 'webgl') {
+    navigate(route, { instant: true, history: false, focus: false });
+    return;
+  }
+
+  const token = ++navigation;
+  pending = route;
+  setStage('arrival');
+  const duration = 6800;
+  experience.style.setProperty('--arrival-duration', `${duration}ms`);
+  await scene.travelTo('gate', { duration });
+  if (token !== navigation || textMode) return;
+  experience.dataset.pose = 'gate';
+  renderPage(route, false);
+})();
