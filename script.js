@@ -34,6 +34,8 @@ let pending = current;
 let navigation = 0;
 let scene;
 let sceneReady;
+let arrival;
+let arrivalReady;
 let textMode = false;
 let entered = false;
 let press;
@@ -277,7 +279,9 @@ function renderPage(route, focus) {
   setStage(route.target === 'sky' ? 'sky' : inside(route.target) ? 'interior' : 'exterior');
   if (route.target === 'sky') {
     cloudStatus.textContent = '';
-    scene?.setMotion(true);
+    if (scene) scene.travelTo('sky', { instant: true });
+    else arrivalReady ??= loadArrival();
+    syncMotion();
     if (focus) $('#cloud-title').focus({ preventScroll: true });
     return;
   }
@@ -333,13 +337,13 @@ async function navigate(route, { instant = false, history = true, focus = true }
   };
 
   if (fromSky && !instant) {
+    await arrival.preparePainting();
+    if (token !== navigation || textMode) return;
     await travel('sky', 0);
-    // Present the first WebGL frame under the preview before starting the flight clock.
-    if (!document.hidden) await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (token !== navigation || textMode) return;
     setStage('arrival');
     $('#skip-flight').focus({ preventScroll: true });
-    await travel('gate', 4350);
+    await travel('gate', 3050);
     if (token !== navigation || textMode) return;
   }
 
@@ -398,7 +402,7 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
   finishScrollEffects();
   cancelAnimationFrame(labelFrame);
   cancelAnimationFrame(controlFrame);
-  scene?.setMotion(true);
+  syncMotion();
   show(experience, false);
   show(plain, true);
   document.documentElement.classList.remove('dojo-app');
@@ -455,7 +459,7 @@ document.querySelectorAll('[data-theme-toggle]').forEach(button => {
 colorPreference.addEventListener('change', () => { if (!explicitTheme) setTheme(colorPreference.matches ? 'night' : 'day', { persist: false }); });
 reduced.addEventListener('change', () => {
   if (reduced.matches) finishScrollEffects();
-  scene?.setMotion(reduced.matches || textMode || document.hidden);
+  syncMotion();
   if (reduced.matches && ['arrival', 'entering', 'travelling'].includes(stage) && !textMode) skipTravel();
 });
 let queuedRestore;
@@ -477,10 +481,11 @@ window.addEventListener('popstate', restoreRoute);
 window.addEventListener('hashchange', restoreRoute);
 window.addEventListener('resize', () => {
   scene?.resize();
+  if (!scene) arrival?.refreshPreview();
   positionEntrance();
   positionWorldControls();
 }, { passive: true });
-document.addEventListener('visibilitychange', () => scene?.setMotion(document.hidden || reduced.matches || textMode || stage === 'sky'));
+document.addEventListener('visibilitychange', syncMotion);
 document.addEventListener('keydown', event => {
   if (textMode || event.key !== 'Escape') return;
   if (['arrival', 'entering', 'travelling'].includes(stage)) skipTravel();
@@ -576,16 +581,41 @@ canvas.addEventListener('keydown', event => {
   if (scene?.lookAround?.(...turn) && current.target === 'hub') dismissRoomGuide();
 });
 
+function syncMotion() {
+  const hidden = textMode || document.hidden;
+  if (scene) scene.setMotion(hidden || reduced.matches);
+  else if (stage === 'sky' && !hidden) arrival?.startPreview(reduced.matches);
+  else arrival?.stopPreview();
+}
+
+async function loadArrival() {
+  try {
+    const { createDojoArrival } = await import('./assets/dojo-arrival.js?v=roof-dragon');
+    arrival = createDojoArrival(canvas, () => {
+      experience.dataset.preview = 'fallback';
+    });
+    experience.dataset.preview = 'ready';
+    if (pending.target === 'sky' || pending.fromSky) syncMotion();
+  } catch {
+    experience.dataset.preview = 'fallback';
+  }
+  return arrival;
+}
+
 async function loadScene() {
   function useFallback() {
-    scene?.dispose();
+    if (scene) scene.dispose();
+    else arrival?.dispose();
     scene = fallback();
     experience.classList.add('scene-unavailable');
+    experience.dataset.preview = 'fallback';
     experience.dataset.renderer = 'fallback';
   }
   try {
-    const { createDojoScene } = await import('./assets/dojo-scene.js');
-    const result = await createDojoScene({ canvas, theme, onFailure: () => {
+    const [{ createDojoScene }, arrivalScene] = await Promise.all([
+      import('./assets/dojo-scene.js?v=roof-dragon'), arrivalReady ??= loadArrival(),
+    ]);
+    const result = await createDojoScene({ canvas, arrivalScene, theme, onFailure: () => {
       if (!scene || experience.dataset.renderer === 'fallback') return;
       useFallback();
       if (!textMode) navigate(pending, { instant: true, history: false });
@@ -596,7 +626,7 @@ async function loadScene() {
   } catch {
     useFallback();
   }
-  scene.setMotion(reduced.matches || textMode || document.hidden || stage === 'sky');
+  syncMotion();
   scene.setTheme?.(theme, { instant: true });
 }
 

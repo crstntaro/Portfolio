@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="assets/dojo.css">
   <link rel="stylesheet" href="assets/dojo-content.css">
   <link rel="stylesheet" href="assets/dojo-night.css">
-  <link rel="stylesheet" href="assets/portfolio.css">
+  <link rel="stylesheet" href="assets/portfolio.css?v=roof-dragon">
   <link rel="stylesheet" href="assets/text-edition.css">
   <script type="module">
-    import('./script.js').catch(error => {
+    import('./script.js?v=roof-dragon').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.querySelector('#experience').hidden = true;
       document.querySelector('#plain-portfolio').hidden = false;
@@ -38,10 +38,10 @@
     <div class="scene-tone" aria-hidden="true"></div>
     <div class="arrival-mist" aria-hidden="true"></div>
     <section class="cloud-welcome" id="cloud-welcome" aria-labelledby="cloud-title">
-      <h1 id="cloud-title" tabindex="-1"><img src="assets/arrival-brush-title.webp" alt="Cristian Gannaban" width="1536" height="196" fetchpriority="high"></h1>
+      <h1 id="cloud-title" tabindex="-1">Cristian Gannaban</h1>
       <nav class="cloud-actions" aria-label="Choose a portfolio edition">
         <a class="cloud-explore" id="explore-dojo" href="#explore">Explore <span class="cloud-arrow" aria-hidden="true"></span></a>
-        <a class="cloud-read" id="cloud-read" href="#plain-home"><span class="cloud-pages" aria-hidden="true"></span>Straight to the point</a>
+        <a class="cloud-read" id="cloud-read" href="#plain-home">Straight to the point</a>
       </nav>
       <p class="cloud-status" id="cloud-status" role="status"></p>
     </section>
