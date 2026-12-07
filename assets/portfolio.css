@@ -344,7 +344,7 @@ html[data-theme='night'] .experience[data-stage='exterior'] .scene-tone { backgr
   .courtyard-title { --courtyard-title-top: 66px; }
 }
 
-/* A lightweight preview stays in place until the camera is ready to move. */
+/* The printed landscape becomes the first view of the descent. */
 .arrival-mist {
   display: none;
   position: absolute;
@@ -352,30 +352,39 @@ html[data-theme='night'] .experience[data-stage='exterior'] .scene-tone { backgr
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(ellipse at 54% 10%, #a8bac2, #607887 67%, #4a6270);
+  background: #eadcc2;
 }
 .experience:is([data-stage='sky'], [data-stage='arrival']) .arrival-mist { display: block; }
 .arrival-mist::before, .arrival-mist::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('arrival-clouds.webp') center / cover no-repeat;
 }
-.arrival-mist::before { opacity: .62; mix-blend-mode: soft-light; }
+.arrival-mist::before {
+  background: url('arrival-ink-sky.webp') center 53% / cover no-repeat;
+  transform: scale(1.025);
+}
 .arrival-mist::after {
-  inset: 35% -12% -45%;
-  opacity: .62;
-  mask-image: linear-gradient(transparent, #000 70%);
+  inset: 33% -8% 7%;
+  background:
+    radial-gradient(ellipse at 14% 44%, #fff4d8 0%, transparent 48%),
+    radial-gradient(ellipse at 89% 58%, #fff8e3 0%, transparent 45%);
+  mix-blend-mode: screen;
+  opacity: .38;
+  mask-image: linear-gradient(transparent, #000 42%, #000 60%, transparent);
 }
-html[data-theme='night'] .arrival-mist {
-  background: radial-gradient(ellipse at 54% 10%, #597180, #303e51 65%, #212c3e);
+.experience[data-stage='sky'] .arrival-mist::before {
+  animation: unfold-ink-landscape 1.05s ease-out both;
+}
+.experience[data-stage='sky'] .arrival-mist::after {
+  animation: cloud-bank-drift 16s -2s ease-in-out infinite alternate;
 }
 .cloud-welcome {
-  --cloud-title-width: min(82vw, 760px);
+  --cloud-title-width: min(83vw, 720px);
   position: absolute;
   z-index: 7;
-  inset: 40% 0 auto;
-  color: #fff3de;
+  inset: 52% 0 auto;
+  color: #36261d;
   text-align: center;
 }
 .cloud-welcome h1 {
@@ -384,48 +393,142 @@ html[data-theme='night'] .arrival-mist {
   margin: 0 auto;
   width: var(--cloud-title-width);
   transform: translateY(-50%);
-  font: 500 clamp(26px, 7vw, 96px)/1 Georgia, serif;
+  font: 600 clamp(28px, 8vw, 96px)/1 Georgia, serif;
 }
-.cloud-welcome h1 img { width: 100%; height: auto; filter: drop-shadow(0 3px 1px #2e323670) drop-shadow(0 10px 30px #202b3460); }
+.cloud-welcome h1 img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1px 2px #f9edce90);
+}
 .cloud-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin: calc(var(--cloud-title-width) * .055 + clamp(22px, 5vh, 52px)) auto 0;
+  margin: calc(var(--cloud-title-width) * .064 + clamp(24px, 4.35vh, 43px)) auto 0;
   padding-inline: 16px;
 }
 .cloud-actions a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 12px;
   min-height: 48px;
-  padding: 10px 22px;
-  border: 1px solid #fff3deb0;
-  border-radius: 3px;
+  padding: 9px 20px;
+  border: 1px solid var(--button-edge);
+  outline: 1px solid var(--button-inset);
+  outline-offset: -5px;
+  box-shadow: 0 3px 0 #3e2a2030;
   font: 600 15px/1.25 system-ui, sans-serif;
   text-decoration: none;
-  transition: background-color .2s, color .2s;
+  transition: background-color .2s, transform .2s, box-shadow .2s;
 }
-.cloud-explore { background: #fff3de; color: #273b44; }
-.cloud-explore:hover { background: #fffaf2; }
-.cloud-read { background: #253944e8; color: #fff3de; }
-.cloud-read:hover { background: #1c2d37; }
-.cloud-actions a:focus-visible { outline-color: #fff3de; }
+.cloud-actions a:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #3e2a2030; }
+.cloud-actions a:active { transform: translateY(1px); }
+.cloud-actions a:focus-visible { outline: 2px solid #38271e; outline-offset: 4px; }
+.cloud-explore {
+  --button-edge: #6c2c23;
+  --button-inset: #f0c9a18f;
+  background: #873e32;
+  color: #fff0d7;
+}
+.cloud-explore:hover { background: #743127; }
+.cloud-read {
+  --button-edge: #645843;
+  --button-inset: #8f7e644f;
+  background: #f6ebd3;
+  color: #3e392d;
+}
+.cloud-read:hover { background: #fff4dd; }
+.cloud-arrow {
+  width: 13px;
+  height: 16px;
+  position: relative;
+  background: linear-gradient(currentColor, currentColor) center / 1px 13px no-repeat;
+}
+.cloud-arrow::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  bottom: 2px;
+  left: 3px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.cloud-pages {
+  width: 11px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  box-shadow: -3px 2px 0 -1px #f6ebd3, -4px 3px 0 -1px currentColor;
+  background: repeating-linear-gradient(currentColor 0 1px, transparent 1px 3px) center / 5px 7px no-repeat;
+}
 .cloud-status {
-  margin: 16px 12px 0;
-  font: 500 14px/1.25 system-ui, sans-serif;
-  text-shadow: 0 1px 5px #202b34;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 32px);
+  margin: 14px auto 0;
+  padding: 4px 12px;
+  color: #36261d;
+  background: #f7ebd7e8;
+  font: 600 14px/1.4 system-ui, sans-serif;
 }
-.experience[data-stage='sky'] .portfolio-header { display: none; }
-.experience[data-stage='arrival'] .arrival-mist { animation: clear-cloud-preview .38s ease-out both; }
-.experience[data-stage='arrival'] .cloud-welcome {
-  pointer-events: none;
-  animation: clear-cloud-preview .38s ease-out both;
+.cloud-status:empty { display: none; }
+.cloud-status:not(:empty)::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin: 3px auto 0;
+  background: #873e32;
+  transform-origin: left;
+  animation: loading-brush 1.2s ease-out infinite;
+}
+.experience:is([data-stage='sky'], [data-stage='arrival']) .portfolio-header { display: none; }
+html .experience[data-stage='arrival'] .scene-tone { background: none; }
+.experience[data-stage='arrival'] .skip-motion {
+  padding-inline: 12px;
+  border: 1px solid #6c2c23;
+  background: #f6ebd3;
+  color: #422f24;
+  text-shadow: none;
+}
+.experience[data-stage='sky'] .cloud-welcome h1 img {
+  animation: brush-reveal .78s cubic-bezier(.22,.6,.28,1) both;
+}
+.experience[data-stage='sky'] .cloud-actions {
+  animation: reveal-cloud-actions .56s .12s ease-out both;
+}
+.experience[data-stage='arrival'] .arrival-mist,
+.experience[data-stage='arrival'] .cloud-welcome { animation: clear-cloud-preview .46s ease-out both; }
+.experience[data-stage='arrival'] .cloud-welcome { pointer-events: none; }
+@keyframes unfold-ink-landscape {
+  from { opacity: .45; transform: scale(1.07); }
+}
+@keyframes cloud-bank-drift {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+@keyframes brush-reveal {
+  from { opacity: .25; clip-path: inset(0 36% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+@keyframes reveal-cloud-actions {
+  from { opacity: .4; transform: translateY(8px); }
+}
+@keyframes loading-brush {
+  from { transform: scaleX(.1); }
+  85%, 100% { transform: scaleX(1); }
 }
 @keyframes clear-cloud-preview { to { opacity: 0; } }
+@media (max-aspect-ratio: 3/4) {
+  .arrival-mist::before { background-position: 42% 53%; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .experience[data-stage='sky'] :is(.arrival-mist, .cloud-status)::after,
+  .experience[data-stage='sky'] .arrival-mist::before,
+  .experience[data-stage='sky'] .cloud-welcome h1 img,
+  .experience[data-stage='sky'] .cloud-actions { animation: none; }
   .cloud-actions a { transition: none; }
 }
 

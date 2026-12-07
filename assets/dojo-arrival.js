@@ -3,7 +3,7 @@ import { titleOutline } from './arrival-title-outline.js';
 
 export const titleWidth = 18;
 export const titleDepth = .65;
-export const titlePosition = [0, 85, 8];
+export const titlePosition = [0, 58, 8];
 
 export function createDojoArrival(scene, resources) {
   const keep = resource => { resources.add(resource); return resource; };
@@ -22,8 +22,8 @@ export function createDojoArrival(scene, resources) {
   const lettering = keep(new THREE.ExtrudeGeometry(outline.toShapes(), {
     depth: titleDepth, bevelEnabled: false, curveSegments: 5,
   }));
-  const face = keep(new THREE.MeshBasicMaterial({ color: '#fff3de', toneMapped: false, fog: false }));
-  const sides = keep(new THREE.MeshBasicMaterial({ color: '#8e6e58', toneMapped: false, fog: false }));
+  const face = keep(new THREE.MeshBasicMaterial({ color: '#36261d', toneMapped: false, fog: false }));
+  const sides = keep(new THREE.MeshBasicMaterial({ color: '#a26b4d', toneMapped: false, fog: false }));
   const title = new THREE.Mesh(lettering, [face, sides]);
   title.position.set(...titlePosition);
   scene.add(title);
@@ -32,15 +32,15 @@ export function createDojoArrival(scene, resources) {
   scene.add(clouds);
   const cloudPlane = keep(new THREE.PlaneGeometry(1, 1));
   const cloudMaterial = keep(new THREE.MeshBasicMaterial({
-    color: '#deebf0', side: THREE.DoubleSide, transparent: true, opacity: .56,
+    color: '#f3e9cf', side: THREE.DoubleSide, transparent: true, opacity: .56,
     depthWrite: false, fog: false, toneMapped: false,
   }));
   for (const [x, y, z, width, length, rotation] of [
-    [0, 76, -11, 114, 84, .08],
-    [-41, 73, -28, 95, 69, -.79],
-    [36, 74, -44, 101, 69, .38],
-    [-16, 68, 30, 69, 50, .49],
-    [14, 66, 7, 73, 48, -.35],
+    [0, 51, -11, 114, 84, .08],
+    [-41, 49, -28, 95, 69, -.79],
+    [36, 50, -44, 101, 69, .38],
+    [-16, 46, 30, 69, 50, .49],
+    [14, 44, 7, 73, 48, -.35],
   ]) {
     const layer = new THREE.Mesh(cloudPlane, cloudMaterial);
     layer.position.set(x, y, z);
@@ -73,13 +73,13 @@ export function createDojoArrival(scene, resources) {
   };
   image.src = new URL('./arrival-clouds.webp', import.meta.url).href;
 
-  const dayCloud = new THREE.Color('#deebf0');
-  const nightCloud = new THREE.Color('#839aae');
+  const dayCloud = new THREE.Color('#f3e9cf');
+  const nightCloud = new THREE.Color('#d9c7ad');
   return {
     title,
     setEnvironment(altitude, theme) {
-      clouds.visible = Boolean(cloudMaterial.map) && altitude > 29;
-      cloudMaterial.opacity = .72 * THREE.MathUtils.smoothstep(altitude, 29, 67);
+      clouds.visible = Boolean(cloudMaterial.map) && altitude > 16;
+      cloudMaterial.opacity = .72 * THREE.MathUtils.smoothstep(altitude, 16, 46);
       cloudMaterial.color.lerpColors(dayCloud, nightCloud, theme);
     },
     dispose() { disposed = true; },

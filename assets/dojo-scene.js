@@ -702,8 +702,8 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   const stars = new THREE.Points(starGeometry, starMaterial); scene.add(stars);
 
   const arrivalScene = createDojoArrival(scene, resources);
-  const highSkyDay = new THREE.Color('#6c8593');
-  const highSkyNight = new THREE.Color('#34465b');
+  const highSkyDay = new THREE.Color('#eadcc2');
+  const highSkyNight = new THREE.Color('#e2d1b3');
   const highSky = new THREE.Color();
   const dayColors = {
     sky: new THREE.Color('#dce4dc'), hemisphere: new THREE.Color('#f6f1dc'), ground: new THREE.Color('#536754'),
@@ -718,7 +718,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   function applyEnvironment() {
     const mix = themeMix;
     const height = camera.position.y;
-    const aboveCourtyard = THREE.MathUtils.smoothstep(height, 18, 75);
+    const aboveCourtyard = THREE.MathUtils.smoothstep(height, 11, 56);
     highSky.lerpColors(highSkyDay, highSkyNight, mix);
     scene.background.lerpColors(dayColors.sky, nightColors.sky, mix).lerp(highSky, aboveCourtyard);
     arrivalScene.setEnvironment(height, mix);
@@ -771,7 +771,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   };
   const entranceBounds = new THREE.Box3(new THREE.Vector3(-3.35, .72, 7.02), new THREE.Vector3(3.35, 6.05, 7.55));
   const poseData = {
-    sky: { p: [0, 85, 30], t: titlePosition, f: 46 },
+    sky: { p: [0, titlePosition[1], 30], t: titlePosition, f: 46 },
     gate: { p: [0, 5.4, 34], t: [0, 7.6, 0], f: 47 },
     pond: { p: [-16.7, 8.5, 23.6], t: [-11.8, .1, 12.6], f: 48 },
     hub: { p: [0, 3.38, 3.35], t: [0, 3.35, -5.8], f: 76 },
@@ -784,7 +784,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   const insideNames = new Set(['hub', ...Object.keys(anchors)]);
   const screenOffset = new THREE.Vector2();
   function stationOffset(name) {
-    if (name === 'sky') return new THREE.Vector2(0, .1);
+    if (name === 'sky') return new THREE.Vector2(0, -.02);
     if (!anchors[name]) return new THREE.Vector2();
     if (canvas.clientWidth <= 690) return new THREE.Vector2(0, .25);
     return new THREE.Vector2(name === 'work' || name === 'contact' ? -.235 : .235, 0);
@@ -794,7 +794,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
     const result = { p: new THREE.Vector3(...data.p), t: new THREE.Vector3(...data.t), f: data.f };
     if (name === 'sky') {
       const height = canvas.clientHeight || innerHeight;
-      const titlePixels = Math.min(innerWidth * .82, 760);
+      const titlePixels = Math.min(innerWidth * .83, 720);
       const distance = result.p.z - titlePosition[2] - titleDepth;
       result.f = THREE.MathUtils.radToDeg(2 * Math.atan(titleWidth * height / (2 * titlePixels * distance)));
     } else if (mobile()) {
@@ -876,9 +876,9 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
     if (arrival) {
       curve = new THREE.CatmullRomCurve3([
         start,
-        new THREE.Vector3(-9, 81, 37),
-        new THREE.Vector3(-15, 62, 39),
-        new THREE.Vector3(-10, 28, Math.max(43, end.p.z + 8)),
+        new THREE.Vector3(-9, 55, 37),
+        new THREE.Vector3(-14, 42, 41),
+        new THREE.Vector3(-9, 22, Math.max(43, end.p.z + 8)),
         end.p,
       ]);
     } else if (departing) {
@@ -893,7 +893,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
     const toRotation = useRotation ? new THREE.Quaternion().setFromRotationMatrix(viewMatrix.lookAt(end.p, end.t, up)) : null;
     viewTurned = false;
     // Hold the opening position while the preview dissolves into the same camera view.
-    const startTime = performance.now() + (arrival ? 380 : 0);
+    const startTime = performance.now() + (arrival ? 460 : 0);
     return new Promise(resolve => {
       travel = { name, start: startTime, duration: Math.max(1, duration), curve, arrival, departing, entering, endpoint: end.p, fromGaze: gaze.clone(), toGaze: end.t, fromRotation, toRotation, fromFov: camera.fov, toFov: end.f, fromOffset: screenOffset.clone(), toOffset: stationOffset(name), fromDoor: doorAmount, resolve };
     });
