@@ -13,7 +13,10 @@ const roomLocations = $('#room-locations');
 const locationLinks = [...roomLocations.querySelectorAll('a')];
 const directory = $('#dojo-directory');
 const entrance = $('#enter-dojo');
-const content = mountDojoContent(contentHost);
+const cloudWelcome = $('#cloud-welcome');
+const cloudActions = $('.cloud-actions');
+const cloudStatus = $('#cloud-status');
+let content;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const textEdition = mountTextEdition(plain, reduced);
 const colorPreference = matchMedia('(prefers-color-scheme: dark)');
@@ -25,11 +28,12 @@ const fallback = () => ({ travelTo: async () => {}, setMotion() {}, resize() {},
 let theme = document.documentElement.dataset.theme;
 let explicitTheme = false;
 try { explicitTheme = ['day', 'night'].includes(localStorage.getItem('dojo-theme')); } catch { /* Storage is optional. */ }
-let stage = 'loading';
-let current = { target: 'garden' };
+let stage = 'sky';
+let current = { target: 'sky' };
 let pending = current;
 let navigation = 0;
 let scene;
+let sceneReady;
 let textMode = false;
 let entered = false;
 let press;
@@ -145,6 +149,9 @@ function setStage(value) {
   const guideFading = value === 'travelling' && current.target === 'hub' && !guide.hidden && exploredRoom;
   show(guide, canLook && inRoom && !exploredRoom || guideFading);
   show($('#reset-view'), canLook && inRoom);
+  show(cloudWelcome, value === 'sky' || value === 'arrival');
+  cloudActions.inert = value !== 'sky';
+  if (value !== 'sky') cloudStatus.textContent = '';
   show($('#introduction'), exterior && current.target === 'garden');
   show(entrance, exterior && current.target === 'garden');
   positionEntrance();
@@ -189,7 +196,9 @@ function readRoute() {
   if (hash === 'dojo') return { target: 'hub' };
   if (projectRoutes.has(hash)) return { target: 'work', project: hash };
   if (hash === 'archive') return { target: 'work' };
-  return { target: 'garden' };
+  if (hash === 'garden') return { target: 'garden' };
+  if (hash === 'explore') return { target: 'hub', fromSky: true };
+  return { target: 'sky' };
 }
 
 function markNavigation(target) {
@@ -261,14 +270,20 @@ function playScrollEffects(active, opening) {
 function renderPage(route, focus) {
   const hasPanel = stations.includes(route.target);
   const opening = panel.hidden || current.target !== route.target;
-  experience.toggleAttribute('data-arrived', stage === 'arrival' && route.target === 'garden');
   current = route;
   markNavigation(route.target);
   panel.toggleAttribute('data-scroll', hasPanel);
   show(panel, hasPanel);
-  setStage(inside(route.target) ? 'interior' : 'exterior');
+  setStage(route.target === 'sky' ? 'sky' : inside(route.target) ? 'interior' : 'exterior');
+  if (route.target === 'sky') {
+    cloudStatus.textContent = '';
+    scene?.setMotion(true);
+    if (focus) $('#cloud-title').focus({ preventScroll: true });
+    return;
+  }
 
   if (hasPanel) {
+    content ??= mountDojoContent(contentHost);
     const { active, heading } = content.showSection(route.target, route.project);
     contentHost.scrollTo({ top: route.target === 'work' && !route.project ? galleryPosition : 0, behavior: 'instant' });
     playScrollEffects(active, opening);
@@ -288,24 +303,45 @@ function renderPage(route, focus) {
 }
 
 async function navigate(route, { instant = false, history = true, focus = true } = {}) {
-  const { target, project } = route;
-  if (!inside(target) && target !== 'garden' && target !== 'pond') return;
+  const { target, project, fromSky } = route;
+  if (!inside(target) && !['sky', 'garden', 'pond'].includes(target)) return;
   if (current.target === 'hub' && stations.includes(target)) dismissRoomGuide();
   const token = ++navigation;
   pending = route;
   if (current.target === 'work' && !current.project && !panel.hidden) galleryPosition = contentHost.scrollTop;
   if (history) {
-    const hash = '#' + (project || (target === 'hub' ? 'dojo' : target));
+    const hash = '#' + (project || (target === 'hub' ? 'dojo' : target === 'sky' ? 'home' : target));
     if (location.hash !== hash) window.history.pushState(null, '', hash);
   }
-  if (stage === 'loading' || !scene) await sceneReady;
+  if (target === 'sky') {
+    entered = false;
+    renderPage(route, focus);
+    return;
+  }
+
+  if (!scene) {
+    if (fromSky) cloudStatus.textContent = 'Preparing the dojo…';
+    await (sceneReady ??= loadScene());
+  }
   if (token !== navigation || textMode) return;
   instant ||= reduced.matches || experience.dataset.renderer === 'fallback';
+  scene.setMotion(reduced.matches || document.hidden);
 
   const travel = async (pose, duration) => {
     experience.dataset.pose = pose;
     return scene.travelTo(pose, { duration, instant });
   };
+
+  if (fromSky && !instant) {
+    await travel('sky', 0);
+    // Present the first WebGL frame under the preview before starting the flight clock.
+    if (!document.hidden) await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (token !== navigation || textMode) return;
+    setStage('arrival');
+    $('#skip-flight').focus({ preventScroll: true });
+    await travel('gate', 4350);
+    if (token !== navigation || textMode) return;
+  }
 
   if (inside(target) && entered) {
     const needsCamera = target !== current.target || stage !== 'interior' || instant;
@@ -352,7 +388,11 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
     textEdition.navigate(id);
     return;
   }
-  if (history) window.history.pushState({ dojoHash: location.hash }, '', '#' + id);
+  if (history) {
+    const dojoHash = stage === 'sky' && pending.fromSky ? '#home' : location.hash;
+    if (dojoHash !== location.hash) window.history.replaceState(null, '', dojoHash);
+    window.history.pushState({ dojoHash }, '', '#' + id);
+  }
   navigation++;
   textMode = true;
   finishScrollEffects();
@@ -369,7 +409,7 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
 
 function returnToExperience(route, { history = true } = {}) {
   if (history) {
-    const dojoHash = window.history.state?.dojoHash ?? '#garden';
+    const dojoHash = window.history.state?.dojoHash ?? '';
     window.history.pushState(null, '', location.pathname + location.search + dojoHash);
   }
   textEdition.close();
@@ -392,6 +432,16 @@ document.addEventListener('click', event => {
   navigate({ target: link.dataset.destination, project: link.dataset.project });
 });
 
+$('#explore-dojo').addEventListener('click', event => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  if (stage === 'sky' && pending.fromSky !== true) navigate({ target: 'hub', fromSky: true });
+});
+$('#cloud-read').addEventListener('click', event => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  enterTextMode();
+});
 $('#skip-content').addEventListener('click', event => { event.preventDefault(); enterTextMode(); });
 $('#open-text-edition').addEventListener('click', () => enterTextMode());
 $('#return-experience').addEventListener('click', () => returnToExperience());
@@ -406,7 +456,7 @@ colorPreference.addEventListener('change', () => { if (!explicitTheme) setTheme(
 reduced.addEventListener('change', () => {
   if (reduced.matches) finishScrollEffects();
   scene?.setMotion(reduced.matches || textMode || document.hidden);
-  if (reduced.matches && ['loading', 'arrival', 'entering', 'travelling'].includes(stage) && !textMode) skipTravel();
+  if (reduced.matches && ['arrival', 'entering', 'travelling'].includes(stage) && !textMode) skipTravel();
 });
 let queuedRestore;
 function restoreRoute() {
@@ -430,7 +480,7 @@ window.addEventListener('resize', () => {
   positionEntrance();
   positionWorldControls();
 }, { passive: true });
-document.addEventListener('visibilitychange', () => scene?.setMotion(document.hidden || reduced.matches || textMode));
+document.addEventListener('visibilitychange', () => scene?.setMotion(document.hidden || reduced.matches || textMode || stage === 'sky'));
 document.addEventListener('keydown', event => {
   if (textMode || event.key !== 'Escape') return;
   if (['arrival', 'entering', 'travelling'].includes(stage)) skipTravel();
@@ -526,15 +576,7 @@ canvas.addEventListener('keydown', event => {
   if (scene?.lookAround?.(...turn) && current.target === 'hub') dismissRoomGuide();
 });
 
-show(plain, false);
-show(experience, true);
-document.documentElement.classList.replace('dojo-boot', 'dojo-app');
-setStage('loading');
-setTheme(theme, { persist: false, instant: true });
-const initialEdition = readTextRoute();
-if (initialEdition) enterTextMode(initialEdition, { history: false });
-
-const sceneReady = (async () => {
+async function loadScene() {
   function useFallback() {
     scene?.dispose();
     scene = fallback();
@@ -554,26 +596,21 @@ const sceneReady = (async () => {
   } catch {
     useFallback();
   }
-  scene.setMotion(reduced.matches || textMode || document.hidden);
+  scene.setMotion(reduced.matches || textMode || document.hidden || stage === 'sky');
   scene.setTheme?.(theme, { instant: true });
-})();
+}
 
-(async () => {
-  await sceneReady;
-  if (navigation || textMode) return;
+const initialEdition = readTextRoute();
+if (initialEdition) {
+  enterTextMode(initialEdition, { history: false });
+} else {
+  show(plain, false);
+  show(experience, true);
+  document.documentElement.classList.add('dojo-app');
   const route = readRoute();
-  if (route.target !== 'garden' || reduced.matches || experience.dataset.renderer !== 'webgl') {
-    navigate(route, { instant: true, history: false, focus: false });
-    return;
-  }
-
-  const token = ++navigation;
-  pending = route;
-  setStage('arrival');
-  const duration = 6800;
-  experience.style.setProperty('--arrival-duration', `${duration}ms`);
-  await scene.travelTo('gate', { duration });
-  if (token !== navigation || textMode) return;
-  experience.dataset.pose = 'gate';
-  renderPage(route, false);
-})();
+  setStage('sky');
+  if (route.fromSky) window.history.replaceState(null, '', '#dojo');
+  navigate(route, { instant: !route.fromSky, history: false, focus: false });
+}
+document.documentElement.classList.remove('dojo-boot');
+setTheme(theme, { persist: false, instant: true });

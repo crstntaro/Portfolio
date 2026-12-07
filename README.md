@@ -14,7 +14,8 @@ Open [localhost:4173](http://127.0.0.1:4173/). There is no build step or package
 
 ## Navigation
 
-- The courtyard has a koi pond and a day/night lantern. Inside the dojo, drag to turn or focus the scene and use the arrow keys. Select room objects to open About, Work, Skills, Contact, or the Ink Desk. Click the background after a scroll opens to return to the room.
+- The home page waits above the clouds. **Explore** descends past the floating name and flies through the dojo doors. **Straight to the point** opens the illustrated reading edition directly.
+- The courtyard at `#garden` has a koi pond and a day/night lantern. Inside the dojo, drag to turn or focus the scene and use the arrow keys. Select room objects to open About, Work, Skills, Contact, or the Ink Desk. Click the background after a scroll opens to return to the room.
 - **Read the portfolio** opens the illustrated edition. Its pages have shareable links, including `#plain-home`, `#plain-about`, `#plain-work`, `#plain-skills`, and `#plain-contact`.
 - Direct links to the interactive edition include `#garden`, `#pond`, `#dojo`, `#about`, `#work`, `#practice`, `#contact`, `#ink`, and the individual `#project-…` case studies.
 - Reduced motion skips camera travel and reading-edition transitions. Without JavaScript, the illustrated portfolio is available as a single document.

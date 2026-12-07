@@ -4,19 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#e9e4da">
-  <script>(()=>{let theme;try{theme=localStorage.getItem('dojo-theme')}catch{}theme=theme==='day'||theme==='night'?theme:matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';document.documentElement.classList.add('dojo-boot');document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme==='night'?'dark':'light'})()</script>
+  <script>(()=>{let theme;try{theme=localStorage.getItem('dojo-theme')}catch{}theme=theme==='day'||theme==='night'?theme:matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';if(!location.hash.startsWith('#plain-')) document.documentElement.classList.add('dojo-boot');document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme==='night'?'dark':'light'})()</script>
   <style>
     .dojo-boot #plain-portfolio { display: none; }
-    .dojo-boot #experience { display: block !important; position: fixed; inset: 0; background: #e9e4da; }
-    .dojo-boot[data-theme="night"] #experience { background: #14202a; color: #f7ebd6; }
+    .dojo-boot #experience { display: block !important; position: fixed; inset: 0; }
+    .dojo-boot #experience > :not(.cloud-welcome, .arrival-mist) { visibility: hidden; }
   </style>
   <meta name="description" content="Cristian Gannaban is a freelance software and web developer in Manila with more than two years of experience building websites and systems for clients.">
   <title>Cristian Gannaban — Software &amp; Web Developer</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23292724'/%3E%3Cpath d='M10 19h28M14 20v18m20-18v18M8 15l16-6 16 6' stroke='%23e9e4da' stroke-width='3' fill='none'/%3E%3Ccircle cx='35' cy='9' r='4' fill='%23b74334'/%3E%3C/svg%3E">
-  <link rel="preload" href="assets/fonts/zen-old-mincho-500.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/zen-kaku-gothic-new-400.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/kaushan-script-400.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/reading-dojo-ink.jpg" as="image" fetchpriority="low">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="assets/fonts/dojo-type.css">
   <link rel="stylesheet" href="assets/project-demos.css">
@@ -36,11 +32,19 @@
 </head>
 <body>
   <a class="skip-link" href="#plain-portfolio" id="skip-content">Read the portfolio</a>
-  <div class="experience" id="experience" role="main" aria-label="The dojo portfolio" hidden>
+  <div class="experience" id="experience" role="main" aria-label="The dojo portfolio" data-stage="sky" hidden>
     <div class="scene-backdrop" aria-hidden="true"></div>
     <canvas id="dojo-canvas" aria-label="An explorable Japanese dojo with sakura trees, a stone approach, sliding doors, and a furnished interior."></canvas>
     <div class="scene-tone" aria-hidden="true"></div>
     <div class="arrival-mist" aria-hidden="true"></div>
+    <section class="cloud-welcome" id="cloud-welcome" aria-labelledby="cloud-title">
+      <h1 id="cloud-title" tabindex="-1"><img src="assets/arrival-title.webp" alt="Cristian Gannaban" width="1920" height="193" fetchpriority="high"></h1>
+      <nav class="cloud-actions" aria-label="Choose a portfolio edition">
+        <a class="cloud-explore" id="explore-dojo" href="#explore">Explore <span aria-hidden="true">↓</span></a>
+        <a class="cloud-read" id="cloud-read" href="#plain-home">Straight to the point</a>
+      </nav>
+      <p class="cloud-status" id="cloud-status" role="status"></p>
+    </section>
     <header class="portfolio-header">
       <a class="portfolio-signature" href="#garden" data-destination="garden" aria-label="Cristian Gannaban, back to courtyard">CG<span>.</span></a>
       <details class="portfolio-directory" id="dojo-directory" hidden>

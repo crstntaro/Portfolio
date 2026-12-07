@@ -4,6 +4,7 @@ import { createDojoStoryObjects, writingDeskZ } from './dojo-story-objects.js';
 import { blossomTexture } from './dojo-blossoms.js';
 import { createDojoPond } from './dojo-pond.js';
 import { createDojoShiba } from './dojo-shiba.js';
+import { createDojoArrival, titlePosition, titleWidth, titleDepth } from './dojo-arrival.js';
 
 /**
  * The portfolio's continuous, locally rendered Japanese studio.
@@ -700,6 +701,10 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   const starMaterial = new THREE.PointsMaterial({ color: '#e8eff4', size: .21, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, fog: false }); resources.add(starMaterial);
   const stars = new THREE.Points(starGeometry, starMaterial); scene.add(stars);
 
+  const arrivalScene = createDojoArrival(scene, resources);
+  const highSkyDay = new THREE.Color('#6c8593');
+  const highSkyNight = new THREE.Color('#34465b');
+  const highSky = new THREE.Color();
   const dayColors = {
     sky: new THREE.Color('#dce4dc'), hemisphere: new THREE.Color('#f6f1dc'), ground: new THREE.Color('#536754'),
     sun: new THREE.Color('#fff0cd'), water: new THREE.Color('#456f67'),
@@ -712,7 +717,11 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   mat.water.emissive.set('#759cbd');
   function applyEnvironment() {
     const mix = themeMix;
-    scene.background.lerpColors(dayColors.sky, nightColors.sky, mix);
+    const height = camera.position.y;
+    const aboveCourtyard = THREE.MathUtils.smoothstep(height, 18, 75);
+    highSky.lerpColors(highSkyDay, highSkyNight, mix);
+    scene.background.lerpColors(dayColors.sky, nightColors.sky, mix).lerp(highSky, aboveCourtyard);
+    arrivalScene.setEnvironment(height, mix);
     scene.fog.color.copy(scene.background);
     scene.fog.near = THREE.MathUtils.lerp(48, 42, mix); scene.fog.far = THREE.MathUtils.lerp(155, 145, mix);
     hemisphere.color.lerpColors(dayColors.hemisphere, nightColors.hemisphere, mix);
@@ -762,7 +771,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   };
   const entranceBounds = new THREE.Box3(new THREE.Vector3(-3.35, .72, 7.02), new THREE.Vector3(3.35, 6.05, 7.55));
   const poseData = {
-    sky: { p: [-3.8, 85, 11], t: [0, 0, 1], f: 51 },
+    sky: { p: [0, 85, 30], t: titlePosition, f: 46 },
     gate: { p: [0, 5.4, 34], t: [0, 7.6, 0], f: 47 },
     pond: { p: [-16.7, 8.5, 23.6], t: [-11.8, .1, 12.6], f: 48 },
     hub: { p: [0, 3.38, 3.35], t: [0, 3.35, -5.8], f: 76 },
@@ -775,6 +784,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   const insideNames = new Set(['hub', ...Object.keys(anchors)]);
   const screenOffset = new THREE.Vector2();
   function stationOffset(name) {
+    if (name === 'sky') return new THREE.Vector2(0, .1);
     if (!anchors[name]) return new THREE.Vector2();
     if (canvas.clientWidth <= 690) return new THREE.Vector2(0, .25);
     return new THREE.Vector2(name === 'work' || name === 'contact' ? -.235 : .235, 0);
@@ -782,9 +792,13 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   function pose(name) {
     const data = poseData[name === 'front' ? 'gate' : name] || poseData.hub;
     const result = { p: new THREE.Vector3(...data.p), t: new THREE.Vector3(...data.t), f: data.f };
-    if (mobile()) {
-      if (name === 'sky') { result.p.set(-3.3, 91, 12); result.f = 55; }
-      else if (name === 'gate' || name === 'front') { result.p.set(0, 6, Math.max(49, 29 / camera.aspect)); result.t.set(0, 10, 0); result.f = 55; }
+    if (name === 'sky') {
+      const height = canvas.clientHeight || innerHeight;
+      const titlePixels = Math.min(innerWidth * .82, 760);
+      const distance = result.p.z - titlePosition[2] - titleDepth;
+      result.f = THREE.MathUtils.radToDeg(2 * Math.atan(titleWidth * height / (2 * titlePixels * distance)));
+    } else if (mobile()) {
+      if (name === 'gate' || name === 'front') { result.p.set(0, 6, Math.max(49, 29 / camera.aspect)); result.t.set(0, 10, 0); result.f = 55; }
       else if (name === 'pond') { result.p.set(-15, 10.7, 26.7); result.f = 62; }
       else if (name === 'hub') {
         result.p.set(0, 3.55, 6.45);
@@ -860,7 +874,13 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
     const entering = insideNames.has(name) && start.z > 8.3;
     let curve;
     if (arrival) {
-      curve = new THREE.CatmullRomCurve3([start, new THREE.Vector3(-4.2, 55, 18), new THREE.Vector3(-2.1, 23, Math.max(26, end.p.z - 4)), end.p]);
+      curve = new THREE.CatmullRomCurve3([
+        start,
+        new THREE.Vector3(-9, 81, 37),
+        new THREE.Vector3(-15, 62, 39),
+        new THREE.Vector3(-10, 28, Math.max(43, end.p.z + 8)),
+        end.p,
+      ]);
     } else if (departing) {
       curve = new THREE.CatmullRomCurve3([start, new THREE.Vector3(0, 3.55, 7.2), new THREE.Vector3(0, 3.65, 11), end.p]);
     } else if (entering) {
@@ -872,8 +892,10 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
     const fromRotation = useRotation ? camera.quaternion.clone() : null;
     const toRotation = useRotation ? new THREE.Quaternion().setFromRotationMatrix(viewMatrix.lookAt(end.p, end.t, up)) : null;
     viewTurned = false;
+    // Hold the opening position while the preview dissolves into the same camera view.
+    const startTime = performance.now() + (arrival ? 380 : 0);
     return new Promise(resolve => {
-      travel = { name, start: performance.now(), duration: Math.max(1, duration), curve, arrival, departing, entering, endpoint: end.p, fromGaze: gaze.clone(), toGaze: end.t, fromRotation, toRotation, fromFov: camera.fov, toFov: end.f, fromOffset: screenOffset.clone(), toOffset: stationOffset(name), fromDoor: doorAmount, resolve };
+      travel = { name, start: startTime, duration: Math.max(1, duration), curve, arrival, departing, entering, endpoint: end.p, fromGaze: gaze.clone(), toGaze: end.t, fromRotation, toRotation, fromFov: camera.fov, toFov: end.f, fromOffset: screenOffset.clone(), toOffset: stationOffset(name), fromDoor: doorAmount, resolve };
     });
   }
   function setMotion(value) {
@@ -1032,6 +1054,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
       lightControl: !travel ? getLightControl() : { visible: false }, entrance: getEntrancePoint(),
       lighting: { sky: `#${scene.background.getHexString()}`, hemisphere: Number(hemisphere.intensity.toFixed(3)), moonlight: Number(moonlight.intensity.toFixed(3)), sun: Number(sun.intensity.toFixed(3)), lantern: Number(mat.lamp.emissiveIntensity.toFixed(3)), interior: Number(interiorLight.intensity.toFixed(3)) },
       lanterns: travel ? [] : lanternPointsCache,
+      floatingTitle: { position: arrivalScene.title.position.toArray(), visible: projectClient(arrivalScene.title.position).visible },
       camera: camera.position.toArray().map(value => Number(value.toFixed(2))),
       target: gaze.toArray().map(value => Number(value.toFixed(2))),
       renderer: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames: renderedFrames },
@@ -1068,7 +1091,11 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
       const progress = clamp((time - travel.start) / travel.duration, 0, 1);
       const smooth = progress * progress * (3 - 2 * progress);
       travel.curve.getPointAt(smooth, camera.position);
-      if (travel.fromRotation && progress < 1) {
+      if (travel.arrival) {
+        const lookDown = THREE.MathUtils.smoothstep(progress, .28, .84);
+        gaze.lerpVectors(travel.fromGaze, travel.toGaze, lookDown);
+        gaze.x += Math.sin(progress * Math.PI) * 1.8;
+      } else if (travel.fromRotation && progress < 1) {
         viewRotation.slerpQuaternions(travel.fromRotation, travel.toRotation, smooth);
         gaze.copy(camera.position).addScaledVector(viewDirection.set(0, 0, -1).applyQuaternion(viewRotation), 10);
       } else {
@@ -1113,21 +1140,25 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
   }
 
   const loader = new THREE.TextureLoader();
-  const textureWork = [environment.ready];
-  textureWork.push(loader.loadAsync(new URL('./aged-washi.jpg', import.meta.url).href).then(texture => {
+  function applyTexture(path, apply) {
+    loader.loadAsync(new URL(path, import.meta.url).href).then(texture => {
+      if (disposed || contextLost) texture.dispose();
+      else { apply(texture); dirty = true; }
+    }).catch(() => {});
+  }
+  applyTexture('./aged-washi.jpg', texture => {
     alcovePaper = texture.image;
     paintAlcoveScroll(scrollTexture.image.getContext('2d'));
     scrollTexture.needsUpdate = true;
     texture.dispose();
-    dirty = true;
-  }).catch(() => {}));
-  textureWork.push(loader.loadAsync(new URL('../taro.jpg', import.meta.url).href).then(texture => {
-    texture.colorSpace = THREE.SRGBColorSpace; resources.add(texture);
+  });
+  applyTexture('../taro.jpg', texture => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    resources.add(texture);
     story.setPortrait(texture);
-    dirty = true;
-  }).catch(() => {}));
+  });
   // The existing painted shoji artwork is displayed on the physical lower panels.
-  textureWork.push(loader.loadAsync(new URL('./shoji-doors.webp', import.meta.url).href).then(texture => {
+  applyTexture('./shoji-doors.webp', texture => {
     resources.add(texture);
     for (let i = 0; i < 2; i++) {
       const crop = texture.clone(); crop.colorSpace = THREE.SRGBColorSpace; crop.repeat.set(.5, .31); crop.offset.set(i * .5, 0); crop.needsUpdate = true; resources.add(crop);
@@ -1135,8 +1166,7 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
       const panelGeometry = new THREE.PlaneGeometry(3.05, 1.15); resources.add(panelGeometry);
       const panel = new THREE.Mesh(panelGeometry, painted); panel.position.set(0, 1.8, .17); doors[i].add(panel);
     }
-    dirty = true;
-  }).catch(() => {}));
+  });
 
   const onContextLost = event => {
     event.preventDefault();
@@ -1152,14 +1182,11 @@ export async function createDojoScene({ canvas, onReady, onFailure, theme = 'day
     clearTimeout(stillReaction);
     if (travel) { travel.resolve({ name: travel.name, cancelled: true }); travel = null; }
     canvas.removeEventListener('webglcontextlost', onContextLost);
-    environment.dispose?.(); resources.forEach(resource => resource.dispose?.()); renderer.dispose();
+    arrivalScene.dispose(); environment.dispose?.(); resources.forEach(resource => resource.dispose?.()); renderer.dispose();
   }
-  applyEnvironment(); setPose('sky'); resize(); frame = requestAnimationFrame(render);
-  await Promise.allSettled(textureWork);
-  if (disposed || contextLost) return null;
+  setPose('sky'); resize(); applyEnvironment();
   sceneReady = true;
-  dirty = true;
-  publishState(performance.now(), true);
+  frame = requestAnimationFrame(render);
   const api = {
     travelTo, setMotion, setTheme, resize, dispose, lookAround, centerView, ripplePond, isShibaAt, greetShiba, getLocationAt, getRoomLabels, getPondPoint, getLanternScreenPoints, isLanternAt, getLightControl, getEntrancePoint, hitTestLampControl, setLampPull, getState,
   };
