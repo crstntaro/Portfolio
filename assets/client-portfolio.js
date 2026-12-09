@@ -113,3 +113,65 @@ if (recentFeed) {
     observer.observe(track);
   } else refreshTrack();
 }
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const print = document.querySelector('.print-window');
+const shoji = print.querySelector('.shoji');
+const dragonCanvas = document.querySelector('#print-dragon');
+let printInView = false;
+let dragonLoad;
+let setDragonActive;
+
+function updatePrintMotion() {
+  const animate = printInView && !document.hidden && !reducedMotion.matches;
+  print.toggleAttribute('data-in-view', animate);
+  setDragonActive?.(animate);
+  if (!animate || dragonLoad || !('ResizeObserver' in window)) return;
+  dragonLoad = new Promise(resolve => {
+    if ('requestIdleCallback' in window) requestIdleCallback(resolve, { timeout: 1250 });
+    else setTimeout(resolve, 250);
+  }).then(async () => {
+    if (document.hidden || reducedMotion.matches || !printInView) {
+      dragonLoad = undefined;
+      return;
+    }
+    const { mountPrintDragon } = await import('./print-dragon.js');
+    setDragonActive = mountPrintDragon(dragonCanvas);
+    updatePrintMotion();
+  }).catch(() => {
+    // The illustrated print is available when WebGL cannot start.
+  });
+}
+
+if (!reducedMotion.matches && ['', '#top', '#plain-home'].includes(location.hash)) {
+  shoji.hidden = false;
+  shoji.addEventListener('animationend', () => { shoji.hidden = true; }, { once: true });
+}
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) shoji.hidden = true;
+  updatePrintMotion();
+});
+document.addEventListener('visibilitychange', updatePrintMotion);
+
+if ('IntersectionObserver' in window) {
+  const printObserver = new IntersectionObserver(([entry]) => {
+    printInView = entry.isIntersecting;
+    updatePrintMotion();
+  });
+  printObserver.observe(print);
+
+  if (!reducedMotion.matches) {
+    const reveals = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveals.unobserve(entry.target);
+        if (reducedMotion.matches || entry.target.getBoundingClientRect().top < 135) continue;
+        entry.target.animate([
+          { opacity: .55, transform: 'translateY(12px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration: 500, easing: 'ease-out' });
+      }
+    }, { threshold: .24 });
+    document.querySelectorAll('.section-heading, .about-copy, .about-personal, .contact-intro').forEach(section => reveals.observe(section));
+  }
+}
