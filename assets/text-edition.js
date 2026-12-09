@@ -1,3 +1,5 @@
+import { mountReadingContact } from './reading-contact.js';
+
 function observeNear(element, margin, update) {
   if (!('IntersectionObserver' in window)) {
     update(true);
@@ -110,9 +112,7 @@ export function mountTextEdition(root, reducedMotion) {
     }
   }
 
-  import('./reading-contact.js').then(({ mountReadingContact }) => {
-    mountReadingContact(root.querySelector('.reading-contact'));
-  }).catch(() => {});
+  mountReadingContact(root.querySelector('.reading-contact'));
   mountProjectShelf(root, reducedMotion);
 
   observeNear(footer, '300px 0px', nearby => {

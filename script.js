@@ -1,6 +1,6 @@
 import { mountDojoContent, projects } from './assets/dojo-content.js';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=sakura-garden';
+import { mountTextEdition } from './assets/text-edition.js?v=sakura-footer';
 
 const $ = selector => document.querySelector(selector);
 const experience = $('#experience');
