@@ -18,8 +18,8 @@ export function mountNavigation(motion) {
   function resolve(hash) {
     const key = hash.slice(1) || 'home';
     const id = aliases.get(key) || key;
-    if (id === 'contact') return { view: current || views[0], destination: contact };
     const target = document.getElementById(id);
+    if (target === contact || target?.closest('.site-footer')) return { view: current || views[0], destination: target };
     const view = target?.closest('[data-view]');
     return view ? { view, destination: target } : null;
   }

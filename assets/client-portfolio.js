@@ -1,5 +1,5 @@
-import { mountNavigation } from './night-navigation.js';
-import { mountVinylPlayer } from './vinyl-player.js';
+import { mountNavigation } from './night-navigation.js?v=courtyard';
+import { mountVinylPlayer } from './vinyl-player.js?v=courtyard';
 
 const form = document.querySelector('#project-inquiry');
 const emailLink = document.querySelector('.email-link');
@@ -70,23 +70,22 @@ mountNavigation(reducedMotion);
 mountVinylPlayer();
 
 const dragonCanvas = document.querySelector('#print-dragon');
-let mainInView = false;
 let dragonLoad;
 let setDragonActive;
 
 function updateDragon() {
-  const animate = mainInView && !document.hidden && !reducedMotion.matches;
+  const animate = !document.hidden && !reducedMotion.matches;
   setDragonActive?.(animate);
   if (!animate || dragonLoad || !('ResizeObserver' in window)) return;
   dragonLoad = new Promise(resolve => {
     if ('requestIdleCallback' in window) requestIdleCallback(resolve, { timeout: 1250 });
     else setTimeout(resolve, 250);
   }).then(async () => {
-    if (document.hidden || reducedMotion.matches || !mainInView) {
+    if (document.hidden || reducedMotion.matches) {
       dragonLoad = undefined;
       return;
     }
-    const { mountPrintDragon } = await import('./print-dragon.js?v=lantern');
+    const { mountPrintDragon } = await import('./print-dragon.js?v=courtyard');
     setDragonActive = mountPrintDragon(dragonCanvas);
     updateDragon();
   }).catch(() => {
@@ -96,9 +95,31 @@ function updateDragon() {
 
 reducedMotion.addEventListener('change', updateDragon);
 document.addEventListener('visibilitychange', updateDragon);
+updateDragon();
+
+const artwork = document.querySelector('#footer-sakura');
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    mainInView = entry.isIntersecting;
-    updateDragon();
-  }).observe(document.querySelector('#main'));
+  const footerArtwork = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    footerArtwork.disconnect();
+    import('./footer-sakura.js').then(({ mountFooterSakura }) => mountFooterSakura(artwork)).catch(() => {});
+  }, { rootMargin: '200px' });
+  footerArtwork.observe(artwork);
+}
+
+const gate = document.querySelector('.courtyard-gate');
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  gate.closest('.hero').addEventListener('pointermove', event => {
+    if (reducedMotion.matches || event.pointerType !== 'mouse') return;
+    const x = event.clientX / innerWidth - .5;
+    const y = event.clientY / innerHeight - .5;
+    gate.style.setProperty('--gate-x', `${(x * 15).toFixed(2)}px`);
+    gate.style.setProperty('--gate-y', `${(y * 9).toFixed(2)}px`);
+    gate.style.setProperty('--gate-turn', `${(-12 + x * 5).toFixed(2)}deg`);
+  });
+  gate.closest('.hero').addEventListener('pointerleave', () => {
+    gate.style.removeProperty('--gate-x');
+    gate.style.removeProperty('--gate-y');
+    gate.style.removeProperty('--gate-turn');
+  });
 }

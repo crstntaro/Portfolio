@@ -1,6 +1,6 @@
 # Cristian Gannaban · Freelance developer portfolio
 
-GitHub Pages serves this single HTML document. Home, Projects, Services, and About are separate hash-linked views when JavaScript runs. The full-page night illustration and the procedural dragon are decorative. Reduced motion switches views immediately and skips the dragon and drifting petals.
+GitHub Pages serves this single HTML document. Home, Projects, Services, and About are separate hash-linked views when JavaScript runs. The courtyard is built from CSS layers, including a freestanding torii. The procedural dragon roams across the viewport, and the footer’s sakura tree is drawn on Canvas. Reduced motion switches views immediately and skips the dragon and drifting petals.
 
 ## Local preview
 
@@ -12,7 +12,7 @@ Open [localhost:4173](http://127.0.0.1:4173/). Without JavaScript, all sections 
 
 ## Spotify playback and listening feed
 
-The footer opens Spotify’s in-page track player when visitors press the record. Spotify decides which playback is available for each listener; the direct Spotify link remains visible.
+The footer tries to play a Spotify preview after a mouse hover. Pressing the record also opens the in-page player when hover playback is unavailable. Spotify decides which playback is available for each listener; the direct Spotify link remains visible.
 
 The site displays WESTSIDE until a listening feed is connected. To enable the feed, authorize your Spotify account via [Spotify’s Authorization Code flow](https://developer.spotify.com/documentation/web-api/tutorials/code-flow) with `user-read-currently-playing` and `user-read-recently-played`.
 

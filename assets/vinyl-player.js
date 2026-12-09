@@ -36,8 +36,14 @@ export function mountVinylPlayer() {
   let requestVersion = 0;
   let apiReady;
   let controller;
+  let controllerReady = false;
+  let nativePlayer = false;
   let isPlaying = false;
   let playerVersion = 0;
+  let playIntent;
+  let hoverTimer;
+  let hoverEnabled = true;
+  let stoppingHover = false;
 
   function showTrack(track) {
     if (track.url !== shown.url) cover.src = track.cover;
@@ -70,10 +76,13 @@ export function mountVinylPlayer() {
 
   function updateButton() {
     record.toggleAttribute('data-playing', isPlaying);
-    const label = player.hidden ? 'Play on this page' : controller ? (isPlaying ? 'Pause' : 'Play') : 'Close player';
+    const label = player.hidden ? 'Play on this page'
+      : nativePlayer ? 'Close Spotify player'
+      : !controllerReady ? 'Loading Spotify'
+      : isPlaying ? 'Pause' : 'Play';
     play.setAttribute('aria-label', label);
     play.title = label;
-    play.firstElementChild.textContent = isPlaying ? '❚❚' : label === 'Close player' ? '×' : '▶';
+    play.firstElementChild.textContent = isPlaying ? '❚❚' : nativePlayer ? '×' : !player.hidden && !controllerReady ? '…' : '▶';
   }
 
   function loadSpotifyApi() {
@@ -95,6 +104,9 @@ export function mountVinylPlayer() {
   }
 
   function showNativePlayer(trackId) {
+    nativePlayer = true;
+    controllerReady = false;
+    playIntent = undefined;
     const iframe = document.createElement('iframe');
     iframe.src = 'https://open.spotify.com/embed/track/' + trackId;
     iframe.title = 'Spotify player for ' + shown.name;
@@ -108,51 +120,100 @@ export function mountVinylPlayer() {
     const trackId = new URL(shown.url).pathname.split('/').pop();
     player.hidden = false;
     play.setAttribute('aria-expanded', 'true');
-    play.setAttribute('aria-label', 'Loading Spotify');
-    play.firstElementChild.textContent = '…';
+    updateButton();
     clearInterval(timer);
+    let timeout;
+    function fallback() {
+      if (version !== playerVersion) return;
+      clearTimeout(timeout);
+      playerVersion++;
+      controller?.destroy();
+      controller = undefined;
+      showNativePlayer(trackId);
+    }
     try {
       const api = await loadSpotifyApi();
       if (version !== playerVersion) return;
       const mount = document.createElement('div');
       player.replaceChildren(mount);
-      const timeout = setTimeout(() => {
-        if (version !== playerVersion) return;
-        playerVersion++;
-        showNativePlayer(trackId);
-      }, 4500);
+      timeout = setTimeout(fallback, 4500);
       api.createController(mount, { width: '100%', height: 152, uri: 'spotify:track:' + trackId }, embed => {
-        clearTimeout(timeout);
         if (version !== playerVersion) { embed.destroy(); return; }
         controller = embed;
-        embed.addListener('ready', () => { if (controller === embed) embed.play(); });
+        embed.addListener('ready', () => {
+          if (controller !== embed) return;
+          clearTimeout(timeout);
+          controllerReady = true;
+          updateButton();
+          if (playIntent) embed.play();
+        });
         embed.addListener('playback_update', event => {
           if (controller !== embed) return;
-          isPlaying = event.data.isPaused === false && !event.data.isBuffering;
+          const { isPaused, isBuffering } = event.data;
+          if (stoppingHover && isPaused === false) {
+            embed.pause();
+            return;
+          }
+          if (isPaused === true) {
+            stoppingHover = false;
+            if (isPlaying && playIntent === 'hover') {
+              hoverEnabled = false;
+              playIntent = undefined;
+            }
+          }
+          isPlaying = isPaused === false && !isBuffering;
+          if (isPlaying && !playIntent) hoverEnabled = false;
           updateButton();
         });
-        updateButton();
       });
     } catch {
-      if (version === playerVersion) showNativePlayer(trackId);
+      fallback();
     }
   }
 
-  play.hidden = false;
-  play.addEventListener('pointerenter', () => { loadSpotifyApi().catch(() => {}); }, { once: true });
-  play.addEventListener('click', () => {
+  function requestPlayback(intent) {
+    playIntent = intent;
+    stoppingHover = false;
     if (player.hidden) startPlayer();
-    else if (controller) {
-      if (isPlaying) controller.pause();
-      else controller.play();
-    } else {
+    else if (controllerReady) controller.play();
+  }
+
+  function endHoverPreview() {
+    clearTimeout(hoverTimer);
+    if (playIntent !== 'hover') return;
+    playIntent = undefined;
+    if (!controllerReady) return;
+    stoppingHover = true;
+    isPlaying = false;
+    controller.pause();
+    updateButton();
+  }
+
+  play.hidden = false;
+  updateButton();
+  play.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || !hoverEnabled || nativePlayer || isPlaying) return;
+    hoverTimer = setTimeout(() => { if (!document.hidden) requestPlayback('hover'); }, 240);
+  });
+  play.addEventListener('pointerleave', endHoverPreview);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) endHoverPreview();
+  });
+  play.addEventListener('click', () => {
+    clearTimeout(hoverTimer);
+    hoverEnabled = false;
+    if (nativePlayer) {
       playerVersion++;
+      nativePlayer = false;
       player.hidden = true;
       player.replaceChildren();
       play.setAttribute('aria-expanded', 'false');
       updateButton();
       observeFeed();
-    }
+    } else if (controllerReady && isPlaying) {
+      playIntent = undefined;
+      controller.pause();
+    } else requestPlayback('manual');
   });
 
   if (feed) {
