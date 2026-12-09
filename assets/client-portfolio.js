@@ -32,7 +32,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   const draft = inquiryDraft();
   if (!draft) return;
-  status.textContent = 'Your email app will open the draft so you can review and send it.';
+  status.textContent = 'Send the draft from your email app.';
   location.href = emailLink.href + '?subject=' + encodeURIComponent(draft.subject) + '&body=' + encodeURIComponent(draft.body);
 });
 
@@ -43,7 +43,7 @@ if (navigator.clipboard?.writeText) {
     if (!draft) return;
     try {
       await navigator.clipboard.writeText(draft.body);
-      status.textContent = 'Message copied. Paste it into an email to Cristian.';
+      status.textContent = 'Message copied.';
     } catch {
       status.textContent = 'Copying is unavailable here. You can still open the email draft.';
     }
@@ -172,6 +172,6 @@ if ('IntersectionObserver' in window) {
         ], { duration: 500, easing: 'ease-out' });
       }
     }, { threshold: .24 });
-    document.querySelectorAll('.section-heading, .about-copy, .about-personal, .contact-intro').forEach(section => reveals.observe(section));
+    document.querySelectorAll('.section-heading, .about-copy, .about-personal').forEach(section => reveals.observe(section));
   }
 }
