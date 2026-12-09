@@ -1,14 +1,14 @@
-html:has(.plain-portfolio:not([hidden])) { background: #f4e7d0; }
-html[data-theme='night']:has(.plain-portfolio:not([hidden])) { background: #211c19; }
+html:has(.plain-portfolio:not([hidden])) { background: #211c19; color-scheme: dark; }
 
 html .plain-portfolio {
-  --reading-bg: #f4e7d0;
-  --reading-surface: #fff4df;
-  --reading-ink: #30231c;
-  --reading-muted: #5a483b;
-  --reading-red: #963c32;
-  --reading-line: #6d51374a;
-  --reading-green: #354738;
+  --reading-bg: #211c19;
+  --reading-surface: #302721;
+  --reading-ink: #fff0d6;
+  --reading-muted: #e0cdb3;
+  --reading-red: #f0aa94;
+  --reading-line: #edd6af52;
+  --reading-green: #3b4d3e;
+  color-scheme: dark;
   --reading-art: url('reading-dojo-ink.jpg');
   --reading-grain: url('aged-washi.jpg');
   --reading-edge: clamp(24px, 6.4vw, 108px);
@@ -23,16 +23,6 @@ html .plain-portfolio {
   color: var(--reading-ink);
   background: var(--reading-bg);
   font-family: var(--sans);
-}
-html[data-theme='night'] .plain-portfolio {
-  --reading-bg: #211c19;
-  --reading-surface: #302721;
-  --reading-ink: #fff0d6;
-  --reading-muted: #e0cdb3;
-  --reading-red: #f0aa94;
-  --reading-line: #edd6af52;
-  --reading-green: #3b4d3e;
-  color: var(--reading-ink);
 }
 .plain-portfolio::before {
   content: '';
@@ -111,20 +101,25 @@ html[data-theme='night'] .plain-portfolio {
 .reading-nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .plain-portfolio > .reading-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   align-items: center;
   min-height: calc(100svh - var(--reading-nav-height));
   padding: clamp(54px, 9svh, 116px) var(--reading-edge);
   background:
-    linear-gradient(90deg, #faecd9ea 1%, #faecd9c9 26%, #faecd925 49%, transparent 67%),
-    var(--reading-art) 59% 64% / cover no-repeat;
-}
-html[data-theme='night'] .plain-portfolio > .reading-hero {
-  background:
     linear-gradient(90deg, #211a17 2%, #211a17de 29%, #211a1777 56%, #211a1742 100%),
-    var(--reading-art) 59% 64% / cover no-repeat;
+    var(--reading-art) 59% 64% / cover no-repeat #211a17;
 }
-.reading-hero-copy { width: min(100%, 510px); }
+.reading-lantern {
+  position: absolute;
+  inset: 8% 10% auto auto;
+  z-index: 0;
+  width: clamp(94px, 9vw, 138px);
+  height: clamp(128px, 16vh, 165px);
+  pointer-events: none;
+}
+.reading-hero-copy { position: relative; z-index: 1; width: min(100%, 510px); }
 .reading-eyebrow, .reading-location, .plain-portfolio :is(.project-category,.project-tools,.reading-tools) {
   color: var(--reading-red);
   font-size: 13px;
@@ -221,9 +216,7 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
 .reading-bio { max-width: 66ch; }
 .reading-about p, .reading-contact p, .reading-skills article p { color: var(--reading-muted); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.7; }
 .reading-lead, .reading-about p, .reading-contact p, .reading-skills article p:not(.reading-tools), .plain-portfolio .plain-projects p:not(.project-category,.project-tools) {
-  text-align: justify;
-  text-align-last: start;
-  hyphens: auto;
+  text-align: start;
 }
 .reading-cv, .reading-socials a { text-underline-offset: 5px; min-height: 44px; display: inline-flex; align-items: center; gap: 5px; }
 .reading-about-links { display: flex; flex-wrap: wrap; gap: 0 22px; }
@@ -330,7 +323,7 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
   .plain-portfolio > .reading-hero {
     position: relative;
     isolation: isolate;
-    background: #faecd9;
+    background: #211a17;
   }
   .reading-hero::before {
     content: '';
@@ -340,8 +333,7 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
     background: var(--reading-art) 70% bottom / cover no-repeat;
     mask-image: linear-gradient(transparent, #0004 24%, #0009 48%, #000 87%);
   }
-  html[data-theme='night'] .plain-portfolio > .reading-hero { background: #211a17; }
-  html[data-theme='night'] .reading-hero::before { opacity: .64; }
+  .reading-hero::before { opacity: .64; }
   .reading-about { grid-template-columns: 1fr; }
   .reading-portrait { max-width: 300px; }
   .reading-skills, .plain-portfolio .plain-projects { grid-template-columns: 1fr; }

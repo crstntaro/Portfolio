@@ -38,6 +38,34 @@ export function mountTextEdition(root, reducedMotion) {
   const overlay = root.querySelector('.reading-transition');
   let active;
   let transition;
+  const hero = pages.get('plain-home');
+  const lanternCanvas = hero.querySelector('.reading-lantern');
+  const desktop = matchMedia('(min-width: 900px)');
+  let heroVisible = !('IntersectionObserver' in window);
+  let lantern;
+  let loadingLantern;
+
+  function syncLantern() {
+    const visible = active === hero && heroVisible && desktop.matches && !reducedMotion.matches && !document.hidden;
+    lantern?.setActive(visible);
+    if (visible && !loadingLantern) {
+      loadingLantern = import('./reading-lantern.js').then(({ mountReadingLantern }) => {
+        lantern = mountReadingLantern(lanternCanvas);
+        syncLantern();
+      }).catch(() => {
+        // The painted illustration remains visible without WebGL.
+      });
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      syncLantern();
+    }, { threshold: .15 }).observe(hero);
+  }
+  desktop.addEventListener('change', syncLantern);
+  document.addEventListener('visibilitychange', syncLantern);
 
   function displayPage(page, focus) {
     active = page;
@@ -47,6 +75,7 @@ export function mountTextEdition(root, reducedMotion) {
       else link.removeAttribute('aria-current');
     }
     root.dataset.readingView = page.id;
+    syncLantern();
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (focus) {
       const heading = page.querySelector('h1, h2');
@@ -104,6 +133,7 @@ export function mountTextEdition(root, reducedMotion) {
   });
 
   reducedMotion.addEventListener('change', event => {
+    syncLantern();
     if (!event.matches || !transition) return;
     const { page, focus } = transition;
     cancelTransition();
@@ -120,6 +150,7 @@ export function mountTextEdition(root, reducedMotion) {
     close() {
       cancelTransition();
       active = undefined;
+      syncLantern();
     },
   };
 }

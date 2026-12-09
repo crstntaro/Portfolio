@@ -1,6 +1,6 @@
 import { mountDojoContent, projects } from './assets/dojo-content.js';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js';
+import { mountTextEdition } from './assets/text-edition.js?v=reading-home';
 
 const $ = selector => document.querySelector(selector);
 const experience = $('#experience');
@@ -173,12 +173,16 @@ function setStage(value) {
 
 function announce(message) { $('#scene-announcement').textContent = message; }
 
+function updatePageTheme() {
+  document.documentElement.style.colorScheme = textMode || theme === 'night' ? 'dark' : 'light';
+  $('meta[name="theme-color"]').content = textMode ? '#211c19' : theme === 'night' ? '#14202a' : '#e9e4da';
+}
+
 function setTheme(value, { persist = true, instant = false } = {}) {
   theme = value === 'night' ? 'night' : 'day';
   const night = theme === 'night';
   document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme === 'night' ? 'dark' : 'light';
-  $('meta[name="theme-color"]').content = night ? '#14202a' : '#e9e4da';
+  updatePageTheme();
   document.querySelectorAll('[data-theme-toggle]').forEach(button => {
     const action = `Switch to ${night ? 'day' : 'night'} mode`;
     button.setAttribute('aria-pressed', String(night));
@@ -384,7 +388,7 @@ async function navigate(route, { instant = false, history = true, focus = true }
 
 function readTextRoute() {
   const id = location.hash.slice(1);
-  return textEdition.has(id) ? id : null;
+  return !id || id === 'plain-portfolio' ? 'plain-home' : textEdition.has(id) ? id : null;
 }
 
 function enterTextMode(id = 'plain-home', { history = true } = {}) {
@@ -399,6 +403,7 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
   }
   navigation++;
   textMode = true;
+  updatePageTheme();
   finishScrollEffects();
   cancelAnimationFrame(labelFrame);
   cancelAnimationFrame(controlFrame);
@@ -413,11 +418,12 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
 
 function returnToExperience(route, { history = true } = {}) {
   if (history) {
-    const dojoHash = window.history.state?.dojoHash ?? '';
+    const dojoHash = window.history.state?.dojoHash || '#home';
     window.history.pushState(null, '', location.pathname + location.search + dojoHash);
   }
   textEdition.close();
   textMode = false;
+  updatePageTheme();
   show(plain, false);
   show(experience, true);
   document.documentElement.classList.add('dojo-app');
