@@ -4,6 +4,23 @@ const headers = {
   'Content-Type': 'application/json; charset=utf-8',
 };
 
+function snapshot(track, status, playedAt) {
+  const cover = track?.album?.images?.[0]?.url;
+  const url = track?.external_urls?.spotify;
+  const artist = track?.artists?.map(entry => entry.name).join(', ');
+  if (track?.type !== 'track' || !track.name || !cover || !url || !artist) return null;
+  return { name: track.name, artist, cover, url, status, ...(playedAt ? { playedAt } : {}) };
+}
+
+async function spotifyGet(endpoint, token) {
+  const response = await fetch('https://api.spotify.com/v1/me/player/' + endpoint, {
+    headers: { Authorization: 'Bearer ' + token },
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!response.ok || response.status === 204) return null;
+  return response.json();
+}
+
 export default {
   async fetch(request, env, context) {
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
@@ -25,30 +42,20 @@ export default {
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SPOTIFY_REFRESH_TOKEN }),
+        signal: AbortSignal.timeout(4000),
       });
       if (!tokenResponse.ok) return Response.json(null, { status: 503, headers });
       const { access_token: accessToken } = await tokenResponse.json();
       if (!accessToken) return Response.json(null, { status: 503, headers });
 
-      const history = await fetch('https://api.spotify.com/v1/me/player/recently-played?limit=1', {
-        headers: { Authorization: 'Bearer ' + accessToken },
-      });
-      if (!history.ok) return Response.json(null, { status: 503, headers });
-
-      const { items } = await history.json();
-      const item = items?.[0];
-      const track = item?.track;
-      const cover = track?.album?.images?.[0]?.url;
-      const url = track?.external_urls?.spotify;
-      const artist = track?.artists?.map(entry => entry.name).join(', ');
-      const snapshot = track?.name && cover && url && artist && item.played_at ? {
-        name: track.name,
-        artist,
-        cover,
-        url,
-        playedAt: item.played_at,
-      } : null;
-      const response = Response.json(snapshot, { headers: { ...headers, 'Cache-Control': 'public, max-age=120' } });
+      const current = await spotifyGet('currently-playing', accessToken).catch(() => null);
+      let result = current?.is_playing ? snapshot(current.item, 'current') : null;
+      if (!result) {
+        const history = await spotifyGet('recently-played?limit=1', accessToken);
+        const item = history?.items?.[0];
+        if (item?.played_at) result = snapshot(item.track, 'recent', item.played_at);
+      }
+      const response = Response.json(result, { headers: { ...headers, 'Cache-Control': 'public, max-age=30' } });
       context.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
       return response;
     } catch {

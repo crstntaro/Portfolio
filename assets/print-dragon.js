@@ -19,10 +19,9 @@ export function mountPrintDragon(canvas) {
   sun.position.set(-6, 14, 18);
   scene.add(dragon.group, sun, new THREE.HemisphereLight('#fff0d5', '#987254', 2));
   const camera = new THREE.OrthographicCamera(-12, 12, 10, -10, .1, 65);
-  camera.position.set(0, -3.65, 28);
-  camera.lookAt(0, -3.65, 0);
+  camera.position.set(0, 0, 28);
+  camera.lookAt(0, 0, 0);
 
-  const print = canvas.parentElement;
   let active = false;
   let lost = false;
   let frame;
@@ -30,8 +29,8 @@ export function mountPrintDragon(canvas) {
   let elapsed = 1.5;
 
   function resize() {
-    const width = print.clientWidth;
-    const height = print.clientHeight;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
     if (!width || !height) return;
     const halfHeight = 12 * height / width;
     camera.top = halfHeight;
@@ -40,7 +39,7 @@ export function mountPrintDragon(canvas) {
     renderer.setSize(width, height, false);
   }
   const observer = new ResizeObserver(resize);
-  observer.observe(print);
+  observer.observe(canvas);
   resize();
 
   function tick(now) {
@@ -59,6 +58,7 @@ export function mountPrintDragon(canvas) {
     active = value;
     canvas.hidden = !value;
     if (value) {
+      resize();
       last = undefined;
       frame = requestAnimationFrame(tick);
     } else cancelAnimationFrame(frame);

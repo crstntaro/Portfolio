@@ -1,6 +1,6 @@
 # Cristian Gannaban · Freelance developer portfolio
 
-The site is a single page built with HTML, CSS, and a small JavaScript module. GitHub Pages serves it from the repository root. The Japanese-inspired design reuses the painted dojo artwork and the animated dragon as a small illustration. The artwork also works by itself on devices without WebGL or with reduced motion enabled.
+GitHub Pages serves this single HTML document. Home, Projects, Services, and About are separate hash-linked views when JavaScript runs. The full-page night illustration and the procedural dragon are decorative. Reduced motion switches views immediately and skips the dragon and drifting petals.
 
 ## Local preview
 
@@ -8,12 +8,14 @@ The site is a single page built with HTML, CSS, and a small JavaScript module. G
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). Work, Services, About, Contact, project links, and the featured Spotify track are available without JavaScript. The inquiry form opens a draft in the visitor’s email app. Call requests go to the same address with optional availability and time zone. The direct email links remain usable without the form.
+Open [localhost:4173](http://127.0.0.1:4173/). Without JavaScript, all sections are readable on the same page, direct email and project links still work, and the featured track opens in Spotify. The inquiry form opens a draft in the visitor’s email app.
 
-## Featured and recently played Spotify tracks
+## Spotify playback and listening feed
 
-The music card in About defaults to the featured track specified in `index.html`. To add automatic recent-track updates, authorize your Spotify account via [Spotify’s Authorization Code flow](https://developer.spotify.com/documentation/web-api/tutorials/code-flow) with `user-read-recently-played`.
+The footer opens Spotify’s in-page track player when visitors press the record. Spotify decides which playback is available for each listener; the direct Spotify link remains visible.
 
-Deploy [the optional endpoint](integrations/spotify-recent.mjs) as a Cloudflare Worker, and add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` as [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Set `data-recent` on `#spotify-track` in `index.html` to the HTTPS endpoint. The endpoint shares only the latest track’s name, artist, cover, Spotify link, and play time. If it’s unavailable or the track was played more than 14 days ago, the card shows the featured track.
+The site displays WESTSIDE until a listening feed is connected. To enable the feed, authorize your Spotify account via [Spotify’s Authorization Code flow](https://developer.spotify.com/documentation/web-api/tutorials/code-flow) with `user-read-currently-playing` and `user-read-recently-played`.
+
+Deploy [the optional endpoint](integrations/spotify-recent.mjs) as a Cloudflare Worker. Add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` as [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Set `data-recent` on `#spotify-track` in `index.html` to the endpoint’s HTTPS URL. It publishes the currently playing track, or the last played track when playback is inactive or unavailable. The browser uses the featured track if the feed fails or the last play is more than 14 days old.
 
 Spotify refresh tokens [expire after six months](https://developer.spotify.com/blog/2026-06-18-refresh-token-expiration). Reauthorize Spotify and replace the Worker secret when that happens.
