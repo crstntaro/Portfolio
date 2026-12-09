@@ -1,21 +1,33 @@
-# Cristian Gannaban · Freelance developer portfolio
+# Cristian Gannaban’s dojo portfolio
 
-GitHub Pages serves this single HTML document. Home, Projects, Services, and About are separate hash-linked views when JavaScript runs. The courtyard is built from CSS layers, including a freestanding torii. The procedural dragon roams across the viewport, and the footer’s sakura tree is drawn on Canvas. Reduced motion switches views immediately and skips the dragon and drifting petals.
+An interactive 3D portfolio built with HTML, CSS, JavaScript modules, and self-hosted Three.js. Explore the courtyard and dojo, open the portfolio scrolls, or switch to the illustrated reading edition.
 
-## Local preview
+## Run locally
+
+From the project root, serve the files over HTTP:
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). Without JavaScript, all sections are readable on the same page, direct email and project links still work, and the featured track opens in Spotify. The inquiry form opens a draft in the visitor’s email app.
+Open [localhost:4173](http://127.0.0.1:4173/). There is no build step or package installation. The site uses relative asset paths for [GitHub Pages](https://crstntaro.github.io/Portfolio/).
 
-## Spotify playback and listening feed
+## Navigation
 
-The footer tries to play a Spotify preview after a mouse hover. Pressing the record also opens the in-page player when hover playback is unavailable. Spotify decides which playback is available for each listener; the direct Spotify link remains visible.
+- The home page opens just above the dojo roof, where a dragon loops through the floating 3D name. **Explore** descends to the approach and flies through the dojo doors. **Straight to the point** opens the illustrated reading edition directly.
+- The courtyard at `#garden` has a koi pond and a day/night lantern. Inside the dojo, drag to turn or focus the scene and use the arrow keys. Select room objects to open About, Work, Skills, Contact, or the Ink Desk. Click the background after a scroll opens to return to the room.
+- **Read the portfolio** opens the illustrated edition. Its pages have shareable links, including `#plain-home`, `#plain-about`, `#plain-work`, `#plain-skills`, and `#plain-contact`.
+- Direct links to the interactive edition include `#garden`, `#pond`, `#dojo`, `#about`, `#work`, `#practice`, `#contact`, `#ink`, and the individual `#project-…` case studies.
+- Reduced motion skips camera travel and reading-edition transitions. Without JavaScript, the illustrated portfolio is available as a single document.
 
-The site displays WESTSIDE until a listening feed is connected. To enable the feed, authorize your Spotify account via [Spotify’s Authorization Code flow](https://developer.spotify.com/documentation/web-api/tutorials/code-flow) with `user-read-currently-playing` and `user-read-recently-played`.
+## Source
 
-Deploy [the optional endpoint](integrations/spotify-recent.mjs) as a Cloudflare Worker. Add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` as [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Set `data-recent` on `#spotify-track` in `index.html` to the endpoint’s HTTPS URL. It publishes the currently playing track, or the last played track when playback is inactive or unavailable. The browser uses the featured track if the feed fails or the last play is more than 14 days old.
-
-Spotify refresh tokens [expire after six months](https://developer.spotify.com/blog/2026-06-18-refresh-token-expiration). Reauthorize Spotify and replace the Worker secret when that happens.
+| Path | Purpose |
+| --- | --- |
+| `index.html`, `script.js` | Page structure, routing, and application state |
+| `assets/dojo-scene.js` | 3D scene, camera, doors, and lighting |
+| `assets/dojo-content.js`, `assets/scroll-ink.js` | Portfolio scroll content and brush lettering |
+| `assets/text-edition.js`, `assets/text-edition.css` | Reading edition navigation, transitions, and layout |
+| `assets/project-previews/` | Screenshots of the projects’ public landing pages |
+| `assets/reading-dojo-ink.jpg` | Ink-and-watercolor artwork based on the 3D courtyard |
+| `THIRD-PARTY.md` | Dependency and font license information |

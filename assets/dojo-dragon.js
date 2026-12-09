@@ -122,14 +122,12 @@ export function createDojoDragon(keep) {
     return .065 + .25 * (1 - Math.pow(ring / (rings - 1), 2.1));
   }
 
-  function update(time, flight) {
-    const progress = flight?.progress ?? time * .066 + .08 + Math.sin(time * .53) * .013;
-    const route = flight?.route ?? track;
-    const ringSpacing = flight ? flight.bodySpan / (rings - 1) : .00285;
+  function update(time) {
+    const progress = time * .066 + .08 + Math.sin(time * .53) * .013;
     for (let ring = 0; ring < rings; ring++) {
-      const phase = progress - ring * ringSpacing;
+      const phase = progress - ring * .00285;
       const frame = frames[ring];
-      route.getPointAt(THREE.MathUtils.euclideanModulo(phase, 1), frame.point);
+      track.getPointAt(THREE.MathUtils.euclideanModulo(phase, 1), frame.point);
       frame.point.y += Math.sin(time * .95 - ring * .13) * .22 + Math.sin(time * .4 + windPhase) * .16;
       frame.point.z += Math.sin(time * .70 - ring * .095) * .27;
     }
