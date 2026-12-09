@@ -1,6 +1,6 @@
 import { mountDojoContent, projects } from './assets/dojo-content.js';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=reading-home';
+import { mountTextEdition } from './assets/text-edition.js?v=reading-scroll';
 
 const $ = selector => document.querySelector(selector);
 const experience = $('#experience');
@@ -452,7 +452,12 @@ $('#cloud-read').addEventListener('click', event => {
   event.preventDefault();
   enterTextMode();
 });
-$('#skip-content').addEventListener('click', event => { event.preventDefault(); enterTextMode(); });
+$('#skip-content').addEventListener('click', event => {
+  event.preventDefault();
+  enterTextMode();
+  $('#plain-home h1').setAttribute('tabindex', '-1');
+  $('#plain-home h1').focus({ preventScroll: true });
+});
 $('#open-text-edition').addEventListener('click', () => enterTextMode());
 $('#return-experience').addEventListener('click', () => returnToExperience());
 $('#skip-flight').addEventListener('click', skipTravel);
@@ -474,7 +479,7 @@ function restoreRoute() {
   queuedRestore = setTimeout(() => {
     const edition = readTextRoute();
     if (edition) {
-      if (textMode) textEdition.navigate(edition);
+      if (textMode) textEdition.navigate(edition, { scroll: false });
       else enterTextMode(edition, { history: false });
     } else if (textMode) {
       returnToExperience(readRoute(), { history: false });

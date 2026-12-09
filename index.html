@@ -39,9 +39,9 @@
   <link rel="stylesheet" href="assets/dojo-content.css">
   <link rel="stylesheet" href="assets/dojo-night.css">
   <link rel="stylesheet" href="assets/portfolio.css?v=roof-dragon">
-  <link rel="stylesheet" href="assets/text-edition.css?v=reading-home">
+  <link rel="stylesheet" href="assets/text-edition.css?v=reading-scroll">
   <script type="module">
-    import('./script.js?v=reading-home').catch(error => {
+    import('./script.js?v=reading-scroll').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.querySelector('#experience').hidden = true;
       document.querySelector('#plain-portfolio').hidden = false;
@@ -134,18 +134,25 @@
       </div>
     </header>
     <section id="plain-about" class="reading-about" data-reading-page>
-      <figure class="reading-portrait"><img src="taro.jpg" width="1024" height="1014" alt="Cristian Gannaban, smiling in a barong." loading="lazy"></figure>
+      <div class="reading-about-visual">
+        <div class="reading-portrait-stage">
+          <figure class="reading-portrait"><img src="taro.jpg" width="1024" height="1014" alt="Cristian Gannaban, smiling in a barong." loading="lazy" decoding="async"></figure>
+        </div>
+        <div class="reading-gate-scene" aria-hidden="true">
+          <div class="reading-gate-fallback"><i></i><i></i><i></i><i></i></div>
+          <canvas class="reading-torii" hidden></canvas>
+        </div>
+      </div>
       <div class="reading-bio"><div class="reading-section-head"><h2>About me</h2></div>
         <p>I’m a freelance software and web developer based in Manila. For more than two years, I’ve been building websites and software systems tailored to clients, including commissioned storefronts and a restaurant survey system that’s still in use.</p>
         <p>I work across the interface, application logic, and database. I start by making the client’s workflow reliable, from collecting survey responses to completing checkout. Then I refine the layout and visual details to fit the client’s brand and preferences.</p>
         <div class="reading-about-links">
           <a class="reading-cv" href="mailto:cristian.gannaban24@gmail.com?subject=CV%20request">Request my CV <span aria-hidden="true">↗</span></a>
-          <a class="reading-cv" href="https://open.spotify.com/user/12142799692" target="_blank" rel="noopener noreferrer">Find me on Spotify <span aria-hidden="true">↗</span></a>
         </div>
         <a class="reading-next" href="#plain-work">See my work <span aria-hidden="true">→</span></a>
       </div>
     </section>
-    <section id="plain-work" data-reading-page><div class="reading-section-head"><h2>Selected work</h2><p>Client deliveries, applications, and browser experiments.</p></div><div class="plain-projects">
+    <section id="plain-work" data-reading-page><div class="reading-section-head"><h2>Selected work</h2><p>Client projects, apps, and browser experiments.</p></div><div class="plain-projects">
       <article><img src="assets/project-previews/nippon.jpg" width="1280" height="800" alt="Nippon Hasha Survey landing page" loading="lazy" decoding="async"><p class="project-category">Client · Full stack</p><h3>Nippon Hasha Survey</h3><p>Built a full-stack customer survey in active use, connecting authenticated access and response collection to a SQL-backed system.</p><p class="project-tools">JavaScript · SQL · Authentication</p><a href="https://survey.nipponhasha.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Nippon Hasha Survey">Visit project ↗</a></article>
       <article><img src="assets/project-previews/cgdev.jpg" width="1280" height="800" alt="CG.dev landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Web application</p><h3>CG.dev</h3><p>A document system for freelancers to manage quotations, invoices, and proposals, with sign-in, activity tracking, and import/export.</p><p class="project-tools">JavaScript · UI/UX · Authentication</p><a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit CG.dev">Visit project ↗</a></article>
       <article><img src="assets/project-previews/bone.jpg" width="1280" height="800" alt="BoneAppetite landing page" loading="lazy" decoding="async"><p class="project-category">Hackathon · Maps</p><h3>BoneAppetite</h3><p>A map-based restaurant locator built under a hackathon deadline that helps users find dog-friendly places nearby.</p><p class="project-tools">JavaScript · Leaflet · Google Maps API</p><a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener noreferrer" aria-label="Visit BoneAppetite">Visit project ↗</a></article>
@@ -165,16 +172,68 @@
       <a class="reading-next" href="#plain-contact">Get in touch <span aria-hidden="true">→</span></a>
     </section>
     <section id="plain-contact" class="reading-contact" data-reading-page>
-      <div class="reading-section-head"><h2>Let’s talk.</h2></div>
-      <p>Have a project in mind? Tell me what you’re building, and I’ll give you a straight answer about what it takes. I aim to reply within 24 hours.</p>
-      <a class="reading-email" href="mailto:cristian.gannaban24@gmail.com">cristian.gannaban24<wbr>@gmail.com</a>
-      <div class="reading-socials">
-        <a href="https://github.com/crstntaro" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a href="https://linkedin.com/in/crstntaro" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-        <a href="https://facebook.com/crstntaro" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      <div class="reading-contact-copy">
+        <div class="reading-section-head"><h2 id="reading-contact-title">Let’s talk.</h2></div>
+        <p>Tell me what you need built and when you need it. If you’d like a call, send a couple of times and your time zone.</p>
+        <a class="reading-email" href="mailto:cristian.gannaban24@gmail.com">cristian.gannaban24<wbr>@gmail.com</a>
+        <a class="reading-call" href="mailto:cristian.gannaban24@gmail.com?subject=Intro%20call&amp;body=Hi%20Cristian%2C%0A%0AI%E2%80%99d%20like%20to%20set%20up%20a%20call.%0A%0AMy%20availability%20and%20time%20zone%3A%20">Request a call <span aria-hidden="true">↗</span></a>
       </div>
+      <form class="reading-contact-form" id="reading-contact-form" aria-labelledby="reading-contact-title" hidden>
+        <label for="reading-reply">Your email</label>
+        <input type="email" id="reading-reply" name="email" autocomplete="email" maxlength="254" required>
+        <label for="reading-topic">What can I help with?</label>
+        <select id="reading-topic" name="topic">
+          <option value="Project inquiry">Discuss a project</option>
+          <option value="Intro call">Request a call</option>
+          <option value="Job opportunity">Share a job opportunity</option>
+          <option value="Portfolio inquiry">Something else</option>
+        </select>
+        <div class="reading-call-time" hidden>
+          <label for="reading-availability">Availability and time zone <small>(optional)</small></label>
+          <input type="text" id="reading-availability" name="availability" maxlength="160">
+        </div>
+        <label for="reading-message">Message</label>
+        <textarea id="reading-message" name="message" rows="4" maxlength="1800" required></textarea>
+        <div class="reading-form-actions">
+          <button type="submit">Open email draft <span aria-hidden="true">↗</span></button>
+          <button type="button" id="reading-copy" hidden>Copy message</button>
+        </div>
+        <p class="reading-form-note">Your email app opens a draft for you to review and send.</p>
+        <p class="reading-form-status" role="status" hidden></p>
+      </form>
     </section>
-    <div class="reading-transition" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+    <footer class="reading-footer" id="plain-footer" role="contentinfo" aria-label="Portfolio footer">
+      <canvas class="reading-sakura" aria-hidden="true"></canvas>
+      <div class="reading-footer-content">
+        <div class="reading-footer-info">
+          <a class="reading-footer-name" href="#plain-home">Cristian<br>Gannaban<span>.</span></a>
+          <p>Freelance software &amp; web developer<br>Manila, Philippines</p>
+          <nav class="reading-footer-links" aria-label="Contact links">
+            <a href="mailto:cristian.gannaban24@gmail.com">Email <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/crstntaro" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <a href="https://linkedin.com/in/crstntaro" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <section class="reading-listening" id="plain-listening" aria-label="Listening on Spotify">
+          <div class="reading-music-box" id="spotify-record">
+            <div class="reading-vinyl-wrap">
+              <div class="reading-vinyl">
+                <img id="track-cover" src="https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0219aff2da63b211d75341e8eb" width="64" height="64" alt="" loading="lazy" decoding="async">
+              </div>
+              <button id="play-track" type="button" aria-controls="spotify-player" aria-expanded="false" aria-label="Play on this page" hidden><span aria-hidden="true">▶</span></button>
+            </div>
+            <div class="reading-track">
+              <p id="track-caption">Featured on Spotify</p>
+              <h2 id="track-name">WESTSIDE</h2>
+              <p id="track-artist">keshi</p>
+              <a id="spotify-track" data-listenbrainz-user="crstntaro" href="https://open.spotify.com/track/60bAuEmJQfzeDV1B84H4xY" target="_blank" rel="noopener noreferrer"><span id="track-link-label">Open in Spotify</span> <span aria-hidden="true">↗</span></a>
+            </div>
+            <div id="spotify-player" hidden></div>
+          </div>
+        </section>
+        <div class="reading-footer-end"><a href="#plain-home">Back to top <span aria-hidden="true">↑</span></a></div>
+      </div>
+    </footer>
   </main>
 </body>
 </html>
