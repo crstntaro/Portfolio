@@ -15,14 +15,14 @@ export const projects = [
 const email = 'cristian.gannaban24@gmail.com';
 const external = 'target="_blank" rel="noopener noreferrer"';
 const detailId = project => `project-${project.key}`;
-const preview = project => `<img src="assets/project-previews/${project.key}.jpg" width="1280" height="800" loading="lazy" decoding="async" alt="${project.name} public landing page">`;
+const preview = project => `<img src="assets/project-previews/${project.key}.webp" width="1280" height="800" loading="lazy" decoding="async" alt="${project.name} public landing page">`;
 
 export function mountDojoContent(host) {
   host.innerHTML = `
     <section class="portfolio-section" data-section="about" aria-labelledby="section-about-title">
       <div class="profile-intro">
         <div><p class="eyebrow">Freelance software &amp; web developer · Manila</p><h2 id="section-about-title" tabindex="-1">Hi, I’m Cristian.</h2></div>
-        <img src="taro.jpg" width="1024" height="1014" alt="Cristian Gannaban, smiling in a barong." decoding="async">
+        <img src="taro.webp" width="864" height="856" alt="Cristian Gannaban, smiling in a barong." decoding="async">
         <p class="section-lead">For more than two years, I’ve built websites and software systems tailored to clients and the work they need to get done.</p>
       </div>
       <div class="editorial-block"><h3>What I’ve built</h3>

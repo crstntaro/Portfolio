@@ -61,48 +61,55 @@ function slideShoji(stage) {
   return { animations, remove };
 }
 
-function paintTitle(head) {
-  const title = head.querySelector('h2') || head;
-  const { layer, remove } = above(title, 'reading-ink-brush', {
-    background: 'linear-gradient(90deg, #80504640, #a76253a8 77%, #c08b7680)',
-    height: '76%',
-    top: '12%',
-    clipPath: 'polygon(0 16%, 75% 2%, 90% 9%, 100% 4%, 96% 24%, 100% 38%, 96% 54%, 100% 75%, 95% 89%, 99% 99%, 64% 90%, 0 100%)',
-    transformOrigin: 'left center',
-  });
-  const titleReveal = title.animate([
-    { clipPath: 'polygon(-4% -15%, 19% -15%, 8% 23%, 16% 44%, 13% 70%, 9% 114%, -4% 114%)', opacity: .7 },
-    { clipPath: 'polygon(-4% -15%, 114% -15%, 110% 23%, 115% 44%, 108% 70%, 113% 114%, -4% 114%)', opacity: 1 },
-  ], { duration: 510, easing: easeOut });
-  const stroke = layer.animate([
-    { transform: 'scaleX(.02)', opacity: .8 },
-    { transform: 'scaleX(1)', opacity: .47, offset: .58 },
-    { transform: 'scaleX(1)', opacity: 0 },
-  ], { duration: 560, easing: easeOut, fill: 'both' });
-  return { animations: [titleReveal, stroke], remove };
+function turnBio(bio) {
+  const animation = bio.animate([
+    { opacity: .42, transform: 'perspective(680px) translateX(38px) rotateY(-12deg)', transformOrigin: 'right center' },
+    { opacity: 1, transform: 'perspective(680px) translateX(0) rotateY(0deg)', transformOrigin: 'right center' },
+  ], { duration: 680, delay: 90, easing: easeOut, fill: 'backwards' });
+  return { animations: [animation] };
 }
 
-function liftSkills(section) {
-  const animations = [...section.querySelectorAll('.reading-skills article')].map((card, index) => card.animate(
-    [{ transform: `translate(${index % 2 ? '18px' : '-18px'}, 7px)`, opacity: .64 }, { transform: 'translateY(0)', opacity: 1 }],
-    { duration: 460, delay: index * 85, easing: easeOut, fill: 'backwards' },
-  ));
-  return { animations };
+function openProject(card, index) {
+  const direction = index ? 1 : -1;
+  const corner = index ? 'right top' : 'left top';
+  const cut = index ? 'polygon(75% 0,100% 0,100% 18%,82% 2%)' : 'polygon(0 0,25% 0,18% 2%,0 18%)';
+  const halfway = index ? 'polygon(17% 0,100% 0,100% 86%,29% 48%)' : 'polygon(0 0,83% 0,71% 48%,0 86%)';
+  const animation = card.animate([
+    { opacity: .62, clipPath: cut, transform: `translateX(${direction * 30}px) rotate(${direction * 4}deg)`, transformOrigin: corner },
+    { opacity: .96, clipPath: halfway, offset: .52 },
+    { opacity: 1, clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%)', transform: 'translateX(0) rotate(0deg)', transformOrigin: corner },
+  ], { duration: 680, delay: index * 100, easing: easeOut, fill: 'backwards' });
+  return { animations: [animation] };
 }
 
-function bloomInk(head) {
-  const { layer, remove } = above(head, 'reading-contact-ink', {
-    inset: '-14% auto -17% -3%',
-    width: 'min(100%, 26rem)',
-    background: 'radial-gradient(ellipse, #985446a0, #89493d28 55%, transparent 73%)',
-    transformOrigin: '22% 60%',
+function fanSkill(card, index) {
+  const direction = index % 2 ? 1 : -1;
+  const animation = card.animate([
+    { opacity: .34, transform: `translate(${direction * 56}px,11px) rotate(${direction * 5}deg) scale(.96)` },
+    { opacity: 1, transform: 'translate(0,0) rotate(0deg) scale(1)' },
+  ], { duration: 630, delay: index % 2 * 95, easing: easeOut, fill: 'backwards' });
+  return { animations: [animation] };
+}
+
+function openLetter(form) {
+  const { layer, remove } = above(form, 'reading-letter-crease', {
+    inset: '0 0 auto',
+    height: '2px',
+    background: '#eab195',
+    boxShadow: '0 0 9px #dc886caa',
   });
-  const bloom = layer.animate([
-    { transform: 'scale(.24)', opacity: 0 },
-    { transform: 'scale(.77)', opacity: .62, offset: .43 },
-    { transform: 'scale(1.17)', opacity: 0 },
-  ], { duration: 660, easing: easeOut, fill: 'both' });
-  return { animations: [bloom], remove };
+  const depth = form.offsetHeight;
+  const fold = form.animate([
+    { clipPath: 'inset(0 0 89%)', backgroundColor: '#4e372e' },
+    { clipPath: 'inset(0 0 52%)', offset: .48 },
+    { clipPath: 'inset(0 0 0)', backgroundColor: '#2d2420' },
+  ], { duration: 710, easing: easeOut });
+  const crease = layer.animate([
+    { transform: `translateY(${depth * .11}px)`, opacity: .67 },
+    { transform: `translateY(${depth * .48}px)`, opacity: .38, offset: .48 },
+    { transform: `translateY(${depth}px)`, opacity: 0 },
+  ], { duration: 710, easing: easeOut, fill: 'both' });
+  return { animations: [fold, crease], remove };
 }
 
 export function mountReadingMotion(root, reducedMotion) {
@@ -112,57 +119,44 @@ export function mountReadingMotion(root, reducedMotion) {
   const effects = new Map();
   function add(id, selector, play) {
     const section = root.querySelector('#' + id);
-    const anchor = section?.querySelector(selector);
-    if (anchor) effects.set(anchor, { section, play: () => play(anchor, section) });
+    section?.querySelectorAll(selector).forEach((anchor, index) => {
+      effects.set(anchor, { section, play: () => play(anchor, index) });
+    });
   }
   add('plain-about', '.reading-portrait-stage', slideShoji);
-  add('plain-work', '.reading-section-head', paintTitle);
-  add('plain-skills', '.reading-section-head', (_head, section) => liftSkills(section));
-  add('plain-contact', '.reading-section-head', bloomInk);
+  add('plain-about', '.reading-bio', turnBio);
+  add('plain-work', '.reading-featured-projects article', openProject);
+  add('plain-skills', '.reading-skills article', fanSkill);
+  add('plain-contact', '.reading-contact-form', openLetter);
 
   const seen = new Set();
   const running = new Map();
   let active = false;
 
-  function finish(section, run) {
-    if (running.get(section) !== run) return;
-    running.delete(section);
+  function finish(target, run) {
+    if (running.get(target) !== run) return;
+    running.delete(target);
     run.animations.forEach(animation => animation.cancel());
     run.remove?.();
   }
 
   const observer = new IntersectionObserver(entries => {
     if (!active || reducedMotion.matches) return;
-    for (const { target, isIntersecting, intersectionRatio } of entries) {
-      if (!isIntersecting || intersectionRatio < .23 || seen.has(target)) continue;
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || seen.has(target)) continue;
       seen.add(target);
       observer.unobserve(target);
       const { section, play } = effects.get(target);
       if (section.contains(document.activeElement)) continue;
       const run = play();
-      running.set(section, run);
-      Promise.allSettled(run.animations.map(animation => animation.finished)).then(() => finish(section, run));
+      running.set(target, run);
+      Promise.allSettled(run.animations.map(animation => animation.finished)).then(() => finish(target, run));
     }
-  }, { threshold: .23, rootMargin: '0px 0px -10% 0px' });
+  }, { rootMargin: '0px 0px 16px 0px' });
 
-  function observe() {
-    if (active && !reducedMotion.matches) {
-      for (const target of effects.keys()) if (!seen.has(target)) observer.observe(target);
-    }
-  }
-
-  function stop() {
-    observer.disconnect();
-    for (const [section, run] of running) finish(section, run);
-  }
-
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) stop();
-    else observe();
-  });
   root.addEventListener('focusin', event => {
-    for (const [section, run] of running) {
-      if (section.contains(event.target)) finish(section, run);
+    for (const [target, run] of running) {
+      if (effects.get(target).section.contains(event.target)) finish(target, run);
     }
   });
 
@@ -172,12 +166,13 @@ export function mountReadingMotion(root, reducedMotion) {
       active = true;
       for (const [target, { section }] of effects) {
         if ('#' + section.id === location.hash) seen.add(target);
+        if (!seen.has(target)) observer.observe(target);
       }
-      observe();
     },
     close() {
       active = false;
-      stop();
+      observer.disconnect();
+      for (const [target, run] of running) finish(target, run);
     },
   };
 }

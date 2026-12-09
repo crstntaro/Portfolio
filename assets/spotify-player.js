@@ -1,6 +1,6 @@
 import { getListenBrainzTrack, spotifyCoverFor, spotifyCoverUrl, spotifyTrackId } from './listenbrainz.js';
 
-export function mountVinylPlayer() {
+export function mountSpotifyPlayer() {
   const link = document.querySelector('#spotify-track');
   const linkLabel = document.querySelector('#track-link-label');
   const cover = document.querySelector('#track-cover');
@@ -8,9 +8,9 @@ export function mountVinylPlayer() {
   const artist = document.querySelector('#track-artist');
   const caption = document.querySelector('#track-caption');
   const play = document.querySelector('#play-track');
-  const record = document.querySelector('#spotify-record');
+  const card = document.querySelector('#spotify-card');
   const player = document.querySelector('#spotify-player');
-  if (![link, linkLabel, cover, name, artist, caption, play?.firstElementChild, record, player].every(Boolean)) return null;
+  if (![link, linkLabel, cover, name, artist, caption, play?.firstElementChild, card, player].every(Boolean)) return null;
 
   const listenBrainzUser = link.dataset.listenbrainzUser;
   const featured = {
@@ -104,7 +104,6 @@ export function mountVinylPlayer() {
   }
 
   function updateButton() {
-    record.toggleAttribute('data-playing', isPlaying);
     const label = player.hidden ? 'Play on this page'
       : nativePlayer ? 'Close Spotify player'
       : !controllerReady ? 'Loading Spotify'
@@ -264,7 +263,7 @@ export function mountVinylPlayer() {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         observeFeed();
-      }, { rootMargin: '110px' }).observe(record);
+      }, { rootMargin: '110px' }).observe(card);
     } else {
       visible = true;
       observeFeed();

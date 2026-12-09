@@ -1155,7 +1155,7 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
     scrollTexture.needsUpdate = true;
     texture.dispose();
   });
-  applyTexture('../taro.jpg', texture => {
+  applyTexture('../taro.webp', texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     resources.add(texture);
     story.setPortrait(texture);

@@ -49,7 +49,7 @@ export function mountTextEdition(root, reducedMotion) {
   let motionRequested = false;
   let petals;
   let petalsRequested = false;
-  let vinyl;
+  let spotify;
   let heroRequested = false;
   let footerRequested = false;
 
@@ -105,7 +105,7 @@ export function mountTextEdition(root, reducedMotion) {
     if (motion) motion.open();
     else if (!motionRequested) {
       motionRequested = true;
-      import('./reading-motion.js?v=sakura-garden').then(({ mountReadingMotion }) => {
+      import('./reading-motion.js?v=signature').then(({ mountReadingMotion }) => {
         motion = mountReadingMotion(root, reducedMotion);
         syncMotion();
       }).catch(() => {});
@@ -121,8 +121,8 @@ export function mountTextEdition(root, reducedMotion) {
     import('./footer-sakura.js?v=sakura-garden').then(({ mountSakura }) => {
       mountSakura(footer.querySelector('.reading-sakura'));
     }).catch(() => {});
-    import('./vinyl-player.js').then(({ mountVinylPlayer }) => {
-      vinyl = mountVinylPlayer();
+    import('./spotify-player.js').then(({ mountSpotifyPlayer }) => {
+      spotify = mountSpotifyPlayer();
     }).catch(() => {});
   });
 
@@ -147,7 +147,7 @@ export function mountTextEdition(root, reducedMotion) {
       active = false;
       delete root.dataset.reading;
       motion?.close();
-      vinyl?.pause();
+      spotify?.pause();
       syncPetals();
     },
   };

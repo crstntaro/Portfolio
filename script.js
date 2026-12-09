@@ -1,6 +1,6 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=signature';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=sakura-footer';
+import { mountTextEdition } from './assets/text-edition.js?v=signature';
 
 const $ = selector => document.querySelector(selector);
 const experience = $('#experience');
@@ -630,7 +630,7 @@ async function loadScene() {
   }
   try {
     const [{ createDojoScene }, arrivalScene] = await Promise.all([
-      import('./assets/dojo-scene.js?v=roof-dragon'), arrivalReady ??= loadArrival(),
+      import('./assets/dojo-scene.js?v=signature'), arrivalReady ??= loadArrival(),
     ]);
     const result = await createDojoScene({ canvas, arrivalScene, theme, onFailure: () => {
       if (!scene || experience.dataset.renderer === 'fallback') return;

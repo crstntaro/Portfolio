@@ -14,11 +14,11 @@ Open [localhost:4173](http://127.0.0.1:4173/). There is no build step or package
 
 ## Navigation
 
-- The dark reading edition is the homepage. **Explore the dojo** opens the garden directly. **Read the portfolio** in the garden returns to the illustrated edition.
+- The dark reading edition opens with an animated name and monogram. **Explore the dojo** opens the garden directly. **Read the portfolio** in the garden returns to the illustrated edition.
 - The courtyard at `#garden` has a koi pond and a day/night lantern. Inside the dojo, drag to turn or focus the scene and use the arrow keys. Select room objects to open About, Work, Skills, Contact, or the Ink Desk. Click the background after a scroll opens to return to the room.
-- About, Work, Skills, and Contact are anchored sections on one scrolling page. The portrait opens behind sliding shoji, the Work heading has an ink-brush reveal, and visitors can browse more projects side to side. The Skills cards enter in sequence and an ink wash introduces Contact.
+- About, Work, Skills, and Contact are anchored sections on one scrolling page. Shoji slide apart at the portrait, featured projects open from opposite corners, skill cards enter from alternating sides, and the contact form unfolds like a letter. More projects can be browsed side to side.
 - The contact form prepares a draft in the visitor’s email app. Call requests can include availability and time zone. Direct email is available in Contact and the footer.
-- The sakura footer includes contact links and a vinyl player. The public ListenBrainz feed for `crstntaro` supplies the current or latest track. If the feed has no usable listen, it shows “WESTSIDE” by keshi. The player uses matching cover art where available and embeds Spotify when the listen includes a Spotify track ID. Hover can request a preview. Playback may require clicking the player and depends on Spotify availability.
+- The sakura footer includes contact links and a Spotify card with square album art. The public ListenBrainz feed for `crstntaro` supplies the current or latest track. If the feed has no usable listen, it shows “WESTSIDE” by keshi. The card uses matching cover art where available and embeds Spotify when the listen includes a Spotify track ID. Hover can request a preview. Playback may require clicking the player and depends on Spotify availability.
 - Direct links to the interactive edition include the roof-level introduction at `#home`, the garden at `#garden`, `#pond`, `#dojo`, `#about`, `#work`, `#practice`, `#contact`, `#ink`, and the individual `#project-…` case studies.
 - Reduced motion skips camera travel and reading-edition transitions. Without JavaScript, the illustrated portfolio is available as a single document.
 
@@ -32,7 +32,7 @@ Open [localhost:4173](http://127.0.0.1:4173/). There is no build step or package
 | `assets/text-edition.js`, `assets/text-edition.css` | Reading edition navigation and layout |
 | `assets/reading-motion.js`, `assets/reading-contact.js` | Section entrances and email drafts |
 | `assets/footer-sakura.js`, `assets/reading-petals.js` | Sakura artwork and page-wide falling petals |
-| `assets/vinyl-player.js`, `assets/listenbrainz.js` | Spotify player and listening metadata |
+| `assets/spotify-player.js`, `assets/listenbrainz.js` | Spotify player and listening metadata |
 | `assets/project-previews/` | Screenshots of the projects’ public landing pages |
-| `assets/reading-dojo-ink.jpg` | Ink-and-watercolor artwork based on the 3D courtyard |
+| `assets/reading-dojo-ink.webp` | Ink-and-watercolor artwork based on the 3D courtyard |
 | `THIRD-PARTY.md` | Dependency and font license information |
