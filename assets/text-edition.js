@@ -6,29 +6,30 @@ function observeNear(element, margin, update) {
   new IntersectionObserver(([entry]) => update(entry.isIntersecting), { rootMargin: margin }).observe(element);
 }
 
-function prepareDecoration(element, allowed, mount) {
-  let near = false;
-  let requested = false;
-  let decoration;
-
+function mountProjectShelf(root, reducedMotion) {
+  const track = root.querySelector('.reading-project-track');
+  const controls = root.querySelector('.reading-shelf-controls');
+  const [previous, next] = controls.querySelectorAll('button');
   function sync() {
-    const show = near && allowed() && !document.hidden;
-    decoration?.setActive(show);
-    if (!show || requested) return;
-    requested = true;
-    mount().then(result => {
-      decoration = result;
-      sync();
-    }).catch(() => {
-      // The artwork remains visible without a WebGL layer.
-    });
+    previous.setAttribute('aria-disabled', String(track.scrollLeft <= 2));
+    next.setAttribute('aria-disabled', String(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2));
   }
 
-  observeNear(element, '0px', visible => {
-    near = visible;
-    sync();
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const [first, second] = track.children;
+    const distance = second.offsetLeft - first.offsetLeft;
+    track.scrollBy({
+      left: distance * Number(button.dataset.shelfDirection),
+      behavior: reducedMotion.matches ? 'instant' : 'smooth',
+    });
   });
-  return sync;
+  track.addEventListener('scroll', sync, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(sync).observe(track);
+  else window.addEventListener('resize', sync, { passive: true });
+  controls.hidden = false;
+  sync();
 }
 
 export function mountTextEdition(root, reducedMotion) {
@@ -40,29 +41,34 @@ export function mountTextEdition(root, reducedMotion) {
   anchors.set(footer.id, footer);
   const listening = footer.querySelector('.reading-listening');
   anchors.set(listening.id, listening);
-  const desktop = matchMedia('(min-width: 900px)');
-  const canAnimate = () => active && !reducedMotion.matches;
   let active = false;
   let frame;
   let motion;
   let motionRequested = false;
+  let petals;
+  let petalsRequested = false;
   let vinyl;
+  let heroRequested = false;
   let footerRequested = false;
 
   const hero = anchors.get('plain-home');
-  const syncLantern = prepareDecoration(hero, () => canAnimate() && desktop.matches, async () => {
-    const { mountReadingLantern } = await import('./reading-lantern.js');
-    return mountReadingLantern(hero.querySelector('.reading-lantern'));
-  });
-  const gate = root.querySelector('.reading-gate-scene');
-  const syncGate = prepareDecoration(gate, canAnimate, async () => {
-    const { mountReadingGate } = await import('./reading-gate.js');
-    return mountReadingGate(gate.querySelector('canvas'));
+  observeNear(hero, '160px 0px', nearby => {
+    if (!nearby || heroRequested) return;
+    heroRequested = true;
+    import('./footer-sakura.js?v=sakura-garden').then(({ mountSakura }) => {
+      mountSakura(hero.querySelector('.reading-sakura'), { placement: 'hero' });
+    }).catch(() => {});
   });
 
-  function syncDecorations() {
-    syncLantern();
-    syncGate();
+  function syncPetals() {
+    const animate = active && !reducedMotion.matches;
+    petals?.setActive(animate);
+    if (!animate || petalsRequested) return;
+    petalsRequested = true;
+    import('./reading-petals.js').then(({ mountReadingPetals }) => {
+      petals = mountReadingPetals(root.querySelector('.reading-petals'), reducedMotion);
+      syncPetals();
+    }).catch(() => {});
   }
 
   function syncNavigation() {
@@ -97,7 +103,7 @@ export function mountTextEdition(root, reducedMotion) {
     if (motion) motion.open();
     else if (!motionRequested) {
       motionRequested = true;
-      import('./reading-motion.js').then(({ mountReadingMotion }) => {
+      import('./reading-motion.js?v=sakura-garden').then(({ mountReadingMotion }) => {
         motion = mountReadingMotion(root, reducedMotion);
         syncMotion();
       }).catch(() => {});
@@ -107,12 +113,13 @@ export function mountTextEdition(root, reducedMotion) {
   import('./reading-contact.js').then(({ mountReadingContact }) => {
     mountReadingContact(root.querySelector('.reading-contact'));
   }).catch(() => {});
+  mountProjectShelf(root, reducedMotion);
 
   observeNear(footer, '300px 0px', nearby => {
     if (!nearby || footerRequested) return;
     footerRequested = true;
-    import('./footer-sakura.js').then(({ mountFooterSakura }) => {
-      mountFooterSakura(footer.querySelector('.reading-sakura'));
+    import('./footer-sakura.js?v=sakura-garden').then(({ mountSakura }) => {
+      mountSakura(footer.querySelector('.reading-sakura'));
     }).catch(() => {});
     import('./vinyl-player.js').then(({ mountVinylPlayer }) => {
       vinyl = mountVinylPlayer();
@@ -121,12 +128,10 @@ export function mountTextEdition(root, reducedMotion) {
 
   window.addEventListener('scroll', scheduleNavigation, { passive: true });
   window.addEventListener('resize', scheduleNavigation, { passive: true });
-  desktop.addEventListener('change', syncLantern);
   reducedMotion.addEventListener('change', () => {
-    syncDecorations();
+    syncPetals();
     syncMotion();
   });
-  document.addEventListener('visibilitychange', syncDecorations);
 
   return {
     has: id => anchors.has(id),
@@ -135,7 +140,7 @@ export function mountTextEdition(root, reducedMotion) {
       root.dataset.reading = '';
       navigate(id);
       syncMotion();
-      syncDecorations();
+      syncPetals();
     },
     navigate,
     close() {
@@ -143,7 +148,7 @@ export function mountTextEdition(root, reducedMotion) {
       delete root.dataset.reading;
       motion?.close();
       vinyl?.pause();
-      syncDecorations();
+      syncPetals();
     },
   };
 }

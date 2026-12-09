@@ -10,7 +10,6 @@ html .plain-portfolio {
   --reading-green: #3b4d3e;
   color-scheme: dark;
   --reading-art: url('reading-dojo-ink.jpg');
-  --reading-grain: url('aged-washi.jpg');
   --reading-edge: max(clamp(24px, 6.4vw, 108px), calc((100vw - 1420px) / 2));
   --reading-nav-height: 68px;
   position: relative;
@@ -106,16 +105,25 @@ html .plain-portfolio {
   align-items: center;
   min-height: calc(100svh - var(--reading-nav-height));
   padding: clamp(54px, 9svh, 116px) var(--reading-edge);
-  background:
-    linear-gradient(90deg, #211a17 2%, #211a17de 29%, #211a1777 56%, #211a1742 100%),
-    var(--reading-art) 59% 64% / cover no-repeat #211a17;
+  overflow: clip;
+  background: radial-gradient(ellipse at 78% 35%, #432b2a 0%, #2e2221 35%, #211a17 74%);
 }
-.reading-lantern {
+.reading-hero .reading-sakura-hero { z-index: -2; }
+.reading-hero::after {
+  content: '';
   position: absolute;
-  inset: 8% 10% auto auto;
-  z-index: 0;
-  width: clamp(94px, 9vw, 138px);
-  height: clamp(128px, 16vh, 165px);
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #211a17 0%, #211a17ed 18%, #211a1740 55%, transparent 78%),
+    linear-gradient(to top, #211c19, transparent 25%);
+  pointer-events: none;
+}
+.reading-petals {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 .reading-hero-copy { position: relative; z-index: 1; width: min(100%, 510px); }
@@ -181,17 +189,68 @@ html .plain-portfolio {
 .reading-next { margin-top: 24px; }
 .plain-portfolio .reading-next { color: var(--reading-red); }
 
-.plain-portfolio .plain-projects { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(26px, 4vw, 54px) clamp(18px, 3vw, 38px); }
+.plain-portfolio .plain-projects {
+  display: grid;
+  gap: clamp(16px, 2.6vw, 34px);
+}
+.plain-portfolio .reading-featured-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .plain-portfolio .plain-projects article {
   display: flex;
   flex-direction: column;
-  grid-column: span 2;
   min-width: 0;
   padding: 0 0 16px;
-  border: 0;
+  border-top: 0;
   border-bottom: 1px solid var(--reading-line);
 }
-.plain-portfolio .plain-projects article:nth-child(-n+2) { grid-column: span 3; }
+.reading-project-shelf { margin-top: clamp(32px, 5vw, 67px); }
+.reading-shelf-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 12px;
+}
+.plain-portfolio .reading-shelf-top h3 {
+  margin: 0;
+  font-size: clamp(25px, 3vw, 38px);
+  letter-spacing: -.035em;
+}
+.reading-shelf-controls { display: flex; gap: 8px; }
+.reading-shelf-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--reading-line);
+  border-radius: 2px;
+  background: #322820;
+  font-size: 21px;
+}
+.reading-shelf-controls button:not([aria-disabled='true']):hover { background: #654435; }
+.reading-shelf-controls button[aria-disabled='true'] { opacity: .44; cursor: default; }
+.plain-portfolio .reading-project-track {
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(250px, 29vw, 440px);
+  grid-template-columns: none;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #ad7766 #322820;
+  padding: 2px 5px 14px;
+  margin-inline: -5px;
+}
+.reading-project-track:focus-visible { outline: 2px solid var(--reading-red); outline-offset: 4px; }
+.plain-portfolio .reading-project-track article {
+  padding: clamp(12px, 1.5vw, 20px);
+  border: 1px solid #e4c69e37;
+  background: linear-gradient(145deg, #3b2e25 0%, #29211d 64%);
+  scroll-snap-align: start;
+}
 .plain-portfolio .plain-projects img {
   display: block;
   width: 100%;
@@ -243,34 +302,20 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
   to { opacity: 1; clip-path: polygon(-8% -22%, 112% -22%, 105% 26%, 116% 58%, 107% 79%, 115% 133%, -8% 133%); }
 }
 
-@media (max-width: 860px) {
-  .plain-portfolio .plain-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .plain-portfolio .plain-projects article, .plain-portfolio .plain-projects article:nth-child(-n+2) { grid-column: span 1; }
-}
 @media (max-width: 640px) {
   html .plain-portfolio { --reading-nav-height: 90px; }
   .reading-nav { grid-template-columns: 1fr auto; gap: 0 10px; padding-inline: var(--reading-edge); }
   .reading-nav nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; max-width: 440px; width: 100%; margin-inline: auto; }
   .reading-nav #return-experience { grid-column: 2; grid-row: 1; }
   .reading-nav nav a, .reading-nav button { font-size: 14px; }
-  .plain-portfolio > .reading-hero { align-items: start; min-height: max(560px, calc(100svh - var(--reading-nav-height))); padding-top: clamp(30px, 6svh, 64px); }
+  .plain-portfolio > .reading-hero { align-items: start; min-height: max(610px, calc(100svh - var(--reading-nav-height))); padding-top: clamp(30px, 6svh, 64px); }
   .plain-portfolio .reading-hero h1 { font-size: clamp(52px, 12.4vw, 79px); }
-  .plain-portfolio > .reading-hero {
-    position: relative;
-    isolation: isolate;
-    background: #211a17;
+  .reading-hero::after {
+    background: linear-gradient(180deg, #211a17ec, #211a17a6 45%, #211a1700 72%, #211c19 100%);
   }
-  .reading-hero::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 24% 0 0;
-    background: var(--reading-art) 70% bottom / cover no-repeat;
-    mask-image: linear-gradient(transparent, #0004 24%, #0009 48%, #000 87%);
-  }
-  .reading-hero::before { opacity: .64; }
   .plain-portfolio > .reading-about { grid-template-columns: 1fr; }
-  .reading-skills, .plain-portfolio .plain-projects { grid-template-columns: 1fr; }
+  .reading-skills, .plain-portfolio .reading-featured-projects { grid-template-columns: 1fr; }
+  .plain-portfolio .reading-project-track { grid-auto-columns: min(78vw, 350px); }
 }
 @media (max-width: 370px) {
   .plain-portfolio > .reading-hero { padding-top: 25px; }
@@ -280,13 +325,13 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
   .reading-links a { font-size: 14px; }
 }
 
-/* Framed portrait and foreground torii */
+/* Framed portrait */
 .reading-about-visual {
   position: relative;
   isolation: isolate;
   width: min(100%, 470px);
   margin-inline: auto;
-  padding: 0 12px 25px 22px;
+  padding: 0 10px 12px 0;
 }
 .reading-portrait-stage { position: relative; }
 .reading-portrait {
@@ -294,38 +339,6 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
   background: #3a2c25;
   box-shadow: inset 0 0 0 3px #231a17, 8px 10px 0 #9a755447, 0 18px 28px #10090780;
 }
-.reading-gate-scene {
-  position: absolute;
-  z-index: 1;
-  bottom: -15px;
-  left: -7%;
-  width: clamp(138px, 18.5vw, 258px);
-  aspect-ratio: 1.27;
-}
-.reading-torii, .reading-gate-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.reading-gate-scene:has(canvas:not([hidden])) .reading-gate-fallback { visibility: hidden; }
-.reading-gate-fallback {
-  inset: 13% 13% 13%;
-  width: auto;
-  height: auto;
-  filter: drop-shadow(4px 7px 2px #150d0bbb);
-}
-.reading-gate-fallback i { position: absolute; display: block; }
-.reading-gate-fallback i:nth-child(-n+2) {
-  inset: 10% auto 0 20%;
-  width: 10%;
-  background: linear-gradient(to top, #211b1b 15%, transparent 15%), linear-gradient(90deg, #b4513a 12%, #963625 72%, #60251e);
-  transform: skewX(-5deg);
-}
-.reading-gate-fallback i:nth-child(2) { left: auto; right: 20%; transform: skewX(5deg); }
-.reading-gate-fallback i:nth-child(3) { inset: 28% 5% auto; height: 10%; background: linear-gradient(#c4694e 25%, #8c3529 26%); }
-.reading-gate-fallback i:last-child {
-  inset: 0 0 auto;
-  height: 22%;
-  background: linear-gradient(#29201c 52%, #b5533c 53%);
-  clip-path: polygon(0 0, 20% 24%, 37% 34%, 63% 34%, 80% 24%, 100% 0, 98% 49%, 81% 72%, 63% 86%, 37% 86%, 19% 72%, 2% 49%);
-}
-
 /* A writing desk and footer */
 .plain-portfolio > .reading-contact {
   display: grid;
@@ -507,8 +520,7 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
   .plain-portfolio > .reading-contact { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .reading-about-visual { width: min(100%, 360px); padding: 0 12px 22px 22px; }
-  .reading-gate-scene { left: -12px; bottom: -10px; }
+  .reading-about-visual { width: min(100%, 360px); margin-inline: 0; }
   .reading-footer-content { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .reading-listening { width: min(100%, 405px); }
 }

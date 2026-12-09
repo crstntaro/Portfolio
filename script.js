@@ -1,6 +1,6 @@
 import { mountDojoContent, projects } from './assets/dojo-content.js';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=reading-scroll';
+import { mountTextEdition } from './assets/text-edition.js?v=sakura-garden';
 
 const $ = selector => document.querySelector(selector);
 const experience = $('#experience');
@@ -322,11 +322,17 @@ async function navigate(route, { instant = false, history = true, focus = true }
     if (location.hash !== hash) window.history.pushState(null, '', hash);
   }
   if (target === 'sky') {
+    delete experience.dataset.gardenLoading;
     entered = false;
     renderPage(route, focus);
     return;
   }
 
+  const showGardenWhileLoading = target === 'garden' && instant && !scene;
+  if (showGardenWhileLoading) {
+    experience.dataset.gardenLoading = '';
+    renderPage(route, focus);
+  }
   if (!scene) {
     if (fromSky) cloudStatus.textContent = 'Preparing the dojo…';
     await (sceneReady ??= loadScene());
@@ -337,7 +343,8 @@ async function navigate(route, { instant = false, history = true, focus = true }
 
   const travel = async (pose, duration) => {
     experience.dataset.pose = pose;
-    return scene.travelTo(pose, { duration, instant });
+    await scene.travelTo(pose, { duration, instant });
+    if (token === navigation && !textMode) delete experience.dataset.gardenLoading;
   };
 
   if (fromSky && !instant) {
@@ -367,7 +374,7 @@ async function navigate(route, { instant = false, history = true, focus = true }
   if (target === 'pond' && experience.dataset.renderer !== 'webgl') route = { target: 'garden' };
   finishScrollEffects();
   show(panel, false);
-  setStage(inside(target) ? 'entering' : 'travelling');
+  if (!showGardenWhileLoading) setStage(inside(target) ? 'entering' : 'travelling');
   if (inside(target)) {
     // The first approach crosses the actual center of the doorway before any station view.
     await travel('hub', 2250);
@@ -382,7 +389,7 @@ async function navigate(route, { instant = false, history = true, focus = true }
     await travel(route.target === 'pond' ? 'pond' : 'gate', entered ? 1750 : 1150);
     if (token !== navigation || textMode) return;
     entered = false;
-    renderPage(route, focus);
+    renderPage(route, focus && !showGardenWhileLoading);
   }
 }
 
@@ -399,7 +406,7 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
   if (history) {
     const dojoHash = stage === 'sky' && pending.fromSky ? '#home' : location.hash;
     if (dojoHash !== location.hash) window.history.replaceState(null, '', dojoHash);
-    window.history.pushState({ dojoHash }, '', '#' + id);
+    window.history.pushState(null, '', '#' + id);
   }
   navigation++;
   textMode = true;
@@ -416,11 +423,7 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
   plain.focus({ preventScroll: true });
 }
 
-function returnToExperience(route, { history = true } = {}) {
-  if (history) {
-    const dojoHash = window.history.state?.dojoHash || '#home';
-    window.history.pushState(null, '', location.pathname + location.search + dojoHash);
-  }
+function returnToExperience(route) {
   textEdition.close();
   textMode = false;
   updatePageTheme();
@@ -429,7 +432,7 @@ function returnToExperience(route, { history = true } = {}) {
   document.documentElement.classList.add('dojo-app');
   scene?.setMotion(reduced.matches || document.hidden);
   scene?.resize();
-  navigate(route ?? readRoute(), { instant: true, history: false });
+  navigate(route, { instant: true, history: false });
 }
 
 function skipTravel() { navigate(pending, { instant: true, history: false }); }
@@ -459,7 +462,10 @@ $('#skip-content').addEventListener('click', event => {
   $('#plain-home h1').focus({ preventScroll: true });
 });
 $('#open-text-edition').addEventListener('click', () => enterTextMode());
-$('#return-experience').addEventListener('click', () => returnToExperience());
+$('#return-experience').addEventListener('click', () => {
+  window.history.pushState(null, '', '#garden');
+  returnToExperience({ target: 'garden' });
+});
 $('#skip-flight').addEventListener('click', skipTravel);
 $('#pond-ripple').addEventListener('click', () => scene?.ripplePond?.());
 $('#reset-view').addEventListener('click', () => scene?.centerView?.());
@@ -482,7 +488,7 @@ function restoreRoute() {
       if (textMode) textEdition.navigate(edition, { scroll: false });
       else enterTextMode(edition, { history: false });
     } else if (textMode) {
-      returnToExperience(readRoute(), { history: false });
+      returnToExperience(readRoute());
     } else {
       navigate(readRoute(), { instant: true, history: false });
     }

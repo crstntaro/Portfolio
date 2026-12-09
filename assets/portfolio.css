@@ -18,9 +18,9 @@
 
 .experience { font-family: var(--sans); color: var(--scene-white); }
 .experience .scene-backdrop { display: none; }
-.experience.scene-unavailable .scene-backdrop { display: block; background-image: url('courtyard-garden.webp'); }
+.experience:is(.scene-unavailable,[data-garden-loading]) .scene-backdrop { display: block; opacity: 1; background-image: url('courtyard-garden.webp'); }
 .experience #dojo-canvas { opacity: 0; }
-.experience[data-renderer='webgl'] #dojo-canvas { opacity: 1; }
+.experience[data-renderer='webgl']:not([data-garden-loading]) #dojo-canvas { opacity: 1; }
 .experience .scene-tone { background: linear-gradient(#15181294, transparent 24%); }
 .experience[data-stage='exterior'] .scene-tone {
   background: linear-gradient(#2a261e83 0%, #27251b2e 18%, transparent 45%);
@@ -307,6 +307,7 @@ html[data-theme='night'] .experience[data-stage='exterior'] .scene-tone { backgr
 .ink-paper canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 .drawing-instructions { margin: 9px 0 0; font-size: 13px; color: var(--sheet-muted); }
 .experience :focus-visible { outline: 2px solid #a56443; outline-offset: 3px; }
+.experience .courtyard-title h1:focus { outline: none; }
 .experience .portfolio-header :focus-visible { outline-color: #f6c19b; }
 
 @media (max-width: 850px) {

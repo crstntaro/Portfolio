@@ -84,7 +84,7 @@ function paintTitle(head) {
 
 function liftSkills(section) {
   const animations = [...section.querySelectorAll('.reading-skills article')].map((card, index) => card.animate(
-    [{ transform: 'translateY(18px)', opacity: .64 }, { transform: 'translateY(0)', opacity: 1 }],
+    [{ transform: `translate(${index % 2 ? '18px' : '-18px'}, 7px)`, opacity: .64 }, { transform: 'translateY(0)', opacity: 1 }],
     { duration: 460, delay: index * 85, easing: easeOut, fill: 'backwards' },
   ));
   return { animations };
@@ -105,34 +105,6 @@ function bloomInk(head) {
   return { animations: [bloom], remove };
 }
 
-function driftPetals(footerContent) {
-  const { layer, remove } = above(footerContent, 'reading-petal-drift', { overflow: 'hidden' });
-  const petals = [
-    [72, 13, 0, 7], [82, 20, 270, 5], [91, 6, 520, 8],
-    [66, 21, 780, 5], [78, 8, 1060, 7], [95, 11, 1370, 6],
-  ];
-  const animations = petals.map(([left, top, delay, size], index) => {
-    const petal = document.createElement('span');
-    Object.assign(petal.style, {
-      position: 'absolute',
-      left: left + '%',
-      top: top + '%',
-      width: size + 'px',
-      height: size * 1.55 + 'px',
-      borderRadius: '90% 0 85% 30%',
-      background: index % 2 ? '#f4b69d' : '#c77574',
-    });
-    layer.append(petal);
-    return petal.animate([
-      { opacity: 0, transform: 'translate(0, 0) rotate(12deg)' },
-      { opacity: .83, transform: 'translate(-22px, 42px) rotate(94deg)', offset: .19 },
-      { opacity: .69, transform: 'translate(-52px, 106px) rotate(208deg)', offset: .59 },
-      { opacity: 0, transform: 'translate(-92px, 176px) rotate(295deg)' },
-    ], { duration: 2800 + index * 110, delay, fill: 'both' });
-  });
-  return { animations, remove };
-}
-
 export function mountReadingMotion(root, reducedMotion) {
   const available = typeof IntersectionObserver === 'function' && typeof Element.prototype.animate === 'function';
   if (!available) return { open() {}, close() {} };
@@ -147,7 +119,6 @@ export function mountReadingMotion(root, reducedMotion) {
   add('plain-work', '.reading-section-head', paintTitle);
   add('plain-skills', '.reading-section-head', (_head, section) => liftSkills(section));
   add('plain-contact', '.reading-section-head', bloomInk);
-  add('plain-footer', '.reading-footer-content', driftPetals);
 
   const seen = new Set();
   const running = new Map();
@@ -162,8 +133,8 @@ export function mountReadingMotion(root, reducedMotion) {
 
   const observer = new IntersectionObserver(entries => {
     if (!active || reducedMotion.matches) return;
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting || seen.has(target)) continue;
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (!isIntersecting || intersectionRatio < .23 || seen.has(target)) continue;
       seen.add(target);
       observer.unobserve(target);
       const { section, play } = effects.get(target);

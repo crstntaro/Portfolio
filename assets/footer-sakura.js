@@ -1,9 +1,10 @@
 const branchInk = '#6e4844';
 const petalPalette = ['#e7a39a', '#eab2a5', '#efbeb3', '#f5cfc1', '#f5dbcc'];
 
-// Study coordinates describe a tree growing from the lower right of the footer.
+// The trunk starts at the lower right so the canopy can grow into the composition.
+const trunkBase = { x: 765, y: 530 };
 const branches = [
-  { from: [765, 530], bend: [706, 418, 746, 297], to: [665, 232], start: 62, end: 27 },
+  { from: [trunkBase.x, trunkBase.y], bend: [706, 418, 746, 297], to: [665, 232], start: 62, end: 27 },
   { from: [680, 245], bend: [645, 212, 630, 152], to: [563, 119], start: 29, end: 12 },
   { from: [570, 126], bend: [527, 111, 492, 56], to: [421, 52], start: 14, end: 2 },
   { from: [505, 85], bend: [464, 31, 451, 29], to: [406, 20], start: 7, end: 1.2 },
@@ -106,8 +107,9 @@ function paintTree(context, petal) {
   context.fillStyle = bark;
   branches.forEach(branch => branchOutline(context, branch));
 
-  context.strokeStyle = '#a77967';
+  context.strokeStyle = '#a77967b3';
   context.lineWidth = 1.55;
+  context.lineCap = 'round';
   context.beginPath();
   context.moveTo(745, 503);
   context.bezierCurveTo(712, 406, 728, 340, 681, 260);
@@ -115,6 +117,17 @@ function paintTree(context, petal) {
   context.bezierCurveTo(653, 236, 641, 176, 597, 151);
   context.moveTo(699, 317);
   context.bezierCurveTo(649, 302, 614, 277, 553, 262);
+  context.stroke();
+
+  context.strokeStyle = '#38292c77';
+  context.lineWidth = 2.1;
+  context.beginPath();
+  context.moveTo(762, 520);
+  context.bezierCurveTo(705, 403, 742, 331, 692, 272);
+  context.moveTo(728, 430);
+  context.bezierCurveTo(728, 405, 719, 366, 713, 355);
+  context.moveTo(684, 257);
+  context.bezierCurveTo(682, 232, 712, 194, 718, 178);
   context.stroke();
 
   blossomGroups.forEach(([centerX, centerY, spreadX, spreadY, count]) => {
@@ -128,40 +141,59 @@ function paintTree(context, petal) {
       blossom(context, petal, x, y, size, palette, random() * Math.PI);
     }
   });
-
-  for (let index = 0; index < 21; index++) {
-    const x = 305 + random() * 417;
-    const y = 189 + random() * 210;
-    context.save();
-    context.translate(x, y);
-    context.rotate(random() * Math.PI);
-    context.scale(2 + random() * 2.2, 2 + random() * 2.2);
-    context.fillStyle = petalPalette[Math.floor(random() * petalPalette.length)];
-    context.fill(petal);
-    context.restore();
-  }
 }
 
-export function mountFooterSakura(canvas) {
+function paintHeroSky(context, width, height, compact) {
+  const size = Math.min(width * (compact ? .21 : .16), height * .24);
+  const x = width * (compact ? .73 : .74);
+  const y = height * (compact ? .69 : .31);
+  const haze = context.createRadialGradient(x, y, 2, x, y, size * 2.5);
+  haze.addColorStop(0, '#a45f5865');
+  haze.addColorStop(.47, '#6d42443a');
+  haze.addColorStop(1, '#38262500');
+  context.fillStyle = haze;
+  context.fillRect(0, 0, width, height);
+
+  const moon = context.createLinearGradient(x, y - size / 2, x, y + size / 2);
+  moon.addColorStop(0, '#eabda38a');
+  moon.addColorStop(1, '#b5736782');
+  context.fillStyle = moon;
+  context.beginPath();
+  context.arc(x, y, size / 2, 0, 2 * Math.PI);
+  context.fill();
+}
+
+export function mountSakura(canvas, { placement = 'footer' } = {}) {
   if (!canvas) return;
   const context = canvas.getContext('2d');
   if (!context) return;
   const petal = makePetal();
+  const hero = placement === 'hero';
+  let painted = false;
 
   function draw() {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     const density = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
+    const pixelWidth = Math.round(width * density);
+    const pixelHeight = Math.round(height * density);
+    if (painted && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
     const compact = width < 680;
-    const artworkWidth = Math.min(width * (compact ? 1.18 : .82), 1110);
-    const artworkHeight = Math.min(height * 1.07, artworkWidth * .72);
     context.scale(density, density);
-    context.translate(width - artworkWidth, height - artworkHeight);
-    context.scale(artworkWidth / 760, artworkHeight / 500);
-    context.globalAlpha = compact ? .46 : .79;
+
+    if (hero) paintHeroSky(context, width, height, compact);
+    const widthLimit = compact ? (hero ? 550 : 615) : (hero ? 780 : 730);
+    const heightLimit = hero ? 545 : 510;
+    const scale = Math.min(width / widthLimit, height / heightLimit);
+    const rootX = width * (compact ? 1.01 : .965);
+    const rootY = height + (hero ? 12 : 21) * scale;
+    context.translate(rootX - trunkBase.x * scale, rootY - trunkBase.y * scale);
+    context.scale(scale, scale);
+    context.globalAlpha = hero ? (compact ? .74 : .88) : (compact ? .49 : .73);
     paintTree(context, petal);
+    painted = true;
   }
 
   draw();

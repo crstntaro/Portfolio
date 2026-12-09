@@ -13,13 +13,6 @@
       try { theme = localStorage.getItem('dojo-theme'); } catch {}
       if (theme !== 'day' && theme !== 'night') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
       if (!reading) root.classList.add('dojo-boot');
-      if (reading && (!hash || hash === '#plain-home')) {
-        const illustration = document.createElement('link');
-        illustration.rel = 'preload';
-        illustration.as = 'image';
-        illustration.href = 'assets/reading-dojo-ink.jpg';
-        document.head.append(illustration);
-      }
       root.dataset.theme = theme;
       root.style.colorScheme = reading || theme === 'night' ? 'dark' : 'light';
     })();
@@ -38,10 +31,10 @@
   <link rel="stylesheet" href="assets/dojo.css">
   <link rel="stylesheet" href="assets/dojo-content.css">
   <link rel="stylesheet" href="assets/dojo-night.css">
-  <link rel="stylesheet" href="assets/portfolio.css?v=roof-dragon">
-  <link rel="stylesheet" href="assets/text-edition.css?v=reading-scroll">
+  <link rel="stylesheet" href="assets/portfolio.css?v=sakura-garden">
+  <link rel="stylesheet" href="assets/text-edition.css?v=sakura-garden">
   <script type="module">
-    import('./script.js?v=reading-scroll').catch(error => {
+    import('./script.js?v=sakura-garden').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.querySelector('#experience').hidden = true;
       document.querySelector('#plain-portfolio').hidden = false;
@@ -116,6 +109,7 @@
   </div>
 
   <main class="plain-portfolio" id="plain-portfolio" tabindex="-1">
+    <canvas class="reading-petals" aria-hidden="true" hidden></canvas>
     <div class="reading-nav">
       <a class="reading-monogram" href="#plain-home" aria-label="Cristian Gannaban, top of portfolio">CG<span>.</span></a>
       <nav aria-label="Portfolio content">
@@ -124,7 +118,7 @@
       <button type="button" id="return-experience" hidden>Explore the dojo <span aria-hidden="true">↗</span></button>
     </div>
     <header class="reading-hero" id="plain-home" data-reading-page>
-      <canvas class="reading-lantern" aria-hidden="true" hidden></canvas>
+      <canvas class="reading-sakura reading-sakura-hero" aria-hidden="true"></canvas>
       <div class="reading-hero-copy">
         <p class="reading-eyebrow">Freelance software &amp; web developer</p>
         <h1><span class="reading-name-line">Cristian</span><span class="reading-name-line">Gannaban<span>.</span></span></h1>
@@ -138,10 +132,6 @@
         <div class="reading-portrait-stage">
           <figure class="reading-portrait"><img src="taro.jpg" width="1024" height="1014" alt="Cristian Gannaban, smiling in a barong." loading="lazy" decoding="async"></figure>
         </div>
-        <div class="reading-gate-scene" aria-hidden="true">
-          <div class="reading-gate-fallback"><i></i><i></i><i></i><i></i></div>
-          <canvas class="reading-torii" hidden></canvas>
-        </div>
       </div>
       <div class="reading-bio"><div class="reading-section-head"><h2>About me</h2></div>
         <p>I’m a freelance software and web developer based in Manila. For more than two years, I’ve been building websites and software systems tailored to clients, including commissioned storefronts and a restaurant survey system that’s still in use.</p>
@@ -152,16 +142,31 @@
         <a class="reading-next" href="#plain-work">See my work <span aria-hidden="true">→</span></a>
       </div>
     </section>
-    <section id="plain-work" data-reading-page><div class="reading-section-head"><h2>Selected work</h2><p>Client projects, apps, and browser experiments.</p></div><div class="plain-projects">
-      <article><img src="assets/project-previews/nippon.jpg" width="1280" height="800" alt="Nippon Hasha Survey landing page" loading="lazy" decoding="async"><p class="project-category">Client · Full stack</p><h3>Nippon Hasha Survey</h3><p>Built a full-stack customer survey in active use, connecting authenticated access and response collection to a SQL-backed system.</p><p class="project-tools">JavaScript · SQL · Authentication</p><a href="https://survey.nipponhasha.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Nippon Hasha Survey">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/cgdev.jpg" width="1280" height="800" alt="CG.dev landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Web application</p><h3>CG.dev</h3><p>A document system for freelancers to manage quotations, invoices, and proposals, with sign-in, activity tracking, and import/export.</p><p class="project-tools">JavaScript · UI/UX · Authentication</p><a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit CG.dev">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/bone.jpg" width="1280" height="800" alt="BoneAppetite landing page" loading="lazy" decoding="async"><p class="project-category">Hackathon · Maps</p><h3>BoneAppetite</h3><p>A map-based restaurant locator built under a hackathon deadline that helps users find dog-friendly places nearby.</p><p class="project-tools">JavaScript · Leaflet · Google Maps API</p><a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener noreferrer" aria-label="Visit BoneAppetite">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/twistara.jpg" width="1280" height="800" alt="Twistara landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Twistara</h3><p>Commissioned storefront that takes shoppers from product browsing through cart and checkout.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Twistara" target="_blank" rel="noopener noreferrer" aria-label="Visit Twistara">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/bambrella.jpg" width="1280" height="800" alt="Bambrella landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Bambrella</h3><p>A small-business storefront built around the client’s product and branding requirements.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Bambrella" target="_blank" rel="noopener noreferrer" aria-label="Visit Bambrella">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/navitas.jpg" width="1280" height="800" alt="Navitas landing page" loading="lazy" decoding="async"><p class="project-category">Freelance · Company site</p><h3>Navitas</h3><p>A company portfolio built for a freelance client to present their services and work.</p><p class="project-tools">HTML · CSS</p><a href="https://crstntaro.github.io/navitas" target="_blank" rel="noopener noreferrer" aria-label="Visit Navitas">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/wordle.jpg" width="1280" height="800" alt="Wordle Clone landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Browser game</p><h3>Wordle Clone</h3><p>A five-letter word game implemented from scratch in plain JavaScript.</p><p class="project-tools">JavaScript</p><a href="https://crstntaro.github.io/wordle-clone" target="_blank" rel="noopener noreferrer" aria-label="Visit Wordle Clone">Visit project ↗</a></article>
-      <article><img src="assets/project-previews/pixel.jpg" width="1280" height="800" alt="Pixel Art Board landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Interactive</p><h3>Pixel Art Board</h3><p>A shared 16 × 16 canvas where visitors can draw and leave a mark.</p><p class="project-tools">JavaScript</p><a href="https://crstntaro.github.io/pixel-art-wall" target="_blank" rel="noopener noreferrer" aria-label="Visit Pixel Art Board">Visit project ↗</a></article>
-    </div><a class="reading-next" href="#plain-skills">Explore my skills <span aria-hidden="true">→</span></a></section>
+    <section id="plain-work" data-reading-page>
+      <div class="reading-section-head"><h2>Selected work</h2><p>Client projects, apps, and browser experiments.</p></div>
+      <div class="plain-projects reading-featured-projects">
+        <article><img src="assets/project-previews/nippon.jpg" width="1280" height="800" alt="Nippon Hasha Survey landing page" loading="lazy" decoding="async"><p class="project-category">Client · Full stack</p><h3>Nippon Hasha Survey</h3><p>Built a full-stack customer survey in active use, connecting authenticated access and response collection to a SQL-backed system.</p><p class="project-tools">JavaScript · SQL · Authentication</p><a href="https://survey.nipponhasha.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Nippon Hasha Survey">Visit project ↗</a></article>
+        <article><img src="assets/project-previews/cgdev.jpg" width="1280" height="800" alt="CG.dev landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Web application</p><h3>CG.dev</h3><p>A document system for freelancers to manage quotations, invoices, and proposals, with sign-in, activity tracking, and import/export.</p><p class="project-tools">JavaScript · UI/UX · Authentication</p><a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit CG.dev">Visit project ↗</a></article>
+      </div>
+      <div class="reading-project-shelf">
+        <div class="reading-shelf-top">
+          <h3 id="reading-more-work">More projects</h3>
+          <div class="reading-shelf-controls" hidden>
+            <button type="button" data-shelf-direction="-1" aria-label="Previous projects" aria-controls="reading-projects"><span aria-hidden="true">←</span></button>
+            <button type="button" data-shelf-direction="1" aria-label="Next projects" aria-controls="reading-projects"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="plain-projects reading-project-track" id="reading-projects" role="region" aria-labelledby="reading-more-work" tabindex="0">
+          <article><img src="assets/project-previews/bone.jpg" width="1280" height="800" alt="BoneAppetite landing page" loading="lazy" decoding="async"><p class="project-category">Hackathon · Maps</p><h3>BoneAppetite</h3><p>A map-based restaurant locator built under a hackathon deadline that helps users find dog-friendly places nearby.</p><p class="project-tools">JavaScript · Leaflet · Google Maps API</p><a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener noreferrer" aria-label="Visit BoneAppetite">Visit project ↗</a></article>
+          <article><img src="assets/project-previews/twistara.jpg" width="1280" height="800" alt="Twistara landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Twistara</h3><p>Commissioned storefront that takes shoppers from product browsing through cart and checkout.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Twistara" target="_blank" rel="noopener noreferrer" aria-label="Visit Twistara">Visit project ↗</a></article>
+          <article><img src="assets/project-previews/bambrella.jpg" width="1280" height="800" alt="Bambrella landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Bambrella</h3><p>A small-business storefront built around the client’s product and branding requirements.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Bambrella" target="_blank" rel="noopener noreferrer" aria-label="Visit Bambrella">Visit project ↗</a></article>
+          <article><img src="assets/project-previews/navitas.jpg" width="1280" height="800" alt="Navitas landing page" loading="lazy" decoding="async"><p class="project-category">Freelance · Company site</p><h3>Navitas</h3><p>A company portfolio built for a freelance client to present their services and work.</p><p class="project-tools">HTML · CSS</p><a href="https://crstntaro.github.io/navitas" target="_blank" rel="noopener noreferrer" aria-label="Visit Navitas">Visit project ↗</a></article>
+          <article><img src="assets/project-previews/wordle.jpg" width="1280" height="800" alt="Wordle Clone landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Browser game</p><h3>Wordle Clone</h3><p>A five-letter word game implemented from scratch in plain JavaScript.</p><p class="project-tools">JavaScript</p><a href="https://crstntaro.github.io/wordle-clone" target="_blank" rel="noopener noreferrer" aria-label="Visit Wordle Clone">Visit project ↗</a></article>
+          <article><img src="assets/project-previews/pixel.jpg" width="1280" height="800" alt="Pixel Art Board landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Interactive</p><h3>Pixel Art Board</h3><p>A shared 16 × 16 canvas where visitors can draw and leave a mark.</p><p class="project-tools">JavaScript</p><a href="https://crstntaro.github.io/pixel-art-wall" target="_blank" rel="noopener noreferrer" aria-label="Visit Pixel Art Board">Visit project ↗</a></article>
+        </div>
+      </div>
+      <a class="reading-next" href="#plain-skills">Explore my skills <span aria-hidden="true">→</span></a>
+    </section>
     <section id="plain-skills" data-reading-page>
       <div class="reading-section-head"><h2>Skills</h2><p>I work across the interface, application logic, and database.</p></div>
       <div class="reading-skills">
@@ -203,7 +208,7 @@
       </form>
     </section>
     <footer class="reading-footer" id="plain-footer" role="contentinfo" aria-label="Portfolio footer">
-      <canvas class="reading-sakura" aria-hidden="true"></canvas>
+      <canvas class="reading-sakura reading-sakura-footer" aria-hidden="true"></canvas>
       <div class="reading-footer-content">
         <div class="reading-footer-info">
           <a class="reading-footer-name" href="#plain-home">Cristian<br>Gannaban<span>.</span></a>
