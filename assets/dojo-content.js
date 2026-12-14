@@ -4,6 +4,7 @@ import { mountInkDesk } from './ink-desk.js';
 export const projects = [
   { key: 'nippon', name: 'Nippon Hasha Survey', type: 'Client project · Full stack', summary: 'Turns customer feedback into structured survey responses for a restaurant.', details: 'Customers are prompted to have their receipt number ready before starting the survey. The application connects authentication, response collection, and a SQL-backed system.', role: 'Full-stack development across the survey interface, authentication, and database integration.', tools: 'JavaScript, SQL', url: 'https://survey.nipponhasha.com/', demo: 'survey' },
   { key: 'cgdev', name: 'CG.dev', type: 'Personal project · Web application', summary: 'A single place for freelancers to prepare quotations, invoices, and proposals.', details: 'The document workflow includes authentication, activity tracking, and import/export. The public page opens on the sign-in screen.', role: 'Designed and built the document interface and its application workflows.', tools: 'JavaScript', url: 'https://crstntaro.github.io/CG.dev/', demo: 'documents' },
+  { key: 'whered', name: 'Where’d It Go?', type: 'Personal project · Expense tracker', summary: 'A local-first expense tracker for logging purchases and understanding where your money goes.', details: 'Quick expense logging, monthly budgets, spending analytics, and Catch-Up for missed or unfinished entries. Records stay in the browser, with CSV export, JSON backup and import, and offline support after a first online visit.', role: 'Built the responsive interface, local expense workflows, spending analytics, and offline-capable app.', tools: 'Next.js, React, TypeScript, Tailwind CSS', url: 'https://crstntaro.github.io/WD_GO_LazyExpenses/' },
   { key: 'bone', name: 'BoneAppetite', type: 'Hackathon · Map application', summary: 'Helps dog owners find restaurants that welcome their pets.', details: 'Visitors can choose a province or use their location to open the Philippine map. The landing page points visitors to details such as outdoor seating and leash rules.', role: 'Worked on the hackathon web application and its location-based restaurant discovery.', tools: 'JavaScript, Leaflet', url: 'https://crstntaro.github.io/SajaBoysRepo/' },
   { key: 'navitas', name: 'Navitas', type: 'Freelance · Company website', summary: 'A company portfolio for a Philippine generator systems supplier.', details: 'Introduces the company and its custom-assembled generator systems, with routes to products, inquiries, and quote requests.', role: 'Built the company portfolio as a freelance project.', url: 'https://crstntaro.github.io/navitas/' },
   { key: 'twistara', name: 'Twistara', type: 'Client project · Storefront', summary: 'A storefront for a detachable makeup brush with interchangeable heads.', details: 'The landing page explains the product, then leads shoppers into the catalog, cart, and checkout flow.', role: 'Built the commissioned storefront and its shopping flow.', url: 'https://crstntaro.github.io/Twistara/' },
@@ -21,17 +22,17 @@ export function mountDojoContent(host) {
   host.innerHTML = `
     <section class="portfolio-section" data-section="about" aria-labelledby="section-about-title">
       <div class="profile-intro">
-        <div><p class="eyebrow">Freelance software &amp; web developer · Manila</p><h2 id="section-about-title" tabindex="-1">Hi, I’m Cristian.</h2></div>
+        <div><p class="eyebrow"><span lang="ja" aria-hidden="true">自己紹介</span> · Freelance developer · Manila</p><h2 id="section-about-title" tabindex="-1">Hi, I’m Cristian.</h2></div>
         <img src="taro.webp" width="864" height="856" alt="Cristian Gannaban, smiling in a barong." decoding="async">
-        <p class="section-lead">For more than two years, I’ve built websites and software systems tailored to clients and the work they need to get done.</p>
+        <p class="section-lead">Your next idea deserves a developer who sees the whole picture. I bring a designer’s eye, a developer’s curiosity, and a practical mindset to helping your ideas take shape.</p>
       </div>
-      <div class="editorial-block"><h3>What I’ve built</h3>
-        <p>I built a customer survey for Nippon Hasha that’s still in use, handling sign-in and storing responses in SQL. I’ve also built commissioned storefronts with product browsing, carts, and checkout, and a company portfolio that presents a client’s services and work.</p>
+      <div class="editorial-block"><h3>An eye for the details</h3>
+        <p>I care about the details your customers notice and the decisions that make an experience feel effortless. For me, good design and good development come from the same place: understanding people, asking the right questions, and giving every detail a purpose.</p>
         <a class="paper-link" href="#work" data-destination="work">See my projects <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="editorial-block"><h3>How I work</h3>
-        <p>I start by making the client’s workflow reliable, from the interface through the application logic and database. Once it works, I refine the layout and visual details to fit the client’s brand and preferences.</p>
-        <a class="paper-link" href="#contact" data-destination="contact">Get in touch <span aria-hidden="true">↗</span></a>
+      <div class="editorial-block"><h3>A partner in your next step</h3>
+        <p>Working with me means a direct conversation and a partner who takes your goals seriously. You don’t need a perfect technical brief. Bring your idea, and we’ll find a clear direction together.</p>
+        <a class="paper-link" href="#contact" data-destination="contact">Let’s build your next project <span aria-hidden="true">↗</span></a>
       </div>
       <div class="editorial-block"><h3>Off the clock</h3>
         <a class="paper-link" href="https://open.spotify.com/user/12142799692" ${external}>Find me on Spotify <span aria-hidden="true">↗</span></a>
@@ -39,9 +40,9 @@ export function mountDojoContent(host) {
     </section>
 
     <section class="portfolio-section" data-section="work" aria-labelledby="section-work-title" hidden inert>
-      <div id="project-gallery"><p class="eyebrow">Portfolio</p>
+      <div id="project-gallery"><p class="eyebrow"><span lang="ja" aria-hidden="true">制作実績</span> · Portfolio</p>
         <h2 id="section-work-title" tabindex="-1">Selected work</h2>
-        <p class="section-lead">Client sites, web applications, and experiments. Open a project to see its public landing page and what I worked on.</p>
+        <p class="section-lead">From a restaurant’s customer feedback to a freelancer’s next invoice: websites and applications built around the people who use them. Explore the projects and my role in each.</p>
         <div class="project-gallery">${projects.map(project => `
           <a class="project-card" href="#${detailId(project)}" data-destination="work" data-project="${detailId(project)}">
             ${preview(project)}
@@ -65,16 +66,16 @@ export function mountDojoContent(host) {
     </section>
 
     <section class="portfolio-section" data-section="practice" aria-labelledby="section-practice-title" hidden inert>
-      <p class="eyebrow">Development and data</p><h2 id="section-practice-title" tabindex="-1">Skills</h2>
-      <div class="editorial-block"><h3>Interfaces</h3><p>I use HTML, CSS, and JavaScript to build interfaces for websites and web applications, including product catalogs, forms, and map-based search.</p></div>
-      <div class="editorial-block"><h3>Application logic</h3><p>My toolkit includes JavaScript, Java, SQL, REST APIs, and authentication. The Nippon Hasha survey is one example of my work across the interface and database.</p></div>
-      <div class="editorial-block"><h3>Data</h3><p>My data science background includes Python, R, and statistics. I’m interested in how the way data is collected affects what you can learn from it.</p></div>
+      <p class="eyebrow"><span lang="ja" aria-hidden="true">技術</span> · Development and data</p><h2 id="section-practice-title" tabindex="-1">Skills</h2>
+      <div class="editorial-block"><h3>Interfaces</h3><p>I turn the path from “I’m interested” to “done” into clear, responsive interfaces. My HTML, CSS, and JavaScript work includes storefronts, forms, and map-based restaurant discovery.</p></div>
+      <div class="editorial-block"><h3>Application logic</h3><p>I connect the screens to the work behind them: sign-in, SQL-backed submissions, document workflows, and REST APIs. JavaScript, Java, and SQL are part of my toolkit.</p></div>
+      <div class="editorial-block"><h3>Data</h3><p>My background in Python, R, and statistics helps me think beyond the form: what should be collected, how it should be structured, and what questions the resulting data can answer.</p></div>
       <a class="paper-link" href="#work" data-destination="work">See these skills in my work <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="portfolio-section" data-section="contact" aria-labelledby="section-contact-title" hidden inert>
-      <p class="eyebrow">Contact</p><h2 id="section-contact-title" tabindex="-1">Let’s talk.</h2>
-      <p class="section-lead">Have a role in mind or a project you’d like to build? Tell me what you’re working on.</p>
+      <p class="eyebrow"><span lang="ja" aria-hidden="true">お問い合わせ</span> · Contact</p><h2 id="section-contact-title" tabindex="-1">Let’s build something useful.</h2>
+      <p class="section-lead">A new storefront, a stronger company website, or software for a workflow that needs more care. Tell me what you want to build, who it’s for, and where you need a hand.</p>
       <div class="contact-address"><a href="mailto:${email}">cristian.gannaban24<wbr>@gmail.com</a><button type="button" id="dojo-copy-email">Copy email</button></div>
       <p class="contact-feedback" id="dojo-copy-feedback" role="status"></p>
       <nav class="contact-links" aria-label="Profiles and CV">
@@ -86,7 +87,7 @@ export function mountDojoContent(host) {
     </section>
 
     <section class="portfolio-section" data-section="ink" aria-labelledby="section-ink-title" hidden inert>
-      <p class="eyebrow">A break in the dojo</p><h2 id="section-ink-title" tabindex="-1">Ink desk</h2>
+      <p class="eyebrow"><span lang="ja" aria-hidden="true">一筆</span> · A break in the dojo</p><h2 id="section-ink-title" tabindex="-1">Ink desk</h2>
       <p class="section-lead">Try a brushstroke on washi paper.</p>
       <div class="ink-tools" aria-label="Ink colors and drawing controls">
         <div class="ink-colors" role="group" aria-label="Ink colors">

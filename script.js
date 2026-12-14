@@ -1,6 +1,7 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=signature';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=sakura-dojo-20261214';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=signature';
+import { mountTextEdition } from './assets/text-edition.js?v=sakura-dojo-20261214';
+import { mountDojoTransition } from './assets/dojo-transition.js';
 
 const $ = selector => document.querySelector(selector);
 const experience = $('#experience');
@@ -43,6 +44,13 @@ let galleryPosition = 0;
 let scrollAnimations = [];
 let labelFrame;
 let exploredRoom = false;
+let dojoEntry = 0;
+let returnReadingId = 'plain-home';
+const dojoTransition = mountDojoTransition({
+  reducedMotion: reduced,
+  sourceCanvas: $('.reading-sakura-hero'),
+  onCancel: () => enterTextMode(returnReadingId),
+});
 
 function setInkWords(element, message) {
   element.replaceChildren(...message.split(/\s+/).flatMap((word, index) => {
@@ -328,7 +336,7 @@ async function navigate(route, { instant = false, history = true, focus = true }
     return;
   }
 
-  const showGardenWhileLoading = target === 'garden' && instant && !scene;
+  const showGardenWhileLoading = target === 'garden' && instant && !scene && !experience.hasAttribute('data-dojo-bridge');
   if (showGardenWhileLoading) {
     experience.dataset.gardenLoading = '';
     renderPage(route, focus);
@@ -399,6 +407,10 @@ function readTextRoute() {
 }
 
 function enterTextMode(id = 'plain-home', { history = true } = {}) {
+  dojoEntry++;
+  dojoTransition.cancel();
+  delete experience.dataset.dojoBridge;
+  delete experience.dataset.gardenLoading;
   if (textMode) {
     textEdition.navigate(id);
     return;
@@ -423,16 +435,57 @@ function enterTextMode(id = 'plain-home', { history = true } = {}) {
   plain.focus({ preventScroll: true });
 }
 
-function returnToExperience(route) {
+async function waitForDojoFrame(isCurrent) {
+  const preparedScene = scene;
+  if (experience.dataset.renderer !== 'webgl' || !preparedScene?.getState) return;
+  const previousFrames = preparedScene.getState().renderer.frames;
+  preparedScene.setMotion(reduced.matches || document.hidden);
+  await new Promise(resolve => {
+    function check() {
+      if (!isCurrent() || scene !== preparedScene || experience.dataset.renderer !== 'webgl') {
+        resolve();
+        return;
+      }
+      const state = preparedScene.getState();
+      const pose = pending.target === 'garden' ? 'gate' : pending.target;
+      if (state.ready && state.webgl && !state.moving && state.destination === pose && state.renderer.frames > previousFrames) resolve();
+      else requestAnimationFrame(check);
+    }
+    requestAnimationFrame(check);
+  });
+}
+
+async function returnToExperience(route, { readingId = 'plain-home' } = {}) {
+  const entry = ++dojoEntry;
+  const bridge = textMode;
+  if (bridge) {
+    returnReadingId = readingId;
+    dojoTransition.begin();
+    experience.dataset.dojoBridge = 'loading';
+    delete experience.dataset.gardenLoading;
+  }
   textEdition.close();
   textMode = false;
   updatePageTheme();
   show(plain, false);
   show(experience, true);
+  if (bridge) experience.inert = true;
   document.documentElement.classList.add('dojo-app');
   scene?.setMotion(reduced.matches || document.hidden);
   scene?.resize();
-  navigate(route, { instant: true, history: false });
+  const isCurrent = () => entry === dojoEntry && !textMode;
+  await navigate(route, { instant: true, history: false, focus: !bridge });
+  if (!isCurrent() || !bridge) return;
+  await scene?.assetsReady;
+  if (!isCurrent()) return;
+  await waitForDojoFrame(isCurrent);
+  if (!isCurrent()) return;
+  if (experience.dataset.renderer === 'fallback') delete experience.dataset.dojoBridge;
+  await dojoTransition.reveal();
+  if (!isCurrent()) return;
+  delete experience.dataset.dojoBridge;
+  experience.inert = false;
+  renderPage(current, true);
 }
 
 function skipTravel() { navigate(pending, { instant: true, history: false }); }
@@ -463,8 +516,9 @@ $('#skip-content').addEventListener('click', event => {
 });
 $('#open-text-edition').addEventListener('click', () => enterTextMode());
 $('#return-experience').addEventListener('click', () => {
+  const readingId = readTextRoute() || 'plain-home';
   window.history.pushState(null, '', '#garden');
-  returnToExperience({ target: 'garden' });
+  returnToExperience({ target: 'garden' }, { readingId });
 });
 $('#skip-flight').addEventListener('click', skipTravel);
 $('#pond-ripple').addEventListener('click', () => scene?.ripplePond?.());
@@ -630,7 +684,7 @@ async function loadScene() {
   }
   try {
     const [{ createDojoScene }, arrivalScene] = await Promise.all([
-      import('./assets/dojo-scene.js?v=signature'), arrivalReady ??= loadArrival(),
+      import('./assets/dojo-scene.js?v=sakura-dojo-20261214'), arrivalReady ??= loadArrival(),
     ]);
     const result = await createDojoScene({ canvas, arrivalScene, theme, onFailure: () => {
       if (!scene || experience.dataset.renderer === 'fallback') return;

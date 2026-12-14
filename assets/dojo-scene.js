@@ -168,8 +168,8 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
   sun.shadow.bias = -.001; sun.shadow.normalBias = .04; scene.add(sun);
   const interiorLight = new THREE.PointLight('#eac589', 38, 21, 1.7);
   interiorLight.position.set(0, 5, -1); scene.add(interiorLight);
-  const moonlight = new THREE.DirectionalLight('#9abcf0', 0);
-  moonlight.position.set(29, 34, -78); scene.add(moonlight);
+  const moonlight = new THREE.DirectionalLight('#eaa4a0', 0);
+  moonlight.position.set(-33, 44, -85); scene.add(moonlight);
   const warmLights = [];
   for (const [x, y, z, power, reach] of [[-6.8, 5.3, -4.8, 13, 12], [6.45, 5.3, -4.8, 13, 12], [-7, 4.25, 8.35, 17, 12], [7, 4.25, 8.35, 17, 12], [6.16, 2.15, writingDeskZ - .53, 7, 6]]) {
     const light = new THREE.PointLight('#ffc580', 0, reach, 1.7);
@@ -275,10 +275,10 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
   }
   stoneLantern(-4.6, 13.3); stoneLantern(4.6, 13.3); stoneLantern(-19, 5, .8);
 
-  // Angled sprays of individual blossoms break up the canopy and expose the branches.
+  // Overlapping blossom clouds form a full spring crown; the lower limbs stay visible.
   const blossomGeometry = new THREE.PlaneGeometry(1, 1);
   resources.add(blossomGeometry);
-  const sakuraColors = ['#fff0ea', '#fff7ef', '#e4b4bb'].map(color => {
+  const sakuraColors = ['#fff0ed', '#f7d1db', '#e9a5bf'].map(color => {
     const bloom = material(color, { side: THREE.DoubleSide, alphaTest: .37 });
     bloom.map = blossoms;
     return bloom;
@@ -318,9 +318,20 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
         ];
         const fork = spray === 1 ? end : middle.map((point, i) => THREE.MathUtils.lerp(point, end[i], .65));
         between(fork, tip, .037 * scale, trunk);
-        foliage(...tip, (1 + rng() * .43) * scale, sakuraColors, 28, .66);
+        foliage(...tip, (1.65 + rng() * .48) * scale, sakuraColors, mobile() ? 42 : 58, .68);
       }
     }
+    // A second, lower tier joins the branch-tip clusters into one broad silhouette.
+    for (let crown = 0; crown < 8; crown++) {
+      const angle = crown / 8 * Math.PI * 2 + .28;
+      foliage(
+        x + Math.cos(angle) * 2.1 * scale,
+        (8.05 + rng() * 1.05) * scale,
+        z + Math.sin(angle) * 1.95 * scale,
+        (2.05 + rng() * .4) * scale, sakuraColors, mobile() ? 58 : 82, .62
+      );
+    }
+    foliage(x + .1 * mirror * scale, 9.45 * scale, z, 2.7 * scale, sakuraColors, mobile() ? 88 : 120, .58);
     box(x, .15, z, 1.5 * scale, .3, 1.3 * scale, mat.moss);
   }
   sakura(-14.2, 5, 1, 1); sakura(14.1, 2.5, 1.05, -1);
@@ -668,18 +679,32 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
   petals.frustumCulled = false; scene.add(petals);
   const petalData = Array.from({ length: petalCount }, () => ({ x: (rng() - .5) * 47, y: 1 + rng() * 17, z: 7 + (rng() - .5) * 37, speed: .3 + rng() * .65, phase: rng() * Math.PI * 2, size: .65 + rng() * 1.15 }));
 
-  // Moon and stars belong to the same world as the garden and are roof-occluded.
-  const moonGeometry = new THREE.SphereGeometry(3.2, 24, 16); resources.add(moonGeometry);
-  const moonMaterial = new THREE.MeshBasicMaterial({ color: '#e3e9e4', transparent: true, opacity: 0, fog: false }); resources.add(moonMaterial);
-  const moon = new THREE.Mesh(moonGeometry, moonMaterial); moon.position.set(29, 34, -78); scene.add(moon);
+  // A mottled crimson moon hangs beyond the sakura and is occluded by the dojo roof.
+  const moonSurface = surfaceTexture(512, 256, pen => {
+    pen.fillStyle = '#cf493e'; pen.fillRect(0, 0, 512, 256);
+    for (let crater = 0; crater < 410; crater++) {
+      const x = rng() * 512, y = rng() * 256, radius = 2 + rng() * 23;
+      const stain = pen.createRadialGradient(x, y, 0, x, y, radius);
+      stain.addColorStop(0, crater % 3 ? '#692d393d' : '#ffb98a40');
+      stain.addColorStop(1, '#cf493e00');
+      pen.fillStyle = stain; pen.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    for (let grain = 0; grain < 2400; grain++) {
+      pen.fillStyle = grain % 2 ? '#ffd1a918' : '#592c3817';
+      pen.fillRect(rng() * 512, rng() * 256, 1 + rng() * 2, 1 + rng() * 2);
+    }
+  });
+  const moonGeometry = new THREE.SphereGeometry(7.8, 32, 20); resources.add(moonGeometry);
+  const moonMaterial = new THREE.MeshBasicMaterial({ map: moonSurface, transparent: true, opacity: 1, toneMapped: false, fog: false }); resources.add(moonMaterial);
+  const moon = new THREE.Mesh(moonGeometry, moonMaterial); moon.position.copy(moonlight.position); scene.add(moon);
   const haloCanvas = document.createElement('canvas'); haloCanvas.width = haloCanvas.height = 128;
   const haloPen = haloCanvas.getContext('2d');
   const haloGradient = haloPen.createRadialGradient(64, 64, 10, 64, 64, 64);
-  haloGradient.addColorStop(0, '#c5d9ed70'); haloGradient.addColorStop(.35, '#b4cde52b'); haloGradient.addColorStop(1, '#b4cde500');
+  haloGradient.addColorStop(0, '#e85e5370'); haloGradient.addColorStop(.35, '#d84e3f2b'); haloGradient.addColorStop(1, '#d84e3f00');
   haloPen.fillStyle = haloGradient; haloPen.fillRect(0, 0, 128, 128);
   const haloTexture = new THREE.CanvasTexture(haloCanvas); resources.add(haloTexture);
-  const haloMaterial = new THREE.SpriteMaterial({ map: haloTexture, color: '#b8d2ec', transparent: true, opacity: 0, depthWrite: false, fog: false }); resources.add(haloMaterial);
-  const moonHalo = new THREE.Sprite(haloMaterial); moonHalo.position.copy(moon.position); moonHalo.scale.set(24, 24, 1); scene.add(moonHalo);
+  const haloMaterial = new THREE.SpriteMaterial({ map: haloTexture, color: '#f6b0a0', transparent: true, opacity: 0, depthWrite: false, fog: false }); resources.add(haloMaterial);
+  const moonHalo = new THREE.Sprite(haloMaterial); moonHalo.position.copy(moon.position); moonHalo.scale.set(52, 52, 1); scene.add(moonHalo);
   let starSeed = 12931;
   const starRandom = () => { starSeed = (starSeed * 1664525 + 1013904223) >>> 0; return starSeed / 4294967296; };
   const starPositions = [];
@@ -695,14 +720,14 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
   const stars = new THREE.Points(starGeometry, starMaterial); scene.add(stars);
 
   const highSkyDay = new THREE.Color('#eadcc2');
-  const highSkyNight = new THREE.Color('#e2d1b3');
+  const highSkyNight = new THREE.Color('#37222d');
   const highSky = new THREE.Color();
   const dayColors = {
-    sky: new THREE.Color('#dce4dc'), hemisphere: new THREE.Color('#f6f1dc'), ground: new THREE.Color('#536754'),
+    sky: new THREE.Color('#e0d6cd'), hemisphere: new THREE.Color('#f6f1dc'), ground: new THREE.Color('#536754'),
     sun: new THREE.Color('#fff0cd'), water: new THREE.Color('#456f67'),
   };
   const nightColors = {
-    sky: new THREE.Color('#101b2c'), hemisphere: new THREE.Color('#88a8ce'), ground: new THREE.Color('#273547'),
+    sky: new THREE.Color('#201b2a'), hemisphere: new THREE.Color('#b6a8cc'), ground: new THREE.Color('#343047'),
     sun: new THREE.Color('#abc6ed'), water: new THREE.Color('#263f52'),
   };
   mat.paper.emissive.set('#d59a60');
@@ -733,8 +758,10 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
       lamp.distance = THREE.MathUtils.lerp(6, 10, mix);
     });
     warmLights.forEach((light, index) => { light.intensity = light.userData.nightPower * mix * (paused ? 1 : 1 + Math.sin(ambientTime * 1.7 + index) * .012); });
-    moon.visible = moonHalo.visible = stars.visible = mix > .001;
-    moonMaterial.opacity = mix; haloMaterial.opacity = mix * .72; starMaterial.opacity = mix * .8;
+    moon.visible = moonHalo.visible = true;
+    stars.visible = mix > .001;
+    moonMaterial.opacity = THREE.MathUtils.lerp(.74, 1, mix);
+    haloMaterial.opacity = THREE.MathUtils.lerp(.22, .72, mix); starMaterial.opacity = mix * .8;
   }
   function setTheme(mode, { instant = false } = {}) {
     if (disposed || contextLost) return;
@@ -1042,7 +1069,7 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
       lightControl: !travel ? getLightControl() : { visible: false }, entrance: getEntrancePoint(),
       lighting: { sky: `#${scene.background.getHexString()}`, hemisphere: Number(hemisphere.intensity.toFixed(3)), moonlight: Number(moonlight.intensity.toFixed(3)), sun: Number(sun.intensity.toFixed(3)), lantern: Number(mat.lamp.emissiveIntensity.toFixed(3)), interior: Number(interiorLight.intensity.toFixed(3)) },
       lanterns: travel ? [] : lanternPointsCache,
-      floatingTitle: { position: arrivalScene.title.position.toArray(), visible: projectClient(arrivalScene.title.position).visible },
+      floatingTitle: { position: arrivalScene.title.position.toArray(), visible: arrivalScene.title.visible && projectClient(arrivalScene.title.position).visible },
       dragon: arrivalScene.getDragonPosition().toArray(),
       camera: camera.position.toArray().map(value => Number(value.toFixed(2))),
       target: gaze.toArray().map(value => Number(value.toFixed(2))),
@@ -1127,6 +1154,8 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
         arrivalScene.drawPainting(painting);
       }
       if (preview || travel?.arrival || destination === 'gate') {
+        // The courtyard already has a live HTML heading; let the dragon stand alone.
+        arrivalScene.title.visible = destination === 'sky';
         arrivalScene.update(delta, paused);
         arrivalScene.drawForeground(camera);
       }
@@ -1144,24 +1173,24 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
 
   const loader = new THREE.TextureLoader();
   function applyTexture(path, apply) {
-    loader.loadAsync(new URL(path, import.meta.url).href).then(texture => {
+    return loader.loadAsync(new URL(path, import.meta.url).href).then(texture => {
       if (disposed || contextLost) texture.dispose();
       else { apply(texture); dirty = true; }
     }).catch(() => {});
   }
-  applyTexture('./aged-washi.jpg', texture => {
+  const washiReady = applyTexture('./aged-washi.jpg', texture => {
     alcovePaper = texture.image;
     paintAlcoveScroll(scrollTexture.image.getContext('2d'));
     scrollTexture.needsUpdate = true;
     texture.dispose();
   });
-  applyTexture('../taro.webp', texture => {
+  const portraitReady = applyTexture('../taro.webp', texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     resources.add(texture);
     story.setPortrait(texture);
   });
   // The existing painted shoji artwork is displayed on the physical lower panels.
-  applyTexture('./shoji-doors.webp', texture => {
+  const shojiReady = applyTexture('./shoji-doors.webp', texture => {
     resources.add(texture);
     for (let i = 0; i < 2; i++) {
       const crop = texture.clone(); crop.colorSpace = THREE.SRGBColorSpace; crop.repeat.set(.5, .31); crop.offset.set(i * .5, 0); crop.needsUpdate = true; resources.add(crop);
@@ -1169,6 +1198,9 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
       const panelGeometry = new THREE.PlaneGeometry(3.05, 1.15); resources.add(panelGeometry);
       const panel = new THREE.Mesh(panelGeometry, painted); panel.position.set(0, 1.8, .17); doors[i].add(panel);
     }
+  });
+  const assetsReady = Promise.allSettled([environment.ready, washiReady, portraitReady, shojiReady]).then(() => {
+    if (!disposed && !contextLost) dirty = true;
   });
 
   const onContextLost = event => {
@@ -1193,6 +1225,7 @@ export async function createDojoScene({ canvas, arrivalScene, onFailure, theme =
   sceneReady = true;
   frame = requestAnimationFrame(render);
   const api = {
+    assetsReady,
     travelTo, setMotion, setTheme, resize, dispose, lookAround, centerView, ripplePond, isShibaAt, greetShiba, getLocationAt, getRoomLabels, getPondPoint, getLanternScreenPoints, isLanternAt, getLightControl, getEntrancePoint, hitTestLampControl, setLampPull, getState,
   };
   return api;

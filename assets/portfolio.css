@@ -19,6 +19,7 @@
 .experience { font-family: var(--sans); color: var(--scene-white); }
 .experience .scene-backdrop { display: none; }
 .experience:is(.scene-unavailable,[data-garden-loading]) .scene-backdrop { display: block; opacity: 1; background-image: url('courtyard-garden.webp'); }
+#experience[data-dojo-bridge] :is(.scene-backdrop, .arrival-mist) { display: none; background-image: none; }
 .experience #dojo-canvas { opacity: 0; }
 .experience[data-renderer='webgl']:not([data-garden-loading]) #dojo-canvas { opacity: 1; }
 .experience .scene-tone { background: linear-gradient(#15181294, transparent 24%); }
@@ -396,6 +397,14 @@ html[data-theme] .experience:is([data-stage='sky'], [data-stage='arrival']) .sce
   border: 1px solid #775740;
   background: #f3e7cdec;
   box-shadow: 0 2px 0 #60432a45, inset 0 0 0 2px #fff7e5c4;
+}
+.cloud-role {
+  margin: 0 auto 17px;
+  max-width: 34ch;
+  padding-inline: 12px;
+  color: #3f2c26;
+  font: 500 clamp(14px, 2.2vw, 19px)/1.5 var(--sans);
+  letter-spacing: .07em;
 }
 .cloud-actions a {
   display: inline-flex;

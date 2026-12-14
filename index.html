@@ -14,7 +14,21 @@
       try { theme = localStorage.getItem('dojo-theme'); } catch {}
       if (theme !== 'day' && theme !== 'night') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
       if (!reading) root.classList.add('dojo-boot');
-      if (!hash || hash === '#plain-home' || hash === '#plain-portfolio') root.dataset.signatureEntry = '';
+      if (!hash || hash === '#plain-home' || hash === '#plain-portfolio') {
+        root.dataset.readingIntro = 'loading';
+        document.addEventListener('DOMContentLoaded', () => {
+          if (root.dataset.readingIntro === 'loading') document.querySelector('#plain-portfolio').inert = true;
+        }, { once: true });
+        // Keep the page accessible if a script or an essential asset never arrives.
+        setTimeout(() => {
+          if (!['loading', 'opening'].includes(root.dataset.readingIntro)) return;
+          root.dataset.readingIntro = 'complete';
+          document.querySelector('#reading-intro')?.remove();
+          const portfolio = document.querySelector('#plain-portfolio');
+          if (portfolio) { portfolio.inert = false; portfolio.removeAttribute('aria-busy'); }
+          window.dispatchEvent(new Event('reading-intro-failsafe'));
+        }, 7500);
+      }
       root.dataset.theme = theme;
       root.style.colorScheme = reading || theme === 'night' ? 'dark' : 'light';
     })();
@@ -25,26 +39,40 @@
     .dojo-boot #experience > :not(.cloud-welcome, .arrival-mist) { visibility: hidden; }
   </style>
   <meta name="description" content="Cristian Gannaban is a Manila-based freelance web and software developer who builds storefronts, company websites, and web applications.">
-  <title>Cristian Gannaban — Software &amp; Web Developer</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23292724'/%3E%3Cpath d='M10 19h28M14 20v18m20-18v18M8 15l16-6 16 6' stroke='%23e9e4da' stroke-width='3' fill='none'/%3E%3Ccircle cx='35' cy='9' r='4' fill='%23b74334'/%3E%3C/svg%3E">
+  <title>CG - Freelance Developer</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=seal">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="assets/fonts/dojo-type.css">
   <link rel="stylesheet" href="assets/project-demos.css">
   <link rel="stylesheet" href="assets/dojo.css">
   <link rel="stylesheet" href="assets/dojo-content.css">
   <link rel="stylesheet" href="assets/dojo-night.css">
-  <link rel="stylesheet" href="assets/portfolio.css?v=sakura-garden">
-  <link rel="stylesheet" href="assets/text-edition.css?v=signature">
+  <link rel="stylesheet" href="assets/portfolio.css?v=sakura-dojo-20261214">
+  <link rel="stylesheet" href="assets/text-edition.css?v=sakura-dojo-20261214">
+  <link rel="stylesheet" href="assets/dojo-invitation.css">
+  <link rel="stylesheet" href="assets/reading-intro.css">
+  <link rel="stylesheet" href="assets/dojo-transition.css">
   <script type="module">
-    import('./script.js?v=signature').catch(error => {
+    import('./script.js?v=sakura-dojo-20261214').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
+      document.documentElement.dataset.readingIntro = 'complete';
+      document.querySelector('#reading-intro')?.remove();
       document.querySelector('#experience').hidden = true;
       document.querySelector('#plain-portfolio').hidden = false;
+      document.querySelector('#plain-portfolio').inert = false;
       console.error(error);
     });
   </script>
 </head>
 <body>
+  <div class="reading-intro" id="reading-intro">
+    <div class="reading-intro-backdrop" aria-hidden="true"></div>
+    <div class="reading-intro-heading" aria-hidden="true">
+      <div class="reading-intro-name"><span class="reading-intro-name-line">Cristian</span> <span class="reading-intro-name-line">Gannaban</span></div>
+    </div>
+    <p class="sr-only" role="status">Loading portfolio.</p>
+    <button class="reading-intro-skip" type="button">Skip intro</button>
+  </div>
   <a class="skip-link" href="#plain-portfolio" id="skip-content">Read the portfolio</a>
   <div class="experience" id="experience" role="main" aria-label="The dojo portfolio" data-stage="sky" hidden>
     <div class="scene-backdrop" aria-hidden="true"></div>
@@ -53,6 +81,7 @@
     <div class="arrival-mist" aria-hidden="true"></div>
     <section class="cloud-welcome" id="cloud-welcome" aria-labelledby="cloud-title">
       <h1 id="cloud-title" tabindex="-1">Cristian Gannaban</h1>
+      <p class="cloud-role">Freelance Web &amp; Software Developer</p>
       <nav class="cloud-actions" aria-label="Choose a portfolio edition">
         <a class="cloud-explore" id="explore-dojo" href="#explore">Explore <span class="cloud-arrow" aria-hidden="true"></span></a>
         <a class="cloud-read" id="cloud-read" href="#plain-home">Straight to the point</a>
@@ -78,7 +107,7 @@
 
     <section class="courtyard-title" id="introduction" aria-labelledby="intro-title" hidden>
       <h1 id="intro-title" tabindex="-1">Cristian Gannaban</h1>
-      <p class="courtyard-role">Software &amp; Web Developer</p>
+      <p class="courtyard-role">Freelance Web &amp; Software Developer</p>
     </section>
     <a href="#dojo" class="scene-link courtyard-enter" id="enter-dojo" data-destination="hub" hidden><span>Enter the dojo</span></a>
     <a href="#pond" id="pond-link" class="scene-link pond-link" data-destination="pond" hidden><span>Koi pond</span></a>
@@ -117,14 +146,25 @@
       <nav aria-label="Portfolio content">
         <a href="#plain-about">About</a><a href="#plain-work">Work</a><a href="#plain-skills">Skills</a><a href="#plain-contact">Contact</a>
       </nav>
-      <button type="button" id="return-experience" hidden>Explore the dojo <span aria-hidden="true">↗</span></button>
+      <details class="dojo-invitation" id="dojo-invitation">
+        <summary>Meet me interactively</summary>
+        <div class="dojo-invitation-panel">
+          <p class="dojo-invitation-eyebrow"><span lang="ja" aria-hidden="true">遊</span> A different kind of introduction</p>
+          <h2>Take the scenic route.</h2>
+          <p class="dojo-invitation-description">Get to know me beyond the page. Explore a Japanese courtyard, step into the dojo, and discover the person behind the work at your own pace.</p>
+          <button type="button" id="return-experience" hidden>Enter the dojo <span aria-hidden="true">↗</span></button>
+        </div>
+      </details>
     </div>
     <header class="reading-hero" id="plain-home" data-reading-page>
       <canvas class="reading-sakura reading-sakura-hero" aria-hidden="true"></canvas>
       <div class="reading-signature">
+        <p class="reading-hero-eyebrow"><span lang="ja" aria-hidden="true">設計と開発</span><span>Manila, Philippines</span></p>
         <h1><span class="reading-name-line">Cristian</span> <span class="reading-name-line">Gannaban</span></h1>
-        <span class="reading-signature-seal" aria-hidden="true">CG.</span>
+        <p class="reading-hero-role">Freelance Web &amp; Software Developer</p>
+        <span class="reading-signature-seal" lang="ja" aria-hidden="true">匠</span>
       </div>
+      <div class="reading-hero-japanese" lang="ja" aria-hidden="true"><span>桜月</span><small>ものづくり</small></div>
       <a class="reading-hero-down" href="#plain-about" aria-label="Continue to About"><span aria-hidden="true">↓</span></a>
     </header>
     <section id="plain-about" class="reading-about" data-reading-page>
@@ -134,10 +174,12 @@
         </div>
       </div>
       <div class="reading-bio">
-        <div class="reading-section-head"><h2>About me</h2></div>
-        <p class="reading-bio-lead">I’m a freelance web and software developer in Manila. I build storefronts, company websites, and web apps for everyday work.</p>
-        <p>For Nippon Hasha, I built a customer survey that prompts guests for their receipt number, handles sign-in, and stores responses in SQL. I’ve also built storefronts that take shoppers from the catalog to checkout, and a document app for freelancers who prepare quotes, invoices, and proposals.</p>
-        <p>I start by mapping what a customer or teammate needs to do, then build the interface and the logic behind it. That keeps the design tied to the actual work.</p>
+        <div class="reading-section-head"><span class="reading-section-japanese" lang="ja" aria-hidden="true">自己紹介</span><h2>About me</h2></div>
+        <p class="reading-bio-lead">Your next idea deserves a developer who sees the whole picture.</p>
+        <p>I’m Cristian, a freelance web and software developer based in Manila. I bring a designer’s eye, a developer’s curiosity, and a practical mindset to helping your ideas take shape.</p>
+        <p>I care about the details your customers notice and the decisions that make an experience feel effortless. For me, good design and good development come from the same place: understanding people, asking the right questions, and giving every detail a purpose.</p>
+        <p>Working with me means a direct conversation and a partner who takes your goals seriously. You don’t need a perfect technical brief. Bring your idea, and we’ll find a clear direction together.</p>
+        <div class="reading-craft-note"><span lang="ja" aria-hidden="true">心を込めて</span><p>Curiosity. Clear thinking. Care in the details.</p></div>
         <div class="reading-about-links">
           <a class="reading-cv" href="mailto:cristian.gannaban24@gmail.com?subject=CV%20request">Request my CV <span aria-hidden="true">↗</span></a>
           <a class="reading-next" href="#plain-work">See my work <span aria-hidden="true">→</span></a>
@@ -145,7 +187,7 @@
       </div>
     </section>
     <section id="plain-work" data-reading-page>
-      <div class="reading-section-head"><h2>Selected work</h2><p>A restaurant survey, a document app for freelancers, and other projects I’ve built.</p></div>
+      <div class="reading-section-head"><span class="reading-section-japanese" lang="ja" aria-hidden="true">制作実績</span><h2>Selected work</h2><p>From customer-facing storefronts to the tools behind a business. Here’s how I turn a brief into a working product.</p></div>
       <div class="plain-projects reading-featured-projects">
         <article><img src="assets/project-previews/nippon.webp" width="1280" height="800" alt="Nippon Hasha Survey landing page" loading="lazy" decoding="async"><p class="project-category">Client · Full stack</p><h3>Nippon Hasha Survey</h3><p>Restaurant guests start with a receipt number and submit feedback. I built the survey interface, connected sign-in, and integrated SQL response storage.</p><p class="project-tools">JavaScript · SQL · Authentication</p><a href="https://survey.nipponhasha.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Nippon Hasha Survey">Visit project ↗</a></article>
         <article><img src="assets/project-previews/cgdev.webp" width="1280" height="800" alt="CG.dev landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Web application</p><h3>CG.dev</h3><p>I designed and built an app for freelancers to create quotations, invoices, and proposals in one place, with sign-in, activity tracking, and import and export.</p><p class="project-tools">JavaScript · UI design · Authentication</p><a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit CG.dev">Visit project ↗</a></article>
@@ -159,6 +201,7 @@
           </div>
         </div>
         <div class="plain-projects reading-project-track" id="reading-projects" role="region" aria-labelledby="reading-more-work" tabindex="0">
+          <article><img src="assets/project-previews/whered.webp" width="1280" height="800" alt="Where’d It Go? expense tracker landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Expense tracker</p><h3>Where’d It Go?</h3><p>An expense tracker that keeps records in the browser, with quick logging, monthly budgets, spending analytics, and tools to catch up on missed purchases.</p><p class="project-tools">Next.js · React · TypeScript · PWA</p><a href="https://crstntaro.github.io/WD_GO_LazyExpenses/" target="_blank" rel="noopener noreferrer" aria-label="Visit Where’d It Go?">Visit project ↗</a></article>
           <article><img src="assets/project-previews/bone.webp" width="1280" height="800" alt="BoneAppetite landing page" loading="lazy" decoding="async"><p class="project-category">Hackathon · Maps</p><h3>BoneAppetite</h3><p>A map-based restaurant locator built under a hackathon deadline that helps users find dog-friendly places nearby.</p><p class="project-tools">JavaScript · Leaflet · Google Maps API</p><a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener noreferrer" aria-label="Visit BoneAppetite">Visit project ↗</a></article>
           <article><img src="assets/project-previews/twistara.webp" width="1280" height="800" alt="Twistara landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Twistara</h3><p>Commissioned storefront that takes shoppers from product browsing through cart and checkout.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Twistara" target="_blank" rel="noopener noreferrer" aria-label="Visit Twistara">Visit project ↗</a></article>
           <article><img src="assets/project-previews/bambrella.webp" width="1280" height="800" alt="Bambrella landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Bambrella</h3><p>A small-business storefront built around the client’s product and branding requirements.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Bambrella" target="_blank" rel="noopener noreferrer" aria-label="Visit Bambrella">Visit project ↗</a></article>
@@ -170,7 +213,7 @@
       <a class="reading-next" href="#plain-skills">Explore my skills <span aria-hidden="true">→</span></a>
     </section>
     <section id="plain-skills" data-reading-page>
-      <div class="reading-section-head"><h2>Skills</h2><p>I design interfaces, build the workflows behind them, and think about how the resulting data gets used.</p></div>
+      <div class="reading-section-head"><span class="reading-section-japanese" lang="ja" aria-hidden="true">技術</span><h2>Skills</h2><p>Design, development, and data: the skills to connect what your customers need with how your business works.</p></div>
       <div class="reading-skills">
         <article><h3>Web interfaces</h3><p>I design responsive layouts and build interactive components such as forms, product catalogs, and map controls.</p><p class="reading-skill-example"><strong>In practice</strong> I worked on BoneAppetite’s map-based restaurant discovery during a team hackathon.</p><p class="reading-tools">HTML · CSS · JavaScript · Leaflet</p></article>
         <article><h3>Application workflows</h3><p>I connect screens to the logic behind sign-in, SQL-backed submissions, activity tracking, and document import and export.</p><p class="reading-skill-example"><strong>In practice</strong> I connected sign-in and response collection for the Nippon Hasha survey.</p><p class="reading-tools">JavaScript · Java · REST APIs · SQL</p></article>
@@ -181,8 +224,8 @@
     </section>
     <section id="plain-contact" class="reading-contact" data-reading-page>
       <div class="reading-contact-copy">
-        <div class="reading-section-head"><h2 id="reading-contact-title">Let’s talk.</h2></div>
-        <p>Tell me what you’re building, who it’s for, and when you’d like to launch. For an intro call, send a couple of times and your time zone.</p>
+        <div class="reading-section-head"><span class="reading-section-japanese" lang="ja" aria-hidden="true">お問い合わせ</span><h2 id="reading-contact-title">Let’s build<br>what’s next.</h2></div>
+        <p>Have a business to put online, a workflow to simplify, or an idea ready to take shape? Tell me what you need and when you’d like to launch. We’ll work out the next step together.</p>
         <a class="reading-email" href="mailto:cristian.gannaban24@gmail.com">cristian.gannaban24<wbr>@gmail.com</a>
         <a class="reading-call" href="mailto:cristian.gannaban24@gmail.com?subject=Intro%20call&amp;body=Hi%20Cristian%2C%0A%0AI%E2%80%99d%20like%20to%20set%20up%20a%20call.%0A%0AMy%20availability%20and%20time%20zone%3A%20">Request a call <span aria-hidden="true">↗</span></a>
       </div>
@@ -216,7 +259,7 @@
         <div class="reading-footer-main">
           <div class="reading-footer-info">
             <a class="reading-footer-name" href="#plain-home">Cristian Gannaban<span>.</span></a>
-            <p>Software &amp; web developer<br>Manila, Philippines</p>
+            <p>Freelance Web &amp; Software Developer<br>Manila, Philippines</p>
           </div>
           <div class="reading-footer-directory">
             <nav class="reading-footer-links" aria-labelledby="footer-portfolio">
