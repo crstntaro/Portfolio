@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="assets/fonts/dojo-type.css">
   <link rel="stylesheet" href="assets/project-demos.css">
+  <link rel="stylesheet" href="assets/project-preview.css">
   <link rel="stylesheet" href="assets/dojo.css">
   <link rel="stylesheet" href="assets/dojo-content.css?v=visible-reveals-20261222">
   <link rel="stylesheet" href="assets/dojo-night.css">
@@ -53,7 +54,7 @@
   <link rel="stylesheet" href="assets/reading-intro.css">
   <link rel="stylesheet" href="assets/dojo-transition.css">
   <script type="module">
-    import('./script.js?v=visible-reveals-20261222').catch(error => {
+    import('./script.js?v=taro-preview-20261222').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.documentElement.dataset.readingIntro = 'complete';
       document.querySelector('#reading-intro')?.remove();
@@ -187,7 +188,7 @@
       </div>
     </section>
     <section id="plain-work" data-reading-page>
-      <div class="reading-section-head"><span class="reading-section-japanese" lang="ja" aria-hidden="true">制作実績</span><h2>Selected work</h2><p>From customer-facing storefronts to the tools behind a business. Here’s how I turn a brief into a working product.</p></div>
+      <div class="reading-section-head"><span class="reading-section-japanese" lang="ja" aria-hidden="true">制作実績</span><h2>Selected work</h2><p>I start by noticing a problem, understanding what makes it difficult, and using development to make it easier to solve. These projects turn everyday friction and client needs into practical tools.</p></div>
       <div class="plain-projects reading-featured-projects">
         <article><img src="assets/project-previews/nippon.webp" width="1280" height="800" alt="Nippon Hasha Survey landing page" loading="lazy" decoding="async"><p class="project-category">Client · Full stack</p><h3>Nippon Hasha Survey</h3><p>Restaurant guests start with a receipt number and submit feedback. I built the survey interface, connected sign-in, and integrated SQL response storage.</p><p class="project-tools">JavaScript · SQL · Authentication</p><a href="https://survey.nipponhasha.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Nippon Hasha Survey">Visit project ↗</a></article>
         <article><img src="assets/project-previews/whered.webp" width="1280" height="800" alt="Where’d It Go? expense tracker landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Expense tracker</p><h3>Where’d It Go?</h3><p>An expense tracker that keeps records in the browser, with quick logging, monthly budgets, spending analytics, and tools to catch up on missed purchases.</p><p class="project-tools">Next.js · React · TypeScript · PWA</p><a href="https://crstntaro.github.io/WD_GO_LazyExpenses/" target="_blank" rel="noopener noreferrer" aria-label="Visit Where’d It Go?">Visit project ↗</a></article>
@@ -201,6 +202,7 @@
           </div>
         </div>
         <div class="plain-projects reading-project-track" id="reading-projects" role="region" aria-labelledby="reading-more-work" tabindex="0">
+          <article id="plain-project-taro"><img src="assets/project-previews/taro.webp" width="1280" height="800" alt="Taro internship journal welcome page, a sanitized public preview" loading="lazy" decoding="async"><p class="project-category">Personal &middot; Workflow tool</p><h3>Taro &mdash; Internship Journal</h3><p>Company research, role requirements, and application steps can become scattered. I built a company-first journal to make the next action clearer, from checking skill fit to preparing a draft and keeping track of progress.</p><p class="project-tools">React &middot; TypeScript &middot; Vite &middot; Automation</p><a href="assets/project-previews/taro.webp" data-project-preview="taro" aria-label="View Taro project preview">View preview &nearr;</a></article>
           <article><img src="assets/project-previews/cgdev.webp" width="1280" height="800" alt="CG.dev landing page" loading="lazy" decoding="async"><p class="project-category">Personal use · Document tool</p><h3>CG.dev</h3><p>A document tool I built for my own freelance workflow, bringing my quotations, invoices, and proposals together with sign-in, activity tracking, and import and export.</p><p class="project-tools">JavaScript · UI design · Authentication</p><a href="https://crstntaro.github.io/CG.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visit CG.dev">Visit project ↗</a></article>
           <article><img src="assets/project-previews/bone.webp" width="1280" height="800" alt="BoneAppetite landing page" loading="lazy" decoding="async"><p class="project-category">Hackathon · Maps</p><h3>BoneAppetite</h3><p>A map-based restaurant locator built under a hackathon deadline that helps users find dog-friendly places nearby.</p><p class="project-tools">JavaScript · Leaflet · Google Maps API</p><a href="https://crstntaro.github.io/SajaBoysRepo" target="_blank" rel="noopener noreferrer" aria-label="Visit BoneAppetite">Visit project ↗</a></article>
           <article><img src="assets/project-previews/twistara.webp" width="1280" height="800" alt="Twistara landing page" loading="lazy" decoding="async"><p class="project-category">Client · E-commerce</p><h3>Twistara</h3><p>Commissioned storefront that takes shoppers from product browsing through cart and checkout.</p><p class="project-tools">HTML · CSS · JavaScript</p><a href="https://crstntaro.github.io/Twistara" target="_blank" rel="noopener noreferrer" aria-label="Visit Twistara">Visit project ↗</a></article>
@@ -309,5 +311,13 @@
       </div>
     </footer>
   </main>
+  <dialog class="project-preview-dialog" id="taro-preview" aria-labelledby="taro-preview-title" aria-describedby="taro-preview-summary">
+    <header class="project-preview-header"><div><p class="project-preview-eyebrow">Personal project &middot; Preview only</p><h2 id="taro-preview-title">Taro &mdash; Internship Journal</h2></div><button class="project-preview-close" type="button" data-close-preview aria-label="Close Taro project preview">Close <span aria-hidden="true">&times;</span></button></header>
+    <p class="project-preview-summary" id="taro-preview-summary">I look for a problem, understand the friction, and use development to make it easier to work through. Taro applies that approach to internship hunting: know the company, understand the role, and keep a clear next step.</p>
+    <div class="project-preview-tabs" role="tablist" aria-label="Taro preview screens"><button type="button" role="tab" id="taro-preview-welcome" aria-selected="true" aria-controls="taro-preview-panel" data-preview-view="welcome">Welcome</button><button type="button" role="tab" id="taro-preview-journal" aria-selected="false" aria-controls="taro-preview-panel" tabindex="-1" data-preview-view="journal">Journal</button></div>
+    <div class="project-preview-panel" id="taro-preview-panel" role="tabpanel" aria-labelledby="taro-preview-welcome"><figure><img src="assets/project-previews/taro.webp" width="1280" height="800" alt="Taro welcome page introducing a company-first internship workflow." data-preview-image><figcaption data-preview-caption>Welcome page &middot; public interface only</figcaption></figure></div>
+    <div class="project-preview-story"><section><h3>The problem</h3><p>Research, requirements, drafts, and follow-ups can end up across tabs, email, and notes. The hard part becomes knowing what matters and what to do next.</p></section><section><h3>What I built</h3><p>A guided flow through company context, role requirements, explainable skill-fit checks, and draft preparation, with separate New, Shortlist, and Applied sections. Public employer-feed checks help keep the opportunity list current.</p></section></div>
+    <p class="project-preview-privacy"><strong>Sanitized preview only.</strong> The journal screenshot uses a demonstration profile and public opportunity examples. Actual applications, emails, personal notes, and account details are omitted. This preview does not connect to the live tracker.</p>
+  </dialog>
 </body>
 </html>

@@ -1,4 +1,5 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=visible-reveals-20261222';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=taro-preview-20261222';
+import { mountProjectPreview } from './assets/project-preview.js';
 import { writeScrollInk } from './assets/scroll-ink.js';
 import { mountTextEdition } from './assets/text-edition.js?v=visible-reveals-20261222';
 import { mountDojoTransition } from './assets/dojo-transition.js';
@@ -20,6 +21,7 @@ const cloudStatus = $('#cloud-status');
 let content;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const textEdition = mountTextEdition(plain, reduced);
+mountProjectPreview(document);
 const colorPreference = matchMedia('(prefers-color-scheme: dark)');
 const stations = ['about', 'work', 'practice', 'contact', 'ink'];
 const projectRoutes = new Set(projects.map(project => `project-${project.key}`));
