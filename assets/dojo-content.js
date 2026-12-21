@@ -81,7 +81,7 @@ export function mountDojoContent(host) {
       <nav class="contact-links" aria-label="Profiles and CV">
         <a class="paper-link" href="https://github.com/crstntaro" ${external}>GitHub <span aria-hidden="true">↗</span></a>
         <a class="paper-link" href="https://linkedin.com/in/crstntaro" ${external}>LinkedIn <span aria-hidden="true">↗</span></a>
-        <a class="paper-link" href="mailto:${email}?subject=CV%20request">Request my CV <span aria-hidden="true">↗</span></a>
+        <a class="paper-link" href="assets/Cristian_Gannaban_Resume.pdf" download="Cristian_Gannaban_Resume.pdf">Download résumé (PDF) <span aria-hidden="true">↗</span></a>
       </nav>
       <p class="eyebrow contact-location">Manila, Philippines</p>
     </section>
