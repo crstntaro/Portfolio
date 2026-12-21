@@ -1,6 +1,5 @@
 const clamp = value => Math.min(1, Math.max(0, value));
-const ease = value => value * value * (3 - 2 * value);
-const easeOut = 'cubic-bezier(.22,.68,.24,1)';
+const easeOut = 'cubic-bezier(.3,.08,.24,1)';
 
 function seekable(target, frames, easing = easeOut) {
   const animation = target.animate(frames, { duration: 1000, easing, fill: 'both' });
@@ -114,34 +113,33 @@ export function mountReadingMotion(root, reducedMotion) {
   let active = false;
   let frame;
   let lastFrameTime;
-  let lastScrollTime = -Infinity;
   let navigationId;
 
   function publish(effect) {
     effect.target.dataset.revealState = effect.complete ? 'complete' : effect.progress > .001 ? 'revealing' : 'waiting';
     effect.target.dataset.revealProgress = String(Number(effect.progress.toFixed(3)));
-    effect.target.dataset.revealDuration = '0';
+    effect.target.dataset.revealDuration = String(effect.duration);
     effect.target.dataset.revealEffect = effect.type;
   }
 
-  function add(id, selector, { type = 'fade', opacity = .65, distance = 14, group = selector } = {}) {
+  function add(id, selector, { type = 'fade', opacity = .65, distance = 14, duration = 1200 } = {}) {
     const section = root.querySelector('#' + id);
     section?.querySelectorAll(selector).forEach((target, index) => {
-      const effect = { target, section, type, index, group: `${id}:${group}`, opacity, distance, progress: 0, entered: false, complete: false, run: undefined };
+      const effect = { target, section, type, index, duration, opacity, distance, progress: 0, entered: false, complete: false, run: undefined };
       effects.push(effect);
       publish(effect);
     });
   }
 
   // About and Contact headings travel with their copy, avoiding nested fades.
-  add('plain-about', '.reading-portrait-stage', { type: 'shoji', group: 'content' });
-  add('plain-about', '.reading-bio', { type: 'page-turn', group: 'content' });
+  add('plain-about', '.reading-portrait-stage', { type: 'shoji', duration: 1450 });
+  add('plain-about', '.reading-bio', { type: 'page-turn', duration: 1350 });
   add('plain-work', '.reading-section-head');
-  add('plain-work', '.reading-featured-projects article', { type: 'corner-unfold', group: 'cards' });
+  add('plain-work', '.reading-featured-projects article', { type: 'corner-unfold', duration: 1450 });
   add('plain-skills', '.reading-section-head');
-  add('plain-skills', '.reading-skills article', { type: 'fan', group: 'cards' });
-  add('plain-contact', '.reading-contact-copy', { group: 'content' });
-  add('plain-contact', '.reading-contact-form', { type: 'letter', group: 'content' });
+  add('plain-skills', '.reading-skills article', { type: 'fan', duration: 1350 });
+  add('plain-contact', '.reading-contact-copy');
+  add('plain-contact', '.reading-contact-form', { type: 'letter', duration: 1450 });
 
   function viewport() {
     const top = Math.max(0, nav?.getBoundingClientRect().bottom || 0);
@@ -207,36 +205,19 @@ export function mountReadingMotion(root, reducedMotion) {
   }
 
   function containsFocus(effect) {
-    return effect.target === document.activeElement || effect.target.contains(document.activeElement);
+    const focused = document.activeElement;
+    // Navigation focuses a heading on arrival; that must not finish its reveal.
+    return focused?.matches('a[href],button,input,select,textarea,[contenteditable="true"],[tabindex]:not([tabindex="-1"])')
+      && (effect.target === focused || effect.target.contains(focused));
   }
 
-  function positionProgress(record, records, view) {
-    const { effect, rect } = record;
-    if (!visible(rect, view)) {
-      if (effect.entered) complete(effect);
-      return effect.progress;
-    }
-    effect.entered = true;
-    if (containsFocus(effect)) {
-      complete(effect);
-      return 1;
-    }
-
-    // Adjacent columns share a leading edge. Mobile stacked cards stay separate.
-    const row = records.filter(other => {
-      if (other.effect.group !== effect.group || !other.rect.width || !other.rect.height) return false;
-      if (other === record) return true;
-      const horizontalGap = Math.max(other.rect.left - rect.right, rect.left - other.rect.right);
-      const overlap = Math.min(rect.bottom, other.rect.bottom) - Math.max(rect.top, other.rect.top);
-      return horizontalGap >= -2 && overlap >= Math.min(rect.height, other.rect.height, view.height) * .25;
-    });
-    const leadingTop = Math.min(rect.top, ...row.map(other => other.rect.top));
-    const column = Math.min(1, row.filter(other => other.rect.left < rect.left - 8).length);
-    const stagger = column * Math.min(14, view.height * .02);
-    const start = view.top + view.height * .88;
-    const end = view.top + view.height * .55;
-    // The leading portion controls tall mobile content instead of its distant center.
-    return ease(clamp((start - leadingTop - stagger) / Math.max(1, start - end)));
+  function readyToOpen(rect, view) {
+    const visibleHeight = Math.max(0, Math.min(rect.bottom, view.bottom) - Math.max(rect.top, view.top));
+    // Wait for a readable portion, rather than the first few pixels at the fold.
+    // Cap the threshold so a tall mobile card can still begin while in view.
+    return visible(rect, view)
+      && rect.top <= view.top + view.height * .7
+      && visibleHeight >= Math.min(rect.height * .28, view.height * .26);
   }
 
   function stopFrame() {
@@ -246,34 +227,36 @@ export function mountReadingMotion(root, reducedMotion) {
 
   function tick(now) {
     frame = undefined;
-    if (!active || navigationId || document.hidden || reducedMotion.matches) {
+    if (!active || document.hidden || reducedMotion.matches) {
       lastFrameTime = undefined;
       return;
     }
     const view = viewport();
     const records = measure();
-    const elapsed = lastFrameTime === undefined ? 16 : Math.min(40, now - lastFrameTime);
+    const elapsed = lastFrameTime === undefined ? 0 : Math.min(50, now - lastFrameTime);
     lastFrameTime = now;
-    const damping = 1 - Math.exp(-elapsed / 40);
-    const settled = now - lastScrollTime >= 70;
     let moving = false;
 
     for (const record of records) {
-      const { effect } = record;
+      const { effect, rect } = record;
       if (effect.complete) continue;
-      const goal = positionProgress(record, records, view);
-      if (effect.complete) continue;
-      const difference = goal - effect.progress;
-      const next = settled || Math.abs(difference) < .003 ? goal : effect.progress + difference * damping;
-      apply(effect, next);
-      if (Math.abs(goal - next) >= .003) moving = true;
+      if (navigationId && effect.section.id !== navigationId) continue;
+      if (containsFocus(effect) || effect.entered && rect.height > 0 && rect.bottom <= view.top) {
+        complete(effect);
+        continue;
+      }
+      if (!effect.entered && readyToOpen(rect, view)) effect.entered = true;
+      // Pause an unfinished reveal offscreen. No animation time is spent unseen.
+      if (!effect.entered || !visible(rect, view)) continue;
+      apply(effect, effect.progress + elapsed / effect.duration);
+      if (!effect.complete) moving = true;
     }
     if (moving) frame = requestAnimationFrame(tick);
     else lastFrameTime = undefined;
   }
 
   function schedule() {
-    if (!active || navigationId || document.hidden || reducedMotion.matches) return;
+    if (!active || document.hidden || reducedMotion.matches) return;
     if (frame === undefined) frame = requestAnimationFrame(tick);
   }
 
@@ -284,23 +267,13 @@ export function mountReadingMotion(root, reducedMotion) {
     for (const effect of effects) {
       if (effect.section.id !== navigationId && effect.entered) complete(effect);
     }
+    schedule();
   }
 
   function updateNavigation(id) {
     const destination = String(id || '').replace(/^#/, '');
     if (!active || destination !== navigationId || document.hidden) return;
-    const view = viewport();
-    const records = measure();
-    for (const record of records) {
-      const { effect } = record;
-      if (effect.complete || effect.section.id !== destination) continue;
-      if (reducedMotion.matches || containsFocus(effect)) complete(effect);
-      else {
-        const progress = positionProgress(record, records, view);
-        // Seeking from actual scroll position adds no independent timed playback.
-        apply(effect, Math.max(effect.progress, progress));
-      }
-    }
+    schedule();
   }
 
   function completeNavigation(id) {
@@ -308,7 +281,6 @@ export function mountReadingMotion(root, reducedMotion) {
     if (navigationId && destination !== navigationId) return;
     updateNavigation(destination);
     navigationId = undefined;
-    lastScrollTime = -Infinity;
     schedule();
   }
 
@@ -320,20 +292,17 @@ export function mountReadingMotion(root, reducedMotion) {
   const initialView = viewport();
   for (const effect of effects) {
     const rect = rectFor(effect);
-    // A deferred module must never dim content that was already visible/read.
-    if (!available || reducedMotion.matches || visible(rect, initialView) || rect.height > 0 && rect.bottom <= initialView.top) complete(effect);
+    // Mounted before the reading edition opens, so visible arrivals can animate.
+    if (!available || reducedMotion.matches || rect.height > 0 && rect.bottom <= initialView.top) complete(effect);
     else ensureAnimation(effect);
   }
 
-  root.addEventListener('focusin', event => {
+  root.addEventListener('focusin', () => {
     for (const effect of effects) {
-      if (effect.target === event.target || effect.target.contains(event.target)) complete(effect);
+      if (containsFocus(effect)) complete(effect);
     }
   });
-  window.addEventListener('scroll', () => {
-    lastScrollTime = performance.now();
-    schedule();
-  }, { passive: true });
+  window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopFrame();
@@ -355,11 +324,9 @@ export function mountReadingMotion(root, reducedMotion) {
         openAll();
         return;
       }
-      const view = viewport();
       for (const effect of effects) {
         if (effect.complete) continue;
-        if (!navigationId && visible(rectFor(effect), view)) complete(effect);
-        else ensureAnimation(effect);
+        ensureAnimation(effect);
       }
       if (navigationId) updateNavigation(navigationId);
       else schedule();

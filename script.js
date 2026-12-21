@@ -1,6 +1,6 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=sakura-dojo-20261214';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=visible-reveals-20261222';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=sakura-dojo-20261214';
+import { mountTextEdition } from './assets/text-edition.js?v=visible-reveals-20261222';
 import { mountDojoTransition } from './assets/dojo-transition.js';
 
 const $ = selector => document.querySelector(selector);

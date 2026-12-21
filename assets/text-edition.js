@@ -1,6 +1,7 @@
 import { mountReadingContact } from './reading-contact.js';
 import { mountDojoInvitation } from './dojo-invitation.js';
 import { mountReadingIntro } from './reading-intro.js';
+import { mountReadingMotion } from './reading-motion.js?v=visible-reveals-20261222';
 
 function observeNear(element, margin, update) {
   if (!('IntersectionObserver' in window)) {
@@ -52,8 +53,7 @@ export function mountTextEdition(root, reducedMotion) {
   anchors.set(listening.id, listening);
   let active = false;
   let frame;
-  let motion;
-  let motionRequested = false;
+  const motion = mountReadingMotion(root, reducedMotion);
   let petals;
   let petalsRequested = false;
   let spotify;
@@ -179,8 +179,9 @@ export function mountTextEdition(root, reducedMotion) {
     const rect = hero.getBoundingClientRect();
     const top = Math.max(0, nav.getBoundingClientRect().bottom);
     const travel = Math.max(0, top - rect.top);
-    // Draw the canopy back while it is still visible, within the first screenful.
-    const range = Math.min(320, Math.max(200, Math.min(rect.height, innerHeight - top) * .42));
+    // Begin with the first scroll, then retract over most of the visible hero.
+    // The gentle start keeps the blossoms around before branches draw back.
+    const range = Math.max(1, Math.min(rect.height, innerHeight - top) * .72);
     if (heroCanvas.dataset.growthState === 'growing') {
       if (travel <= 0) return;
       treeProgress = Number(heroCanvas.dataset.growthProgress) || 0;
@@ -188,12 +189,12 @@ export function mountTextEdition(root, reducedMotion) {
       heroArtwork.setProgress(treeProgress);
     }
     if (travel <= 0 || travel >= range || treeHandoff?.travel >= range) treeHandoff = undefined;
-    const remaining = Math.max(0, 1 - travel / range);
-    treeTarget = Math.pow(remaining, 1.25);
+    const fraction = Math.min(1, travel / range);
+    treeTarget = 1 - Math.pow(fraction, 1.15);
     if (treeHandoff) {
       treeTarget = travel >= treeHandoff.travel
-        ? treeHandoff.progress * Math.pow(Math.max(0, 1 - (travel - treeHandoff.travel) / (range - treeHandoff.travel)), 1.25)
-        : 1 - (1 - treeHandoff.progress) * Math.pow(travel / treeHandoff.travel, 1.25);
+        ? treeHandoff.progress * (1 - Math.pow(Math.max(0, (travel - treeHandoff.travel) / (range - treeHandoff.travel)), 1.15))
+        : 1 - (1 - treeHandoff.progress) * Math.pow(travel / treeHandoff.travel, 1.15);
     }
     if (treeProgress === undefined) treeProgress = Number(heroCanvas.dataset.growthProgress) || 0;
     if (travel >= range) {
@@ -291,18 +292,7 @@ export function mountTextEdition(root, reducedMotion) {
       motion?.close();
       return;
     }
-    if (motion) motion.open();
-    else if (!motionRequested) {
-      motionRequested = true;
-      import('./reading-motion.js?v=sakura-dojo-20261214').then(({ mountReadingMotion }) => {
-        motion = mountReadingMotion(root, reducedMotion);
-        syncMotion();
-        if (navigationRun) {
-          motion.prepareNavigation(navigationRun.id);
-          motion.updateNavigation(navigationRun.id);
-        }
-      }).catch(() => {});
-    }
+    motion.open();
   }
 
   mountReadingContact(root.querySelector('.reading-contact'));

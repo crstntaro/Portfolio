@@ -1,6 +1,7 @@
 /* Readable content for the stations inside the dojo. Scene and panel layout live in dojo.css. */
 #interior-content { --content-ink:#27342c; --content-muted:#666651; --content-red:#a44734; color:var(--content-ink); font-family:var(--sans,system-ui,sans-serif); }
 #interior-content [hidden] { display:none!important; }
+#interior-content :is(.section-lead, .editorial-block > p, .project-card-copy > p:not(.eyebrow), .project-notes dd, .project-study > p, .project-capture figcaption, .drawing-instructions) { text-align:justify; text-align-last:start; }
 .dojo-section { min-width:0; }
 .dojo-section-kicker { margin:0 0 12px; color:var(--content-red); font-size:15px; font-weight:500; line-height:1.4; }
 .dojo-section h2 { margin:0 0 24px; font:500 clamp(36px,3.3vw,51px)/1.08 var(--display,Georgia,serif); letter-spacing:-.055em; }

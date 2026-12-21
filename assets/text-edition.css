@@ -41,6 +41,10 @@ html .plain-portfolio {
 }
 .plain-portfolio :is(h1,h2):focus { outline: none; }
 .plain-portfolio :is(a,button):focus-visible { outline: 2px solid var(--reading-red); outline-offset: 4px; }
+.plain-portfolio p:not(.reading-hero-eyebrow, .reading-hero-role, .dojo-invitation-eyebrow, .project-category, .project-tools, .reading-tools, .reading-footer-links p, .reading-track p, [role='status']) {
+  text-align: justify;
+  text-align-last: start;
+}
 
 .reading-nav {
   position: sticky;
