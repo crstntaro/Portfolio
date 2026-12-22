@@ -52,7 +52,7 @@ export const projects = [
     "details": "A four-step People → Scope → Details → Review editor, live A4 previews, multi-page PDF printing, quotation-to-invoice conversion, draft recovery, and validated JSON backups. The portfolio shows fictional example documents and system screens. Real documents and client information are omitted.",
     "role": "Product framing, interface design, document workflows, currency calculations, and reliable browser persistence.",
     "tools": "HTML, CSS, JavaScript, browser storage",
-    "previewVersion": "studio-20261222",
+    "previewVersion": "studio-20261223",
     "previewOnly": true
   },
   {
