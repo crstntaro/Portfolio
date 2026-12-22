@@ -1,4 +1,4 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=primo-project-20261222';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=cg-studio-20261222';
 import { mountProjectPreview } from './assets/project-preview.js';
 import { writeScrollInk } from './assets/scroll-ink.js';
 import { mountTextEdition } from './assets/text-edition.js?v=visible-reveals-20261222';
