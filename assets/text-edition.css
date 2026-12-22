@@ -92,10 +92,11 @@ html .plain-portfolio {
   position: absolute;
   bottom: 5px;
   left: 0;
-  width: 0;
+  width: 1px;
   opacity: 0;
   pointer-events: none;
-  transition: transform .28s cubic-bezier(.22,.68,.24,1), width .28s cubic-bezier(.22,.68,.24,1), opacity .16s ease;
+  transform-origin: left center;
+  transition: transform .36s cubic-bezier(.22,1,.36,1), opacity .18s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .reading-nav-marker, .reading-nav nav a { transition: none; }

@@ -1,7 +1,7 @@
 import { mountReadingContact } from './reading-contact.js';
 import { mountDojoInvitation } from './dojo-invitation.js';
 import { mountReadingIntro } from './reading-intro.js';
-import { mountReadingMotion } from './reading-motion.js?v=visible-reveals-20261222';
+import { mountReadingMotion } from './reading-motion.js?v=fluid-sections-20261223';
 
 function observeNear(element, margin, update) {
   if (!('IntersectionObserver' in window)) {
@@ -61,7 +61,7 @@ export function mountTextEdition(root, reducedMotion) {
   let heroArtwork;
   let footerRequested = false;
   let navigationRun;
-  let navigationFrame;
+  let navigationTimer;
   let selectedSection;
   let treeFrame;
   let treeProgress;
@@ -139,8 +139,7 @@ export function mountTextEdition(root, reducedMotion) {
     navMarker.style.opacity = selectedLink ? '1' : '0';
     if (selectedLink) {
       const rect = selectedLink.getBoundingClientRect();
-      navMarker.style.width = rect.width + 'px';
-      navMarker.style.transform = `translateX(${rect.left - navStrip.getBoundingClientRect().left}px)`;
+      navMarker.style.transform = `translateX(${rect.left - navStrip.getBoundingClientRect().left}px) scaleX(${rect.width})`;
     }
   }
 
@@ -210,16 +209,23 @@ export function mountTextEdition(root, reducedMotion) {
 
   function onPageScroll() {
     scheduleNavigation();
+    if (navigationRun) {
+      clearTimeout(navigationTimer);
+      const run = navigationRun;
+      navigationTimer = setTimeout(() => {
+        if (navigationRun === run) finishNavigation({ focus: run.focus && Math.abs(window.scrollY - run.target) < 3, interrupt: false });
+      }, 180);
+    }
     if (!active || ['loading', 'opening'].includes(document.documentElement.dataset.readingIntro)) return;
     treeScrollRequested = true;
     scheduleTree();
   }
 
-  function finishNavigation({ focus = false } = {}) {
+  function finishNavigation({ focus = false, interrupt = true } = {}) {
     const run = navigationRun;
     navigationRun = undefined;
-    cancelAnimationFrame(navigationFrame);
-    navigationFrame = undefined;
+    clearTimeout(navigationTimer);
+    if (run && interrupt) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
     delete root.dataset.readingNavigation;
     delete root.dataset.readingNavigationProgress;
     if (run) {
@@ -253,23 +259,15 @@ export function mountTextEdition(root, reducedMotion) {
       const target = Math.max(0, Math.min(maximum, window.scrollY + rect.top - offset));
       const from = window.scrollY;
       if (smooth && !reducedMotion.matches && Math.abs(target - from) > 2) {
-        const run = { id, from, target, began: undefined, duration: Math.min(1100, Math.max(700, 560 + Math.sqrt(Math.abs(target - from)) * 8)) };
+        const run = { id, target, focus };
         navigationRun = run;
         root.dataset.readingNavigation = id;
-        root.dataset.readingNavigationProgress = '0';
-        function advance(now) {
-          if (navigationRun !== run) return;
-          run.began ??= now;
-          const progress = Math.min(1, (now - run.began) / run.duration);
-          const eased = progress < .5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
-          window.scrollTo({ top: run.from + (run.target - run.from) * eased, behavior: 'instant' });
-          root.dataset.readingNavigationProgress = String(Number(progress.toFixed(3)));
-          motion?.updateNavigation(id);
-          scheduleNavigation();
-          if (progress < 1) navigationFrame = requestAnimationFrame(advance);
-          else finishNavigation({ focus });
-        }
-        navigationFrame = requestAnimationFrame(advance);
+        window.scrollTo({ top: target, behavior: 'smooth' });
+        // scrollend handles modern browsers; the quiet-scroll timer also covers
+        // older browsers and a scroll interrupted by the user's own gesture.
+        navigationTimer = setTimeout(() => {
+          if (navigationRun === run) finishNavigation({ focus: focus && Math.abs(window.scrollY - target) < 3, interrupt: true });
+        }, 1800);
       } else {
         window.scrollTo({ top: target, behavior: 'instant' });
         motion?.updateNavigation(id);
@@ -319,6 +317,9 @@ export function mountTextEdition(root, reducedMotion) {
   });
 
   window.addEventListener('scroll', onPageScroll, { passive: true });
+  document.addEventListener('scrollend', () => {
+    if (navigationRun && Math.abs(window.scrollY - navigationRun.target) < 3) finishNavigation({ focus: navigationRun.focus, interrupt: false });
+  });
   document.fonts?.ready.then(scheduleNavigation);
   window.addEventListener('resize', () => {
     finishNavigation();
