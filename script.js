@@ -1,5 +1,5 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=cg-studio-20261222';
-import { mountProjectPreview } from './assets/project-preview.js';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=screen-galleries-20261222';
+import { mountProjectPreview } from './assets/project-preview.js?v=screen-galleries-20261222';
 import { writeScrollInk } from './assets/scroll-ink.js';
 import { mountTextEdition } from './assets/text-edition.js?v=visible-reveals-20261222';
 import { mountDojoTransition } from './assets/dojo-transition.js';
