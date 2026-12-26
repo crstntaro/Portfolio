@@ -39,6 +39,14 @@ export function mountDojoContent(host) {
             ${preview(project)}
             <div class="project-card-copy"><p class="eyebrow">${project.type}</p><h3>${project.name} <span aria-hidden="true">↗</span></h3><p>${project.summary}</p></div>
           </a>`).join('')}</div>
+        <aside class="dojo-testimonial" aria-labelledby="dojo-testimonial-title">
+          <p class="eyebrow"><span lang="ja" aria-hidden="true">お客様の声</span> · Client feedback</p>
+          <h3 id="dojo-testimonial-title">From launch to ongoing care.</h3>
+          <figure>
+            <blockquote><p>Working with Cristian was nothing but smooth sailing. from prod to deployment and up to our monthly retainer maintenance, we had no problem working with him.</p></blockquote>
+            <figcaption><strong>Jeremi Canlas</strong><span>Nippon Hasha Representative</span></figcaption>
+          </figure>
+        </aside>
       </div>
       ${projects.map((project, index) => {
         const next = projects[(index + 1) % projects.length];
@@ -70,6 +78,7 @@ export function mountDojoContent(host) {
       <div class="contact-address"><a href="mailto:${email}">cristian.gannaban24<wbr>@gmail.com</a><button type="button" id="dojo-copy-email">Copy email</button></div>
       <p class="contact-feedback" id="dojo-copy-feedback" role="status"></p>
       <nav class="contact-links" aria-label="Profiles and CV">
+        <a class="paper-link" href="#plain-contact">Send a message <span aria-hidden="true">↗</span></a>
         <a class="paper-link" href="https://github.com/crstntaro" ${external}>GitHub <span aria-hidden="true">↗</span></a>
         <a class="paper-link" href="https://linkedin.com/in/crstntaro" ${external}>LinkedIn <span aria-hidden="true">↗</span></a>
         <a class="paper-link" href="assets/Cristian_Gannaban_Resume.pdf" download="Cristian_Gannaban_Resume.pdf">Download résumé (PDF) <span aria-hidden="true">↗</span></a>

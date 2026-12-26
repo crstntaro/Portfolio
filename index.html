@@ -46,15 +46,16 @@
   <link rel="stylesheet" href="assets/project-demos.css">
   <link rel="stylesheet" href="assets/project-preview.css?v=screen-galleries-20261222">
   <link rel="stylesheet" href="assets/dojo.css">
-  <link rel="stylesheet" href="assets/dojo-content.css?v=visible-reveals-20261222">
+  <link rel="stylesheet" href="assets/dojo-content.css?v=contact-mail-20261226">
   <link rel="stylesheet" href="assets/dojo-night.css">
   <link rel="stylesheet" href="assets/portfolio.css?v=sakura-dojo-20261214">
-  <link rel="stylesheet" href="assets/text-edition.css?v=fluid-sections-20261223">
+  <link rel="stylesheet" href="assets/text-edition.css?v=contact-mail-20261226">
+  <link rel="stylesheet" href="assets/reading-contact.css?v=contact-mail-20261226">
   <link rel="stylesheet" href="assets/dojo-invitation.css">
   <link rel="stylesheet" href="assets/reading-intro.css">
   <link rel="stylesheet" href="assets/dojo-transition.css">
   <script type="module">
-    import('./script.js?v=fluid-sections-20261223').catch(error => {
+    import('./script.js?v=contact-mail-20261226').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.documentElement.dataset.readingIntro = 'complete';
       document.querySelector('#reading-intro')?.remove();
@@ -213,6 +214,17 @@
           <article id="plain-project-pixel"><img src="assets/project-previews/pixel.webp" width="1280" height="800" alt="Pixel Art Board landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Interactive</p><h3>Pixel Art Board</h3><p>A shared 16 × 16 canvas where visitors can draw and leave a mark.</p><p class="project-tools">JavaScript</p><div class="project-links"><a href="assets/project-previews/pixel.webp?v=screen-galleries-20261222" data-project-preview="pixel" aria-label="Preview Pixel Art Board screens">Preview screens <span aria-hidden="true">↗</span></a><a href="https://crstntaro.github.io/pixel-art-wall/" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a></div></article>
         </div>
       </div>
+      <aside class="reading-testimonial" aria-labelledby="reading-testimonial-title">
+        <div class="reading-testimonial-heading">
+          <span lang="ja" aria-hidden="true">お客様の声</span>
+          <h3 id="reading-testimonial-title">A client’s perspective.</h3>
+          <p>From launch to ongoing care</p>
+        </div>
+        <figure>
+          <blockquote><p>Working with Cristian was nothing but smooth sailing. from prod to deployment and up to our monthly retainer maintenance, we had no problem working with him.</p></blockquote>
+          <figcaption><span class="reading-testimonial-seal" lang="ja" aria-hidden="true">声</span><span><strong>Jeremi Canlas</strong><span>Nippon Hasha Representative</span></span></figcaption>
+        </figure>
+      </aside>
       <a class="reading-next" href="#plain-skills">Explore my skills <span aria-hidden="true">→</span></a>
     </section>
     <section id="plain-skills" data-reading-page>
@@ -232,7 +244,11 @@
         <a class="reading-email" href="mailto:cristian.gannaban24@gmail.com">cristian.gannaban24<wbr>@gmail.com</a>
         <a class="reading-call" href="mailto:cristian.gannaban24@gmail.com?subject=Intro%20call&amp;body=Hi%20Cristian%2C%0A%0AI%E2%80%99d%20like%20to%20set%20up%20a%20call.%0A%0AMy%20availability%20and%20time%20zone%3A%20">Request a call <span aria-hidden="true">↗</span></a>
       </div>
-      <form class="reading-contact-form" id="reading-contact-form" aria-labelledby="reading-contact-title" hidden>
+      <form class="reading-contact-form" id="reading-contact-form" action="https://formsubmit.co/cristian.gannaban24@gmail.com" method="post" aria-labelledby="reading-contact-title" aria-describedby="reading-form-note">
+        <input type="hidden" name="_subject" value="New portfolio inquiry">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_url" value="https://crstntaro.github.io/Portfolio/">
+        <div hidden aria-hidden="true"><label for="reading-website">Leave this field empty</label><input type="text" id="reading-website" name="_honey" autocomplete="off" tabindex="-1"></div>
         <label for="reading-reply">Your email</label>
         <input type="email" id="reading-reply" name="email" autocomplete="email" maxlength="254" required>
         <label for="reading-topic">What can I help with?</label>
@@ -244,16 +260,16 @@
         </select>
         <div class="reading-call-time" hidden>
           <label for="reading-availability">Availability and time zone <small>(optional)</small></label>
-          <input type="text" id="reading-availability" name="availability" maxlength="160">
+          <input type="text" id="reading-availability" name="availability" maxlength="160" disabled>
         </div>
         <label for="reading-message">Message</label>
         <textarea id="reading-message" name="message" rows="4" maxlength="1800" required></textarea>
         <div class="reading-form-actions">
-          <button type="submit">Open email draft <span aria-hidden="true">↗</span></button>
+          <button type="submit"><span data-submit-label>Send message</span> <span aria-hidden="true">↗</span></button>
           <button type="button" id="reading-copy" hidden>Copy message</button>
         </div>
-        <p class="reading-form-note">Your email app opens a draft for you to review and send.</p>
-        <p class="reading-form-status" role="status" hidden></p>
+        <p class="reading-form-note" id="reading-form-note">Your message goes to my inbox through <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a>. I’ll reply to the email you provide.</p>
+        <p class="reading-form-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></p>
       </form>
     </section>
     <footer class="reading-footer" id="plain-footer" role="contentinfo" aria-label="Portfolio footer">

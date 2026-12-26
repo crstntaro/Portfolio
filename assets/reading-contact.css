@@ -1,0 +1,14 @@
+.reading-contact-form[aria-busy='true'] { cursor: progress; }
+.reading-contact-form :disabled { opacity: .72; cursor: wait; }
+.reading-contact-form .reading-form-status {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--reading-red);
+  background: #17131280;
+  color: var(--reading-ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.reading-contact-form .reading-form-status[data-state='success'] { border-color: #b5c99a; }
+.reading-contact-form .reading-form-status[data-state='error'] { border-color: #f1aa94; }
+.reading-form-note a { text-underline-offset: 3px; }
