@@ -50,13 +50,13 @@
   <link rel="stylesheet" href="assets/dojo-night.css">
   <link rel="stylesheet" href="assets/portfolio.css?v=sakura-dojo-20261214">
   <link rel="stylesheet" href="assets/text-edition.css?v=client-reviews-20261227">
-  <link rel="stylesheet" href="assets/reading-contact.css?v=contact-mail-20261226">
+  <link rel="stylesheet" href="assets/reading-contact.css?v=native-contact-20261227">
   <link rel="stylesheet" href="assets/client-reviews.css?v=client-reviews-20261227">
   <link rel="stylesheet" href="assets/dojo-invitation.css">
   <link rel="stylesheet" href="assets/reading-intro.css">
   <link rel="stylesheet" href="assets/dojo-transition.css">
   <script type="module">
-    import('./script.js?v=client-reviews-20261227').catch(error => {
+    import('./script.js?v=native-contact-20261227').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.documentElement.dataset.readingIntro = 'complete';
       document.querySelector('#reading-intro')?.remove();
@@ -268,8 +268,10 @@
       </div>
       <form class="reading-contact-form" id="reading-contact-form" action="https://formsubmit.co/cristian.gannaban24@gmail.com" method="post" aria-labelledby="reading-contact-title" aria-describedby="reading-form-note">
         <input type="hidden" name="_subject" value="New portfolio inquiry">
+        <input type="hidden" name="_replyto" value="" disabled>
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_url" value="https://crstntaro.github.io/Portfolio/">
+        <input type="hidden" name="_next" value="https://crstntaro.github.io/Portfolio/contact-sent.html">
         <div hidden aria-hidden="true"><label for="reading-website">Leave this field empty</label><input type="text" id="reading-website" name="_honey" autocomplete="off" tabindex="-1"></div>
         <label for="reading-reply">Your email</label>
         <input type="email" id="reading-reply" name="email" autocomplete="email" maxlength="254" required>
@@ -289,6 +291,7 @@
         <div class="reading-form-actions">
           <button type="submit"><span data-submit-label>Send message</span> <span aria-hidden="true">↗</span></button>
           <button type="button" id="reading-copy" hidden>Copy message</button>
+          <button type="button" id="reading-stop-waiting" hidden>Stop waiting</button>
         </div>
         <p class="reading-form-note" id="reading-form-note">Your message goes straight to my inbox. I’ll reply to the email you provide.</p>
         <p class="reading-form-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></p>

@@ -5,13 +5,13 @@ export function mountReadingContact(section) {
   const message = form.elements.namedItem('message');
   const availability = form.elements.namedItem('availability');
   const honey = form.elements.namedItem('_honey');
+  const replyTo = form.elements.namedItem('_replyto');
   const callTime = section.querySelector('.reading-call-time');
   const copy = section.querySelector('#reading-copy');
   const status = section.querySelector('.reading-form-status');
   const submit = form.querySelector('button[type="submit"]');
   const submitLabel = submit.querySelector('[data-submit-label]');
-  const endpoint = new URL(form.action);
-  endpoint.pathname = '/ajax' + endpoint.pathname;
+  const stopWaiting = form.querySelector('#reading-stop-waiting');
   let sending = false;
 
   function updateTopic() {
@@ -45,60 +45,68 @@ export function mountReadingContact(section) {
     message.setCustomValidity('');
     if (!sending) status.hidden = true;
   });
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (sending || !valid()) return;
+  function restoreControls() {
+    sending = false;
+    submit.disabled = false;
+    copy.disabled = false;
+    stopWaiting.hidden = true;
+    form.removeAttribute('aria-busy');
+    submitLabel.textContent = 'Send message';
+    updateTopic();
+  }
+
+  function stopConfirmation() {
+    if (!sending) return;
+    window.stop();
+    restoreControls();
+    notify('Confirmation was interrupted. Your message may already be on its way. Wait before sending it again, or email me directly.', 'unconfirmed');
+  }
+
+  form.addEventListener('submit', event => {
+    if (sending) {
+      event.preventDefault();
+      return;
+    }
+    updateTopic();
+    if (!valid()) {
+      event.preventDefault();
+      return;
+    }
     if (honey.value) {
+      event.preventDefault();
       notify('Please leave the website field empty and try again.', 'error');
       return;
     }
 
-    const payload = Object.fromEntries(new FormData(form));
-    payload.email = email.value.trim();
-    payload.message = message.value.trim();
-    payload._replyto = payload.email;
-    payload._subject = 'Portfolio: ' + topic.value;
+    email.value = email.value.trim();
+    message.value = message.value.trim();
+    availability.value = availability.value.trim();
+    replyTo.value = email.value;
+    replyTo.disabled = false;
+    form.elements.namedItem('_subject').value = 'Portfolio: ' + topic.value;
 
-    const controls = [...form.elements].filter(control => 'disabled' in control)
-      .map(control => ({ control, disabled: control.disabled }));
-    controls.forEach(({ control }) => { control.disabled = true; });
+    // Keep named fields enabled: the browser serializes them after this handler.
     sending = true;
     form.setAttribute('aria-busy', 'true');
+    submit.disabled = true;
+    copy.disabled = true;
+    stopWaiting.hidden = false;
     submitLabel.textContent = 'Sending…';
-    notify('Sending your message…', 'sending');
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    notify('Submitting your message. Please wait for the confirmation page.', 'sending');
+    // Let the browser POST normally and follow the service's return redirect.
+    // No cross-origin response parsing, deadline, or automatic retry is needed.
+  });
 
-    try {
-      const response = await fetch(endpoint.href, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-        credentials: 'omit',
-      });
-      const result = await response.json();
-      // The provider also returns HTTP 200 and the string "false" for errors.
-      if (!response.ok || ![true, 'true'].includes(result.success)) {
-        if (/activat/i.test(String(result.message || ''))) {
-          notify('The contact form is still being connected. Please email me directly for now. Your message is still here.', 'error');
-        } else {
-          notify('Your message couldn’t be sent. Please try again or email me directly. Your message is still here.', 'error');
-        }
-        return;
-      }
-      form.reset();
-      notify('Thanks—your message has been submitted. I’ll reply to the email you provided.', 'success');
-    } catch {
-      notify('We couldn’t confirm your submission. Please try again or email me directly. Your message is still here.', 'error');
-    } finally {
-      clearTimeout(timeout);
-      controls.forEach(({ control, disabled }) => { control.disabled = disabled; });
-      sending = false;
-      form.removeAttribute('aria-busy');
-      submitLabel.textContent = 'Send message';
-      updateTopic();
+  stopWaiting.addEventListener('click', stopConfirmation);
+  window.addEventListener('keydown', event => {
+    if (sending && event.key === 'Escape') {
+      event.preventDefault();
+      stopConfirmation();
     }
+  });
+  window.addEventListener('pageshow', () => {
+    restoreControls();
+    status.hidden = true;
   });
 
   if (navigator.clipboard?.writeText) {

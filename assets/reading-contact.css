@@ -11,4 +11,13 @@
 }
 .reading-contact-form .reading-form-status[data-state='success'] { border-color: #b5c99a; }
 .reading-contact-form .reading-form-status[data-state='error'] { border-color: #f1aa94; }
+.reading-contact-form .reading-form-status[data-state='unconfirmed'] { border-color: #d8bf92; }
+.reading-form-actions #reading-stop-waiting {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--reading-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .reading-form-note a { text-underline-offset: 3px; }

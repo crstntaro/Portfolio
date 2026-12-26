@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#171419">
+  <title>Message submitted · CG</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/fonts/dojo-type.css">
+  <style>
+    * { box-sizing: border-box; }
+    html { background: #171419; }
+    body {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: clamp(20px, 5vw, 64px);
+      overflow-x: hidden;
+      background: radial-gradient(ellipse at 82% 12%, #49252f80, transparent 58%), #171419;
+      color: #fff0d6;
+      font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    }
+    .sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .sky::before {
+      content: '';
+      position: absolute;
+      top: max(-70px, 3vh);
+      right: max(-100px, calc(50% - 510px));
+      width: clamp(240px, 37vw, 410px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #984d40;
+      opacity: .6;
+    }
+    .blossoms { position: absolute; top: 0; right: 0; width: min(62vw, 520px); height: auto; opacity: .58; }
+    .receipt {
+      position: relative;
+      width: min(100%, 720px);
+      padding: clamp(28px, 5.5vw, 64px);
+      border: 1px solid #c8a08060;
+      border-top: 2px solid #bd7b66;
+      background: #211c19f2;
+      box-shadow: 8px 9px 0 #100d1140, 0 24px 64px #09070b45;
+    }
+    .seal { display: block; width: 72px; height: 72px; margin: -5px 0 25px -5px; }
+    .eyebrow { margin: 0 0 16px; color: #f0aa94; font-size: 13px; font-weight: 500; letter-spacing: .12em; }
+    .eyebrow [lang='ja'] { margin-right: 12px; letter-spacing: .14em; }
+    h1 {
+      max-width: 13ch;
+      margin: 0;
+      font: 500 clamp(38px, 6vw, 68px)/1.08 'Zen Old Mincho', Georgia, serif;
+      letter-spacing: -.045em;
+    }
+    .message { max-width: 42ch; margin: 26px 0 30px; color: #e0cdb3; font-size: clamp(16px, 2vw, 18px); line-height: 1.7; }
+    .return {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 48px;
+      padding: 11px 19px;
+      border: 1px solid #dfa18a;
+      background: #984d40;
+      color: #fff0d6;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-decoration: none;
+    }
+    .return:hover { background: #ad5a47; }
+    .return:focus-visible { outline: 2px solid #fff0d6; outline-offset: 5px; }
+    .signature { margin: 32px 0 0; padding-top: 21px; border-top: 1px solid #c8a08038; color: #d7c2ac; font-size: 13px; line-height: 1.7; }
+    .signature strong { display: block; color: #fff0d6; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <svg class="blossoms" viewBox="0 0 520 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <g id="flower" fill="#dba9b6">
+          <ellipse cy="-10" rx="7" ry="11"/>
+          <ellipse cy="-10" rx="7" ry="11" transform="rotate(72)"/>
+          <ellipse cy="-10" rx="7" ry="11" transform="rotate(144)"/>
+          <ellipse cy="-10" rx="7" ry="11" transform="rotate(216)"/>
+          <ellipse cy="-10" rx="7" ry="11" transform="rotate(288)"/>
+          <circle r="3" fill="#9b5d76"/>
+        </g>
+      </defs>
+      <path d="M533 21C472 63 441 127 363 154 313 173 287 220 245 242M443 105C398 90 374 59 338 50M377 149C390 185 386 218 360 251M307 192C271 185 232 166 209 135" stroke="#6c4c49" stroke-width="10" stroke-linecap="round"/>
+      <use href="#flower" transform="translate(488 48) scale(1.25)"/>
+      <use href="#flower" transform="translate(462 81) rotate(15)"/>
+      <use href="#flower" transform="translate(436 117) scale(1.2)"/>
+      <use href="#flower" transform="translate(399 132) rotate(-17)"/>
+      <use href="#flower" transform="translate(363 154) scale(1.25)"/>
+      <use href="#flower" transform="translate(331 176)"/>
+      <use href="#flower" transform="translate(300 205) rotate(23)"/>
+      <use href="#flower" transform="translate(266 227) scale(.9)"/>
+      <use href="#flower" transform="translate(407 88) scale(.95)"/>
+      <use href="#flower" transform="translate(374 66) scale(1.1)"/>
+      <use href="#flower" transform="translate(339 51) scale(.85)"/>
+      <use href="#flower" transform="translate(385 193) scale(1.1)"/>
+      <use href="#flower" transform="translate(376 226) scale(.9)"/>
+      <use href="#flower" transform="translate(267 176) scale(.95)"/>
+      <use href="#flower" transform="translate(233 154) scale(1.1)"/>
+      <use href="#flower" transform="translate(210 135) scale(.8)"/>
+      <path d="M152 267C136 264 134 280 141 284 149 283 153 276 152 267Z" fill="#dba9b6"/>
+      <path d="M425 294C409 291 407 307 414 311 422 310 426 303 425 294Z" fill="#c58b9c"/>
+    </svg>
+  </div>
+  <main class="receipt" aria-labelledby="confirmation-title">
+    <img class="seal" src="assets/favicon.svg" width="72" height="72" alt="" aria-hidden="true">
+    <p class="eyebrow"><span lang="ja" aria-hidden="true">ありがとう</span> Thank you</p>
+    <h1 id="confirmation-title">Message submitted.</h1>
+    <p class="message">Thanks for reaching out. I’ll reply to the email you provided.</p>
+    <a class="return" href="./#plain-contact">Back to portfolio <span aria-hidden="true">↗</span></a>
+    <p class="signature"><strong>Cristian Gannaban</strong>Freelance Web &amp; Software Developer</p>
+  </main>
+</body>
+</html>

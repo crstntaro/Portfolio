@@ -1,4 +1,4 @@
-import { mountReadingContact } from './reading-contact.js?v=contact-mail-20261226';
+import { mountReadingContact } from './reading-contact.js?v=native-contact-20261227';
 import { mountDojoInvitation } from './dojo-invitation.js';
 import { mountReadingIntro } from './reading-intro.js';
 import { mountReadingMotion } from './reading-motion.js?v=fluid-sections-20261223';
