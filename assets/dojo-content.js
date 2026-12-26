@@ -39,14 +39,7 @@ export function mountDojoContent(host) {
             ${preview(project)}
             <div class="project-card-copy"><p class="eyebrow">${project.type}</p><h3>${project.name} <span aria-hidden="true">↗</span></h3><p>${project.summary}</p></div>
           </a>`).join('')}</div>
-        <aside class="dojo-testimonial" aria-labelledby="dojo-testimonial-title">
-          <p class="eyebrow"><span lang="ja" aria-hidden="true">お客様の声</span> · Client feedback</p>
-          <h3 id="dojo-testimonial-title">From launch to ongoing care.</h3>
-          <figure>
-            <blockquote><p>Working with Cristian was nothing but smooth sailing. from prod to deployment and up to our monthly retainer maintenance, we had no problem working with him.</p></blockquote>
-            <figcaption><strong>Jeremi Canlas</strong><span>Nippon Hasha Representative</span></figcaption>
-          </figure>
-        </aside>
+        <div data-dojo-client-reviews></div>
       </div>
       ${projects.map((project, index) => {
         const next = projects[(index + 1) % projects.length];
@@ -101,6 +94,10 @@ export function mountDojoContent(host) {
       <p class="drawing-instructions" id="ink-instructions">Drag to paint. With a keyboard, use the arrow keys to move and hold Space while moving to paint.</p>
       <p class="sr-only" role="status" data-ink-status></p>
     </section>`;
+
+  // Both editions use the same approved review content, including the no-JS copy.
+  const reviews = host.ownerDocument.querySelector('#plain-portfolio [data-client-reviews]');
+  if (reviews) host.querySelector('[data-dojo-client-reviews]').replaceWith(reviews.cloneNode(true));
 
   const sections = [...host.querySelectorAll('[data-section]')];
   const gallery = host.querySelector('#project-gallery');

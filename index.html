@@ -46,16 +46,17 @@
   <link rel="stylesheet" href="assets/project-demos.css">
   <link rel="stylesheet" href="assets/project-preview.css?v=screen-galleries-20261222">
   <link rel="stylesheet" href="assets/dojo.css">
-  <link rel="stylesheet" href="assets/dojo-content.css?v=contact-mail-20261226">
+  <link rel="stylesheet" href="assets/dojo-content.css?v=client-reviews-20261227">
   <link rel="stylesheet" href="assets/dojo-night.css">
   <link rel="stylesheet" href="assets/portfolio.css?v=sakura-dojo-20261214">
-  <link rel="stylesheet" href="assets/text-edition.css?v=contact-mail-20261226">
+  <link rel="stylesheet" href="assets/text-edition.css?v=client-reviews-20261227">
   <link rel="stylesheet" href="assets/reading-contact.css?v=contact-mail-20261226">
+  <link rel="stylesheet" href="assets/client-reviews.css?v=client-reviews-20261227">
   <link rel="stylesheet" href="assets/dojo-invitation.css">
   <link rel="stylesheet" href="assets/reading-intro.css">
   <link rel="stylesheet" href="assets/dojo-transition.css">
   <script type="module">
-    import('./script.js?v=contact-mail-20261226').catch(error => {
+    import('./script.js?v=client-reviews-20261227').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.documentElement.dataset.readingIntro = 'complete';
       document.querySelector('#reading-intro')?.remove();
@@ -214,16 +215,37 @@
           <article id="plain-project-pixel"><img src="assets/project-previews/pixel.webp" width="1280" height="800" alt="Pixel Art Board landing page" loading="lazy" decoding="async"><p class="project-category">Personal · Interactive</p><h3>Pixel Art Board</h3><p>A shared 16 × 16 canvas where visitors can draw and leave a mark.</p><p class="project-tools">JavaScript</p><div class="project-links"><a href="assets/project-previews/pixel.webp?v=screen-galleries-20261222" data-project-preview="pixel" aria-label="Preview Pixel Art Board screens">Preview screens <span aria-hidden="true">↗</span></a><a href="https://crstntaro.github.io/pixel-art-wall/" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a></div></article>
         </div>
       </div>
-      <aside class="reading-testimonial" aria-labelledby="reading-testimonial-title">
-        <div class="reading-testimonial-heading">
-          <span lang="ja" aria-hidden="true">お客様の声</span>
-          <h3 id="reading-testimonial-title">A client’s perspective.</h3>
-          <p>From launch to ongoing care</p>
+      <aside class="client-reviews" aria-label="Client reviews" data-client-reviews>
+        <header class="client-reviews-heading">
+          <div><span class="client-reviews-eyebrow"><span lang="ja" aria-hidden="true">お客様の声</span> Client reviews</span><h3>What it’s like to work with me.</h3><p>Shared with permission.</p></div>
+          <span class="client-reviews-count">4 reviews</span>
+        </header>
+        <div class="client-review-grid">
+          <article class="client-review-card" data-review="jeremi">
+            <header class="client-review-author"><span class="client-review-avatar" aria-hidden="true">JC</span><div><strong>Jeremi Canlas</strong><p>Nippon Hasha Representative</p></div><span class="client-review-seal" lang="ja" aria-hidden="true">声</span></header>
+            <h4>Smooth collaboration</h4>
+            <blockquote class="client-review-body"><p>Working with Cristian was nothing but smooth sailing. from prod to deployment and up to our monthly retainer maintenance, we had no problem working with him.</p></blockquote>
+            <p class="client-review-source">Direct quote</p>
+          </article>
+          <article class="client-review-card" data-review="maridone">
+            <header class="client-review-author"><span class="client-review-avatar" aria-hidden="true">MI</span><div><strong>MaridOne Industries</strong><p>Working together</p></div><span class="client-review-seal" lang="ja" aria-hidden="true">声</span></header>
+            <h4>Easy to work with</h4>
+            <p class="client-review-body">Good with people and easy to work with.</p>
+            <p class="client-review-source">Feedback summary</p>
+          </article>
+          <article class="client-review-card" data-review="primodos">
+            <header class="client-review-author"><span class="client-review-avatar" aria-hidden="true">PG</span><div><strong>PrimoDosGarage</strong><p>Prototype feedback</p></div><span class="client-review-seal" lang="ja" aria-hidden="true">声</span></header>
+            <h4>Just as they envisioned</h4>
+            <p class="client-review-body">Loved how the prototype’s UI felt and said it matched what they had envisioned.</p>
+            <p class="client-review-source">Feedback summary</p>
+          </article>
+          <article class="client-review-card" data-review="navitas">
+            <header class="client-review-author"><span class="client-review-avatar" aria-hidden="true">N</span><div><strong>Navitas</strong><p>Company website</p></div><span class="client-review-seal" lang="ja" aria-hidden="true">声</span></header>
+            <h4>A UI that reflects their company</h4>
+            <p class="client-review-body">Loved the UI and how it reflected their company’s identity.</p>
+            <p class="client-review-source">Feedback summary</p>
+          </article>
         </div>
-        <figure>
-          <blockquote><p>Working with Cristian was nothing but smooth sailing. from prod to deployment and up to our monthly retainer maintenance, we had no problem working with him.</p></blockquote>
-          <figcaption><span class="reading-testimonial-seal" lang="ja" aria-hidden="true">声</span><span><strong>Jeremi Canlas</strong><span>Nippon Hasha Representative</span></span></figcaption>
-        </figure>
       </aside>
       <a class="reading-next" href="#plain-skills">Explore my skills <span aria-hidden="true">→</span></a>
     </section>
@@ -268,7 +290,7 @@
           <button type="submit"><span data-submit-label>Send message</span> <span aria-hidden="true">↗</span></button>
           <button type="button" id="reading-copy" hidden>Copy message</button>
         </div>
-        <p class="reading-form-note" id="reading-form-note">Your message goes to my inbox through <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a>. I’ll reply to the email you provide.</p>
+        <p class="reading-form-note" id="reading-form-note">Your message goes straight to my inbox. I’ll reply to the email you provide.</p>
         <p class="reading-form-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></p>
       </form>
     </section>

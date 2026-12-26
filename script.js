@@ -1,4 +1,4 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=contact-mail-20261226';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=client-reviews-20261227';
 import { mountProjectPreview } from './assets/project-preview.js?v=screen-galleries-20261222';
 import { writeScrollInk } from './assets/scroll-ink.js';
 import { mountTextEdition } from './assets/text-edition.js?v=contact-mail-20261226';

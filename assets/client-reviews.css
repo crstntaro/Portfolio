@@ -1,0 +1,57 @@
+.client-reviews {
+  --review-ink: #fff0d6;
+  --review-muted: #dfcbb5;
+  --review-accent: #f0aa94;
+  --review-line: #d5b38b45;
+  --review-surface: #2b2320f5;
+  --review-avatar: #704036;
+  --review-avatar-ink: #fff0d6;
+  margin-top: clamp(40px, 5vw, 72px);
+  color: var(--review-ink);
+  font-family: var(--sans, system-ui, sans-serif);
+}
+.client-reviews-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.client-reviews-eyebrow { display: block; margin-bottom: 12px; color: var(--review-accent); font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.client-reviews-eyebrow [lang='ja'] { margin-inline-end: 12px; font-family: var(--reading-japanese, serif); font-weight: 400; letter-spacing: .16em; }
+.client-reviews .client-reviews-heading h3 { max-width: 24ch; margin: 0; color: var(--review-ink); font: 500 clamp(28px, 3.2vw, 42px)/1.2 var(--display, Georgia, serif); letter-spacing: -.035em; }
+.client-reviews .client-reviews-heading p { margin: 10px 0 0; color: var(--review-muted); font-size: 14px; line-height: 1.5; }
+.client-reviews-count { flex-shrink: 0; padding: 7px 12px; border: 1px solid var(--review-line); border-radius: 20px; color: var(--review-accent); font-size: 13px; white-space: nowrap; }
+.client-review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.client-review-card { display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-width: 0; margin: 0; padding: clamp(20px, 2.2vw, 28px); border: 1px solid var(--review-line); border-radius: 14px; background: var(--review-surface); box-shadow: 0 5px 18px #100b0818; }
+.client-review-author { display: flex; align-items: center; gap: 12px; }
+.client-review-author > div { flex: 1; min-width: 0; }
+.client-review-avatar { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid var(--review-line); border-radius: 50%; background: var(--review-avatar); color: var(--review-avatar-ink); font-size: 14px; font-weight: 700; letter-spacing: .025em; }
+.client-review-author strong { display: block; color: var(--review-ink); font-size: 15px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.client-reviews .client-review-author p { margin: 3px 0 0; color: var(--review-muted); font-size: 12px; line-height: 1.5; text-align: start; }
+.client-review-seal { align-self: start; padding: 2px 5px; border: 1px solid var(--review-line); color: var(--review-accent); font: 400 19px/1.1 var(--reading-japanese, serif); transform: rotate(-5deg); }
+.client-reviews .client-review-card h4 { margin: 0; color: var(--review-ink); font: 700 18px/1.45 var(--sans, system-ui, sans-serif); letter-spacing: 0; }
+.client-reviews .client-review-body { margin: 0; padding: 0; border: 0; color: var(--review-ink); font-size: 16px; line-height: 1.7; text-align: justify; text-align-last: start; hyphens: auto; }
+.client-reviews .client-review-body p { margin: 0; color: inherit; font: inherit; }
+.client-reviews .client-review-source { width: fit-content; margin: auto 0 0; padding-top: 2px; color: var(--review-muted); font-size: 12px; line-height: 1.5; text-align: start; }
+#interior-content .client-reviews {
+  --review-ink: var(--content-ink);
+  --review-muted: var(--content-muted);
+  --review-accent: var(--content-red);
+  --review-line: var(--sheet-line);
+  --review-surface: color-mix(in srgb, var(--sheet-accent) 4%, var(--sheet));
+  --review-avatar: color-mix(in srgb, var(--sheet-accent) 13%, var(--sheet));
+  --review-avatar-ink: var(--sheet-accent);
+  margin-top: 36px;
+}
+#interior-content .client-reviews-heading {
+  padding: 18px;
+  border: 1px solid var(--review-line);
+  border-radius: 14px;
+  background: var(--review-surface);
+}
+html[data-theme='night'] #interior-content .client-reviews {
+  --review-line: #b8a77d45;
+  --review-surface: #22313a;
+  --review-avatar: #594139;
+  --review-avatar-ink: #f4dfc8;
+}
+@media (max-width: 680px) {
+  .client-review-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .client-reviews-heading { flex-wrap: wrap; align-items: start; gap: 14px; }
+  .client-review-card { gap: 14px; }
+}

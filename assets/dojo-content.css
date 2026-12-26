@@ -128,14 +128,6 @@
   #interior-content .demo-quantity button { width:23px; }
   #interior-content .demo-quantity output { min-width:17px; }
 }
-#interior-content .dojo-testimonial { margin-top:32px; padding:clamp(20px,3vw,30px); border:1px solid var(--sheet-line); border-top:2px solid var(--sheet-accent); background:color-mix(in srgb,var(--sheet-accent) 5%,transparent); }
-#interior-content .dojo-testimonial h3 { margin:0 0 20px; font-size:clamp(24px,2.5vw,32px); }
-#interior-content .dojo-testimonial figure { margin:0; }
-#interior-content .dojo-testimonial blockquote { margin:0; padding-inline-start:17px; border-inline-start:2px solid var(--sheet-accent); }
-#interior-content .dojo-testimonial blockquote p { margin:0; color:var(--sheet-ink); font:500 clamp(20px,2.1vw,26px)/1.5 var(--display,Georgia,serif); text-align:justify; text-align-last:start; hyphens:auto; }
-#interior-content .dojo-testimonial figcaption { margin-top:21px; font:400 14px/1.55 var(--sans,system-ui,sans-serif); }
-#interior-content .dojo-testimonial figcaption strong { display:block; color:var(--sheet-ink); font-weight:700; }
-#interior-content .dojo-testimonial figcaption span { display:block; margin-top:2px; color:var(--sheet-muted); font-size:13px; }
 
 .motion-paused #interior-content * { transition:none!important; animation:none!important; }
 @media(prefers-reduced-motion:reduce) { #interior-content * { transition:none!important; animation:none!important; } }
