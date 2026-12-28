@@ -10,3 +10,11 @@
 - Use: render the original dojo, garden, furniture, sakura trees, falling petals, physical sliding doors, and continuous camera paths. The scene geometry and composition are project-specific; no third-party 3D models are used.
 
 Font source and license files are retained in [assets/fonts](assets/fonts/). The site serves its JavaScript and fonts locally.
+
+## Lenis 1.3.32
+
+- Author: darkroom.engineering, copyright 2024.
+- License: MIT, retained in `assets/vendor/lenis-LICENSE.txt`.
+- Official release: https://github.com/darkroomengineering/lenis/releases/tag/v1.3.32
+- Delivered files: `assets/vendor/lenis.mjs` and `assets/vendor/lenis.css`, unchanged distributions from the pinned npm package via jsDelivr.
+- Use: smooth wheel scrolling in the reading edition. Touch, keyboard, form fields, nested galleries, and modal dialogs retain native scrolling. The controller is removed for the dojo and reduced-motion settings.

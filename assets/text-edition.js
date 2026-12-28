@@ -1,7 +1,10 @@
 import { mountReadingContact } from './reading-contact.js?v=native-contact-20261227';
 import { mountDojoInvitation } from './dojo-invitation.js';
 import { mountReadingIntro } from './reading-intro.js';
-import { mountReadingMotion } from './reading-motion.js?v=fluid-sections-20261223';
+import { mountReadingMotion } from './reading-motion.js?v=chapter-flow-20261228';
+import { mountReadingJourney } from './reading-journey.js?v=chapter-flow-20261228';
+import { mountReadingPolish } from './reading-polish.js?v=chapter-flow-20261228';
+import { mountReadingScroll } from './reading-scroll.js?v=chapter-flow-20261228';
 
 function observeNear(element, margin, update) {
   if (!('IntersectionObserver' in window)) {
@@ -53,7 +56,9 @@ export function mountTextEdition(root, reducedMotion) {
   anchors.set(listening.id, listening);
   let active = false;
   let frame;
-  const motion = mountReadingMotion(root, reducedMotion);
+  let motion;
+  const journey = mountReadingJourney(root, reducedMotion);
+  const smoothScroll = mountReadingScroll(root, reducedMotion);
   let petals;
   let petalsRequested = false;
   let spotify;
@@ -115,8 +120,7 @@ export function mountTextEdition(root, reducedMotion) {
     if (!active) return;
     const navBottom = nav.getBoundingClientRect().bottom;
     const line = navBottom + Math.max(1, innerHeight - navBottom) * .38;
-    let id = navigationRun?.id;
-    if (id === 'plain-footer' || id === 'plain-listening') id = 'plain-contact';
+    let id;
     if (!id) {
       let current = sections[0];
       for (const section of sections) {
@@ -225,7 +229,10 @@ export function mountTextEdition(root, reducedMotion) {
     const run = navigationRun;
     navigationRun = undefined;
     clearTimeout(navigationTimer);
-    if (run && interrupt) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+    if (run && interrupt) {
+      smoothScroll.cancel();
+      window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+    }
     delete root.dataset.readingNavigation;
     delete root.dataset.readingNavigationProgress;
     if (run) {
@@ -262,13 +269,16 @@ export function mountTextEdition(root, reducedMotion) {
         const run = { id, target, focus };
         navigationRun = run;
         root.dataset.readingNavigation = id;
-        window.scrollTo({ top: target, behavior: 'smooth' });
+        if (!smoothScroll.scrollTo(target, { onComplete() {
+          if (navigationRun === run) finishNavigation({ focus: run.focus, interrupt: false });
+        } })) window.scrollTo({ top: target, behavior: 'smooth' });
         // scrollend handles modern browsers; the quiet-scroll timer also covers
         // older browsers and a scroll interrupted by the user's own gesture.
         navigationTimer = setTimeout(() => {
           if (navigationRun === run) finishNavigation({ focus: focus && Math.abs(window.scrollY - target) < 3, interrupt: true });
         }, 1800);
       } else {
+        smoothScroll.cancel();
         window.scrollTo({ top: target, behavior: 'instant' });
         motion?.updateNavigation(id);
         motion?.completeNavigation(id);
@@ -296,6 +306,8 @@ export function mountTextEdition(root, reducedMotion) {
   mountReadingContact(root.querySelector('.reading-contact'));
   mountDojoInvitation(root.querySelector('#dojo-invitation'));
   mountProjectShelf(root, reducedMotion);
+  const polish = mountReadingPolish(root, reducedMotion);
+  motion = mountReadingMotion(root, reducedMotion);
   root.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
     const link = event.target.closest('a[href^="#plain-"]');
@@ -359,6 +371,9 @@ export function mountTextEdition(root, reducedMotion) {
     open(id) {
       active = true;
       root.dataset.reading = '';
+      polish.open();
+      journey.open();
+      smoothScroll.open();
       navigate(id);
       if (id === 'plain-home') intro.start(prepareHero());
       syncMotion();
@@ -368,6 +383,9 @@ export function mountTextEdition(root, reducedMotion) {
     close() {
       active = false;
       finishNavigation();
+      smoothScroll.close();
+      journey.close();
+      polish.close();
       stopTree();
       treeProgress = undefined;
       treeScrollRequested = false;

@@ -1,0 +1,130 @@
+/* Practical refinements for the reading edition; scene motion lives elsewhere. */
+.plain-portfolio .reading-email {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-block: 5px;
+  align-content: center;
+}
+.plain-portfolio :is(.reading-footer-links a, .reading-footer-top, .reading-footer-name) {
+  min-height: 44px;
+  align-content: center;
+}
+.plain-portfolio .reading-footer-top { padding-block: 8px; }
+.plain-portfolio :is(a, button, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--reading-red);
+  outline-offset: 5px;
+}
+
+html .plain-portfolio .plain-projects .reading-project-image-link {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  flex: 0 0 auto;
+  overflow: hidden;
+  width: 100%;
+  margin: 0;
+  color: var(--reading-ink);
+  text-decoration: none;
+  isolation: isolate;
+}
+.reading-project-image-link::after {
+  content: 'Preview screens ↗';
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 8px 11px;
+  border: 1px solid #f1b69c80;
+  border-radius: 2px;
+  background: #2b1f1bf2;
+  color: #fff0d6;
+  font: 700 12px/1.35 var(--sans);
+  letter-spacing: .015em;
+  box-shadow: 0 3px 10px #110a0860;
+  pointer-events: none;
+}
+.plain-portfolio .reading-project-image-link img { margin: 0; }
+.plain-portfolio .reading-project-image-link:focus-visible {
+  overflow: visible;
+  outline-offset: 5px;
+}
+
+.reading-shelf-progress {
+  min-width: 60px;
+  padding-inline-end: 4px;
+  color: var(--reading-muted);
+  font: 500 12px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .05em;
+  text-align: center;
+  align-self: center;
+}
+.plain-portfolio .reading-review-hint {
+  display: none;
+  margin: 0 0 13px;
+  color: var(--reading-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: start;
+}
+.reading-review-hint span { margin-inline-end: 7px; color: var(--reading-red); }
+#plain-work .client-reviews-heading {
+  --review-ink: var(--reading-ink);
+  --review-muted: var(--reading-muted);
+  --review-accent: var(--reading-red);
+  --review-line: var(--reading-line);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .reading-project-image-link img { transition: transform .65s cubic-bezier(.22,1,.36,1); }
+  .reading-project-image-link::after { transition: background-color .25s ease, border-color .25s ease; }
+  .reading-project-image-link:hover img { transform: scale(1.025); }
+  .reading-project-image-link:hover::after { background: #813f34; border-color: #f0aa94; }
+}
+
+@media (min-width: 1200px) {
+  .plain-portfolio .client-review-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .plain-portfolio .client-review-card { gap: 15px; padding: 21px; }
+  .plain-portfolio .client-review-author { gap: 9px; align-items: start; }
+  .plain-portfolio .client-review-avatar { flex-basis: 34px; width: 34px; height: 34px; font-size: 12px; }
+  .plain-portfolio .client-review-author strong { font-size: 14px; }
+  .plain-portfolio .client-review-author p { font-size: 11px; }
+  .plain-portfolio .client-review-seal { padding: 1px 3px; font-size: 16px; }
+  .plain-portfolio .client-review-card h4 { font-size: 17px; }
+  .plain-portfolio .client-review-body { font-size: 15px; line-height: 1.65; }
+}
+
+@media (max-width: 680px) {
+  .plain-portfolio[data-reading-polish='ready'] .client-review-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 360px);
+    gap: 14px;
+    align-items: stretch;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #ad7766 #322820;
+    padding: 2px 2px 16px;
+    margin-inline: -2px;
+  }
+  .plain-portfolio[data-reading-polish='ready'] .client-review-card { scroll-snap-align: start; }
+  .plain-portfolio .reading-review-hint { display: block; }
+}
+
+@media (max-width: 640px) {
+  .plain-portfolio .reading-about .reading-bio { order: -1; }
+  .plain-portfolio .reading-about .reading-about-visual {
+    width: min(100%, 360px);
+    margin-inline: auto;
+  }
+  .plain-portfolio .reading-footer-links a { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plain-portfolio .reading-project-image-link img,
+  .plain-portfolio .reading-project-image-link::after { transition: none; transform: none; }
+  .plain-portfolio :is(.reading-project-track, .client-review-grid) { scroll-behavior: auto; }
+}
