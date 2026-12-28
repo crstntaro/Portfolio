@@ -10,7 +10,7 @@ From the project root, serve the files over HTTP:
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). There is no build step or package installation. The site uses relative asset paths for [GitHub Pages](https://crstntaro.github.io/Portfolio/).
+Open [localhost:4173](http://127.0.0.1:4173/). There is no build step or package installation. The site uses relative asset paths and is published at [crstntaro.dev](https://crstntaro.dev/).
 
 ## Navigation
 
