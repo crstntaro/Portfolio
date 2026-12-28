@@ -1,0 +1,57 @@
+/* These states are enabled only by the room presentation. Native/no-JS content
+   retains ordinary image rendering, including the original aspect ratios. */
+.plain-portfolio[data-reading-rooms] .reading-asset-frame {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+}
+.plain-portfolio[data-reading-rooms] .reading-asset-image {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(1.012);
+  transition: opacity .65s cubic-bezier(.22, 1, .36, 1), transform .85s cubic-bezier(.22, 1, .36, 1);
+}
+.plain-portfolio[data-reading-rooms] .reading-asset-image[data-asset-state='shown'] {
+  opacity: 1;
+  transform: none;
+}
+.plain-portfolio[data-reading-rooms] .reading-asset-image[data-asset-state='error'] {
+  opacity: 0;
+  transform: none;
+}
+.reading-asset-placeholder { display: none; }
+.plain-portfolio[data-reading-rooms] .reading-asset-placeholder {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid var(--reading-line, #ae8c6a55);
+  background: repeating-linear-gradient(90deg, transparent 0 59px, #95715112 59px 60px), linear-gradient(135deg, var(--reading-surface, #302721), var(--reading-bg, #211c19));
+  color: var(--reading-muted, #e0cdb3);
+  opacity: 1;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+.plain-portfolio[data-reading-rooms] .reading-portrait > .reading-asset-placeholder { inset: 9px; }
+.plain-portfolio[data-reading-rooms] .reading-asset-placeholder::before {
+  content: '桜';
+  position: absolute;
+  color: currentColor;
+  font: 400 84px/1 var(--reading-japanese, serif);
+  opacity: .09;
+  transform: rotate(-7deg);
+}
+.plain-portfolio[data-reading-rooms] .reading-asset-placeholder small {
+  position: relative;
+  font: 500 12px/1.5 var(--sans, system-ui, sans-serif);
+  letter-spacing: .02em;
+  text-align: center;
+}
+.plain-portfolio[data-reading-rooms] .reading-asset-frame[data-asset-state='shown'] > .reading-asset-placeholder { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .plain-portfolio[data-reading-rooms] .reading-asset-image,
+  .plain-portfolio[data-reading-rooms] .reading-asset-placeholder { transition: none; transform: none; }
+}

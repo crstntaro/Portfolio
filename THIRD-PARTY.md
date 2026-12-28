@@ -17,4 +17,4 @@ Font source and license files are retained in [assets/fonts](assets/fonts/). The
 - License: MIT, retained in `assets/vendor/lenis-LICENSE.txt`.
 - Official release: https://github.com/darkroomengineering/lenis/releases/tag/v1.3.32
 - Delivered files: `assets/vendor/lenis.mjs` and `assets/vendor/lenis.css`, unchanged distributions from the pinned npm package via jsDelivr.
-- Use: smooth wheel scrolling in the reading edition. Touch, keyboard, form fields, nested galleries, and modal dialogs retain native scrolling. The controller is removed for the dojo and reduced-motion settings.
+- Use: smooth wheel scrolling inside the active reading room. Touch, keyboard, and form scrolling stay native within a room; the room controller handles intentional chapter changes at its edge. Modal dialogs scroll natively. The controller is removed for the dojo and reduced-motion settings.

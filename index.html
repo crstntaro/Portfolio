@@ -58,8 +58,11 @@
   <link rel="stylesheet" href="assets/vendor/lenis.css">
   <link rel="stylesheet" href="assets/reading-journey.css?v=chapter-flow-20261228">
   <link rel="stylesheet" href="assets/reading-polish.css?v=chapter-flow-20261228">
+  <link rel="stylesheet" href="assets/reading-rooms.css?v=rooms-20261229">
+  <link rel="stylesheet" href="assets/reading-room-content.css?v=rooms-20261229">
+  <link rel="stylesheet" href="assets/reading-assets.css?v=rooms-20261229">
   <script type="module">
-    import('./script.js?v=chapter-flow-20261228').catch(error => {
+    import('./script.js?v=rooms-20261229').catch(error => {
       document.documentElement.classList.remove('dojo-boot', 'dojo-app');
       document.documentElement.dataset.readingIntro = 'complete';
       document.querySelector('#reading-intro')?.remove();
@@ -171,7 +174,7 @@
         <span class="reading-signature-seal" lang="ja" aria-hidden="true">匠</span>
       </div>
       <div class="reading-hero-japanese" lang="ja" aria-hidden="true"><span>桜月</span><small>ものづくり</small></div>
-      <a class="reading-hero-down" href="#plain-about" aria-label="Continue to About"><span aria-hidden="true">↓</span></a>
+      <a class="reading-hero-down" href="#plain-about" aria-label="Continue to About"><span aria-hidden="true">→</span></a>
     </header>
     <section id="plain-about" class="reading-about" data-reading-page>
       <div class="reading-about-visual">
