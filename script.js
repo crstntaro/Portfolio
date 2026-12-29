@@ -1,7 +1,7 @@
 import { mountDojoContent, projects } from './assets/dojo-content.js?v=client-reviews-20261227';
 import { mountProjectPreview } from './assets/project-preview.js?v=screen-galleries-20261222';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=depth-20261229';
+import { mountTextEdition } from './assets/text-edition.js?v=flow-20261230';
 import { mountDojoTransition } from './assets/dojo-transition.js';
 
 const $ = selector => document.querySelector(selector);

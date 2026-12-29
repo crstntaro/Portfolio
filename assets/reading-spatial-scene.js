@@ -15,11 +15,11 @@ const clamp = THREE.MathUtils.clamp;
 
 function idleController(canvas) {
   if (canvas) canvas.dataset.spatialState = 'fallback';
-  return { available: false, setChapter() {}, setProgress() {}, setPointer() {}, resize() {}, setActive() {}, dispose() {}, getStats: () => ({ available: false }) };
+  return { available: false, setChapter() {}, setProgress() {}, setPointer() {}, renderFrame() {}, resize() {}, setActive() {}, dispose() {}, getStats: () => ({ available: false }) };
 }
 
 /** A small, original world shared by all reading chapters. No external models. */
-export async function createReadingSpatialScene(canvas, { reducedMotion = matchMedia('(prefers-reduced-motion: reduce)') } = {}) {
+export async function createReadingSpatialScene(canvas, { reducedMotion = matchMedia('(prefers-reduced-motion: reduce)'), externalClock = false } = {}) {
   if (!canvas) return idleController(canvas);
   let renderer;
   try {
@@ -179,36 +179,6 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
   addBox(10.1, 4.04, -22.2, 1.23, .09, .12, wood, -.27);
   addBox(10.1, .79, -22.2, 1.23, .09, .12, wood, -.27);
 
-  async function loadTexture(file) {
-    const image = new Image(); image.decoding = 'async'; image.src = new URL(file, import.meta.url).href;
-    let timer;
-    try {
-      await Promise.race([image.decode(), new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Texture timeout')), 3000); })]);
-      const texture = keep(new THREE.Texture(image)); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); texture.needsUpdate = true;
-      renderer.initTexture(texture);
-      return texture;
-    } finally { clearTimeout(timer); }
-  }
-  const projectPanels = [];
-  const projects = [
-    { file: './project-previews/nippon.webp', position: [6.15, 1.95, -10.0], angle: -.18, width: 5.6 },
-    { file: './project-previews/whered.webp', position: [10.4, 2.25, -21.3], angle: .25, width: 4.9 },
-  ];
-  await Promise.all(projects.map(async project => {
-    try {
-      const texture = await loadTexture(project.file);
-      const aspect = texture.image.width / texture.image.height;
-      const height = project.width / aspect;
-      const group = new THREE.Group(); group.position.set(...project.position); group.rotation.y = project.angle; group.visible = false; world.add(group);
-      const imageMaterial = keep(new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
-      const image = new THREE.Mesh(keep(new THREE.PlaneGeometry(project.width, height)), imageMaterial);
-      image.position.z = .065; group.add(image);
-      const frameMaterial = material('#32282a', { transparent: true, depthWrite: false });
-      const frame = new THREE.Mesh(box, frameMaterial); frame.scale.set(project.width + .18, height + .18, .1); group.add(frame);
-      projectPanels.push({ group, materials: [imageMaterial, frameMaterial] });
-    } catch { /* The garden remains complete if a public screenshot is unavailable. */ }
-  }));
-
   for (const [mat, matrices] of batches) {
     const mesh = new THREE.InstancedMesh(box, mat, matrices.length);
     matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix)); mesh.computeBoundingSphere(); world.add(mesh);
@@ -237,7 +207,7 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
     output.copy(palette[index]).lerp(palette[index + 1], fraction * fraction * (3 - 2 * fraction));
   }
   function paint(now, force = false) {
-    const dt = lastTick ? Math.min(.08, (now - lastTick) / 1000) : .016;
+    const dt = lastTick ? Math.max(0, Math.min(.08, (now - lastTick) / 1000)) : .016;
     lastTick = now;
     const smoothing = 1 - Math.exp(-dt * 8.5);
     progress += (targetProgress - progress) * smoothing;
@@ -254,12 +224,6 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
     camera.position.copy(cameraPosition); camera.lookAt(cameraTarget);
     atmosphereAt(progress, atmosphere, scene.background); scene.fog.color.copy(scene.background);
     atmosphereAt(progress, floorColors, floor.color);
-    const appear = clamp((progress - 1.3) / .45, 0, 1), leave = clamp((progress - 3.1) / .65, 0, 1);
-    const exhibitOpacity = .48 * appear * appear * (3 - 2 * appear) * (1 - leave * leave * (3 - 2 * leave));
-    for (const exhibit of projectPanels) {
-      exhibit.group.visible = exhibitOpacity > .001;
-      exhibit.materials.forEach(mat => { mat.opacity = exhibitOpacity; });
-    }
     for (let i = 0; i < petalCount; i++) {
       const seed = seeds[i];
       const y = (seed.y - elapsed * seed.speed) % 11;
@@ -275,9 +239,13 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
     frame = 0;
     if (!active || disposed || document.hidden || contextLost) return;
     const moving = paint(now);
-    if (!reduced() || moving) frame = requestAnimationFrame(tick);
+    if (!externalClock && (!reduced() || moving)) frame = requestAnimationFrame(tick);
   }
-  function wake() { if (active && !disposed && !document.hidden && !contextLost && !frame) frame = requestAnimationFrame(tick); }
+  function wake() { if (!externalClock && active && !disposed && !document.hidden && !contextLost && !frame) frame = requestAnimationFrame(tick); }
+  function renderFrame(now = performance.now()) {
+    if (!active || disposed || document.hidden || contextLost) return false;
+    return paint(now);
+  }
   function resize() {
     if (disposed) return;
     const rect = canvas.getBoundingClientRect();
@@ -286,7 +254,8 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
     width = nextWidth; height = nextHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, width < 700 ? 1.3 : 1.5));
     renderer.setSize(width, height, false); camera.aspect = width / height; camera.fov = width < 700 ? 57 : 48; camera.updateProjectionMatrix();
-    if (active) paint(performance.now(), true);
+    viewDirty = true;
+    if (active && !externalClock) paint(performance.now(), true);
   }
   function visibility() {
     if (document.hidden) { cancelAnimationFrame(frame); frame = 0; lastTick = 0; }
@@ -294,7 +263,7 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
   }
   function preference() { if (reduced()) { progress = targetProgress; pointerX = pointerY = pointerTargetX = pointerTargetY = 0; } wake(); }
   function lose(event) { event.preventDefault(); contextLost = true; cancelAnimationFrame(frame); frame = 0; canvas.dataset.spatialState = 'fallback'; }
-  function restore() { contextLost = false; canvas.dataset.spatialState = 'ready'; resize(); wake(); }
+  function restore() { contextLost = false; canvas.dataset.spatialState = 'ready'; viewDirty = true; resize(); wake(); }
   function setProgress(value, { immediate = false } = {}) {
     if (disposed || !Number.isFinite(Number(value))) return;
     const next = clamp(Number(value), 0, 5);
@@ -315,6 +284,7 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
     get available() { return !disposed && !contextLost; },
     setChapter: setProgress,
     setProgress,
+    renderFrame,
     setPointer(x = 0, y = 0) {
       if (disposed || reduced()) return;
       pointerTargetX = clamp(Number(x) || 0, -1, 1); pointerTargetY = clamp(Number(y) || 0, -1, 1); wake();
@@ -325,7 +295,7 @@ export async function createReadingSpatialScene(canvas, { reducedMotion = matchM
       if (!active) { cancelAnimationFrame(frame); frame = 0; lastTick = 0; }
       else { resize(); wake(); }
     },
-    getStats() { return { available: !disposed && !contextLost, progress: Number(progress.toFixed(3)), targetProgress, active, frameScheduled: !!frame, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }; },
+    getStats() { return { available: !disposed && !contextLost, progress: Number(progress.toFixed(3)), targetProgress, active, externalClock, frameScheduled: !!frame, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }; },
     dispose() {
       if (disposed) return;
       disposed = true; active = false; cancelAnimationFrame(frame); frame = 0;

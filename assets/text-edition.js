@@ -4,7 +4,7 @@ import { mountReadingIntro } from './reading-intro.js';
 import { mountReadingPolish } from './reading-polish.js?v=chapter-flow-20261228';
 import { mountReadingAssets } from './reading-assets.js?v=rooms-20261229';
 import { mountReadingRoomContent } from './reading-room-content.js?v=rooms-20261229';
-import { mountReadingRooms } from './reading-rooms.js?v=depth-20261229';
+import { mountReadingRooms } from './reading-rooms.js?v=flow-20261230';
 
 function mountShelf(root, reducedMotion) {
   const track = root.querySelector('.reading-project-track');
@@ -97,10 +97,11 @@ export function mountTextEdition(root, reducedMotion) {
     prepareHero().then(() => animate && active && !reducedMotion.matches ? heroArtwork?.grow() : heroArtwork?.finish());
   } });
   function syncPetals() {
-    petals?.setActive(active && !reducedMotion.matches);
-    if (active && !petals && !reducedMotion.matches) import('./reading-petals.js').then(({ mountReadingPetals }) => {
+    const show = active && !reducedMotion.matches && !rooms.enabled;
+    petals?.setActive(show);
+    if (show && !petals) import('./reading-petals.js').then(({ mountReadingPetals }) => {
       if (!petals) petals = mountReadingPetals(root.querySelector('.reading-petals'), reducedMotion);
-      petals.setActive(active && !reducedMotion.matches);
+      petals.setActive(active && !reducedMotion.matches && !rooms.enabled);
     }).catch(() => {});
   }
   function navigate(id, { smooth = false, focus = false } = {}) {

@@ -14,9 +14,10 @@ Open [localhost:4173](http://127.0.0.1:4173/).
 
 ## Experience
 
-- Native scrolling drives a continuous camera journey through Arrival, About, Work, Skills, Contact, and After hours. Forward and reverse gestures scrub the same motion. Header navigation and the quiet chapter locator move to camera stops; browser history and direct `#plain-…` links remain supported. Longer content and dialogs retain their own native scrolling.
-- The moon, layered mountains, sakura, shoji screens, garden path, and project exhibits occupy an original Three.js scene. Camera position and look direction change in X, Y, and Z. The same portrait moves between the hero and About, oversized typography passes behind it, and a dimensional red seal moves across the foreground. Project previews float in perspective. Mouse movement adds restrained parallax.
-- Scroll geometry is cached on resize. The scroll frame updates composited transform/opacity on individual planes; it does not measure every section or rewrite inherited style variables each frame. The scene uses instanced geometry and caps idle ambient movement at 30 fps, while camera changes render at the browser's frame rate. The renderer pauses for hidden tabs and modal dialogs and is disposed on dojo entry. If WebGL cannot start, the content and CSS depth composition remain usable.
+- One native document track controls Arrival, About, Work, Skills, Contact, and After hours. Longer sections use that same track rather than a second inner scrollbar. Forward and reverse gestures scrub the same motion. Geometry reserves a reading interval and enough distance for every section’s content before the next handoff.
+- The original Three.js garden has a red moon, layered mountains, sakura, shoji screens, and a wooden path. The camera holds while reading and moves during transitions. Opaque sliding paper doors cover each section swap; only one section and its background title are visible at a time. The shared portrait belongs only to Arrival and About. Project screenshots appear only in Work and its galleries, with no duplicate exhibits in the garden.
+- Lenis, content transforms, and the Three.js camera share one animation clock. Layout and content geometry are cached on resize or content changes; hidden rooms are not rewritten every frame. The scene uses instanced geometry and caps idle ambient movement at 30 fps. The renderer pauses for hidden tabs and modal dialogs and is disposed on dojo entry. If WebGL cannot start, the content and CSS composition remain usable.
+- Header navigation and the chapter locator use a single shoji close/reveal rather than exposing intermediate sections. Browser history and direct `#plain-…` links remain supported. Dialogs, textareas, and horizontal controls keep native scrolling. Keyboard focus brings controls in longer sections into view through the main document track.
 - Portraits and project screenshots decode before they are revealed. The next room’s first images are prepared in advance; a bounded wait prevents stalled media from blocking navigation. Late images fade forward from a reserved frame. A failed asset keeps a labeled placeholder. Images never appear fully visible and then jump back to an animation’s hidden starting point.
 - About keeps the introduction in view, with its longer paragraphs under **My approach**. Work has a featured-project selector and a native **More projects & client reviews** dialog. Skills presents four selectable areas. All original copy, eleven project previews, and four permission-based client reviews remain available.
 - The contact form keeps its native POST, named fields, validation, duplicate-send protection, and own-domain confirmation page. No setup messages are sent automatically. **Stop waiting** and Escape can interrupt confirmation without clearing the message or automatically resending it.
@@ -41,8 +42,8 @@ The form posts through [FormSubmit](https://formsubmit.co/documentation) and ret
 | `index.html`, `script.js` | Accessible document, routing, and dojo state |
 | `assets/text-edition.js` | Reading lifecycle, navigation, intro, and shared integrations |
 | `assets/reading-rooms.js`, `assets/reading-rooms.css` | Native scroll timeline, camera stops, and projected content |
-| `assets/reading-spatial.js`, `assets/reading-depth.css` | Shared portrait, foreground seal, layered typography, and depth compositions |
-| `assets/reading-spatial-scene.js` | Original Three.js garden, camera paths, instanced sakura, and project exhibits |
+| `assets/reading-spatial.js`, `assets/reading-depth.css` | Shared portrait, chapter typography, shoji handoffs, and depth compositions |
+| `assets/reading-spatial-scene.js` | Original Three.js garden, camera paths, instanced sakura, and external render clock |
 | `assets/reading-room-content.js`, `assets/reading-room-content.css` | Project and skill selectors, About details, library dialog |
 | `assets/reading-assets.js`, `assets/reading-assets.css` | Bounded media preparation and decoded image reveals |
 | `assets/text-edition.css`, `assets/reading-journey.css`, `assets/reading-polish.*` | Base typography, palettes, touch targets, preview affordances |
@@ -54,4 +55,4 @@ The form posts through [FormSubmit](https://formsubmit.co/documentation) and ret
 
 ## References
 
-[Lando Norris’s site](https://landonorris.com/) informed the continuous, reversible camera choreography: shared imagery changes scale and orientation, foreground objects cross typography, and near/far planes move independently. This portfolio’s garden, camera path, seal, and compositions are original. Lenis and Three.js are served locally with their licenses; no third-party site artwork or source is copied.
+[Lando Norris’s site](https://landonorris.com/) informed the reversible camera choreography and persistent visual environment. This portfolio’s garden, camera path, shoji transitions, and compositions are original. Lenis and Three.js are served locally with their licenses; no third-party site artwork or source is copied.
