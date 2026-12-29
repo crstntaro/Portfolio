@@ -4,7 +4,7 @@ import { mountReadingIntro } from './reading-intro.js';
 import { mountReadingPolish } from './reading-polish.js?v=chapter-flow-20261228';
 import { mountReadingAssets } from './reading-assets.js?v=rooms-20261229';
 import { mountReadingRoomContent } from './reading-room-content.js?v=rooms-20261229';
-import { mountReadingRooms } from './reading-rooms.js?v=rooms-20261229';
+import { mountReadingRooms } from './reading-rooms.js?v=depth-20261229';
 
 function mountShelf(root, reducedMotion) {
   const track = root.querySelector('.reading-project-track');
@@ -75,7 +75,7 @@ export function mountTextEdition(root, reducedMotion) {
   function reveal(section) {
     assets.reveal(section);
     entrance.forEach(animation => animation.cancel()); entrance = [];
-    if (reducedMotion.matches || !rooms.enabled) return;
+    if (reducedMotion.matches || !rooms.enabled || root.hasAttribute('data-reading-depth')) return;
     const targets = [...section.querySelectorAll('.reading-section-head,.reading-bio-lead,.reading-room-content-controls,.reading-contact-form')].slice(0, 4);
     targets.forEach((element, index) => {
       const animation = element.animate([{ opacity: 0, transform: 'translate3d(0,22px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 850, delay: 180 + index * 80, easing: 'cubic-bezier(.22,1,.36,1)' });
@@ -144,7 +144,7 @@ export function mountTextEdition(root, reducedMotion) {
       active = true; root.dataset.reading = '';
       polish.open(); syncShelf(); rooms.open(id);
       if (!rooms.enabled) navigate(id);
-      if (id === 'plain-home') intro.start(prepareHero());
+      if (id === 'plain-home') intro.start(Promise.allSettled([prepareHero(), rooms.prepareScene()]));
       syncPetals();
     },
     close() {
