@@ -255,7 +255,7 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
 [data-canvas-theme='dark'] .project-preview-dialog { color-scheme:dark; }
 .canvas-intro { display:none; }
 .canvas-intro-active .canvas-intro { position:fixed; inset:0; z-index:220; display:grid; place-content:center; background:var(--paper); color:var(--ink); }
-.canvas-intro-name { white-space:nowrap; font:500 clamp(30px,7.1vw,108px)/1.2 var(--display); letter-spacing:-.065em; }
+.canvas-intro-name { white-space:nowrap; font:500 clamp(30px,7.1vw,108px)/.91 var(--display); letter-spacing:-.075em; }
 .canvas-intro-name > span { display:inline-block; }
 .canvas-intro > p { text-align:center; color:var(--muted); font-size:12px; letter-spacing:.08em; }
 .canvas-intro > p span { margin-left:20px; color:var(--vermillion); }
