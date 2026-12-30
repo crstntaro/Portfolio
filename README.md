@@ -2,6 +2,8 @@
 
 An open canvas of ideas and work at [crstntaro.dev](https://crstntaro.dev/). Cream paper, ink, a vermilion moon, original sakura artwork, and an optional explorable dojo.
 
+Typography pairs bold Barlow Condensed headlines with IBM Plex Sans copy and IBM Plex Mono labels. Japanese accents use the existing local Japanese font stack. The fonts and licenses are served locally; the name entrance uses matching letter spacing and proportions throughout its handoff.
+
 ## Run locally
 
 Serve this directory over HTTP with any static web server. No build or package installation is needed. Open index.html through the server rather than from the filesystem.

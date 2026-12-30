@@ -11,6 +11,8 @@
 
 Font source and license files are retained in [assets/fonts](assets/fonts/). The site serves its JavaScript and fonts locally.
 
+The canvas typography uses Barlow Condensed (600/700), IBM Plex Sans (variable 400–700), and the existing IBM Plex Mono. Latin and Latin-extended WOFF2 files were obtained from the Google Fonts CSS API and are self-hosted. The original SIL OFL 1.1 licenses are retained alongside the font files; source links are listed in `assets/fonts/LICENSES.md`.
+
 ## Lenis 1.3.32
 
 - Author: darkroom.engineering, copyright 2024.
