@@ -12,8 +12,16 @@
       let theme;
       try { theme = localStorage.getItem('canvas-theme'); } catch {}
       document.documentElement.dataset.canvasTheme = theme === 'dark' || theme === 'light' ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      if (!location.hash || ['#home','#plain-home'].includes(location.hash)) document.documentElement.classList.add('canvas-intro-active');
-      setTimeout(() => { document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving'); document.querySelector('#canvas-intro')?.remove(); document.querySelector('#canvas-app')?.removeAttribute('inert'); }, 5000);
+      if (!location.hash || ['#home','#plain-home'].includes(location.hash)) document.documentElement.classList.add('canvas-intro-active','canvas-seal-pending','canvas-content-pending');
+      const skipIntro = () => {
+        document.documentElement.dataset.skipCanvasIntro = 'true';
+        window.dispatchEvent(new Event('canvas-intro-skip'));
+        document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving','canvas-seal-pending','canvas-content-pending');
+        document.querySelector('#canvas-portfolio')?.removeAttribute('inert');
+      };
+      document.addEventListener('click', event => { if (event.target.closest?.('[data-canvas-skip-intro]')) skipIntro(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.documentElement.classList.contains('canvas-intro-active')) skipIntro(); });
+      setTimeout(() => { document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving','canvas-seal-pending','canvas-content-pending'); document.querySelector('#canvas-intro')?.remove(); document.querySelector('#canvas-portfolio')?.removeAttribute('inert'); }, 7500);
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=seal">
@@ -28,7 +36,7 @@
   <link rel="stylesheet" href="assets/project-preview.css">
   <link rel="stylesheet" href="assets/reading-assets.css">
   <link rel="stylesheet" href="assets/vendor/lenis.css">
-  <link rel="stylesheet" href="assets/canvas-edition.css?v=canvas-type-1">
+  <link rel="stylesheet" href="assets/canvas-edition.css?v=canvas-motion-2">
 </head>
 <body>
   <a class="canvas-skip" href="#canvas-app">Skip to portfolio</a>
@@ -50,6 +58,6 @@
   <div class="canvas-status" aria-hidden="true"><span class="canvas-route-label"></span><span class="canvas-wind"><svg viewBox="0 0 76 32" fill="none"><path d="M2 8h44c15 0 16 12 5 12M12 15h23c11 0 12 12 1 12M7 23h13"/><path class="wind-petal" d="M58 4q12-3 8 7-11 2-8-7Z"/></svg></span><span class="canvas-scroll-hint">Scroll to travel</span><span class="canvas-route-progress"><span></span></span></div>
   <div class="canvas-intro" id="canvas-intro"><div class="canvas-intro-name" aria-hidden="true"><span>Cristian</span> <span>Gannaban</span></div><p role="status">Opening the canvas <span lang="ja">風にのって</span></p><button type="button" data-canvas-skip-intro>Skip intro ↗</button></div>
   <noscript><style>.canvas-intro,.canvas-nav,.canvas-status,#canvas-app{display:none}</style><p class="canvas-loading"><a href="reading.html#plain-home">Read the portfolio</a>.</p></noscript>
-  <script type="module" src="assets/canvas-edition.js?v=canvas-ending-1"></script>
+  <script type="module" src="assets/canvas-edition.js?v=canvas-motion-2"></script>
 </body>
 </html>

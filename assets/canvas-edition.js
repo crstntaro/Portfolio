@@ -4,7 +4,9 @@ import { mountReadingPolish } from './reading-polish.js';
 import { mountReadingContact } from './reading-contact.js?v=native-contact-20261227';
 import { mountProjectPreview } from './project-preview.js?v=story-20261231';
 import { mountSakura } from './footer-sakura.js?v=story-20261231';
-import { openCanvasIntro } from './canvas-intro.js';
+import { openCanvasIntro } from './canvas-intro.js?v=motion-2';
+import { mountCanvasAmbient } from './canvas-ambient.js';
+import { mountCanvasTheme } from './canvas-theme.js';
 
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -41,6 +43,7 @@ async function boot() {
   main.querySelector('.reading-nav').remove();
   const viewport = document.createElement('div'); viewport.className = 'canvas-viewport';
   const world = document.createElement('div'); world.className = 'canvas-world'; viewport.append(world);
+  mountCanvasAmbient(viewport);
   const scenes = definitions.map(([key, label, x, y, angle, width], index) => {
     const element = document.createElement('section'); element.className = 'canvas-scene'; element.dataset.canvasScene = key;
     if (['nippon', 'whered'].includes(key)) element.classList.add('plain-projects');
@@ -51,6 +54,7 @@ async function boot() {
   });
   const canvasScenes = scenes.slice(0, -1), footerScene = scenes.at(-1);
   const shelfTitle = nodes.index.querySelector('h3'); shelfTitle.textContent = 'A few more directions.';
+  world.querySelectorAll('.reading-section-head h2, .reading-shelf-top h3, .client-reviews-heading h3').forEach(heading => heading.classList.add('canvas-brush-title'));
   main.replaceChildren(viewport); app.replaceChildren(main);
   main.querySelectorAll('img').forEach(image => { image.draggable = false; });
   const gallery = doc.querySelector('#project-preview'); document.body.append(gallery);
@@ -104,6 +108,7 @@ async function boot() {
   function setCurrent(index) {
     if (index === current) return;
     current = index; const scene = scenes[index];
+    document.body.classList.toggle('canvas-home-view', scene.key === 'home');
     label.textContent = scene.label;
     nav.querySelectorAll('[data-canvas-go]').forEach(link => {
       const target = link.dataset.canvasGo, active = target === scene.key || target === 'nippon' && ['whered', 'index'].includes(scene.key);
@@ -130,7 +135,7 @@ async function boot() {
     }
     if (mode === 'linear' && !force && y === lastY) return;
     const changing = Math.abs(overviewAmount - overviewTarget) > .0001;
-    overviewAmount += (overviewTarget - overviewAmount) * Math.min(1, dt * 11);
+    overviewAmount += (overviewTarget - overviewAmount) * Math.min(1, dt * 7);
     if (Math.abs(overviewAmount - overviewTarget) < .0001) overviewAmount = overviewTarget;
     if (mode === 'spatial') {
       if (!force && y === lastY && !changing) return;
@@ -187,7 +192,7 @@ async function boot() {
     const target = mode === 'spatial' ? scene.stop : scene.element.getBoundingClientRect().top + scrollY - nav.offsetHeight - 20;
     if (history) window.history.pushState(null, '', '#' + key);
     const finish = () => { if (focus) { const heading = scene.element.querySelector('h1,h2,h3') || scene.element; heading.tabIndex = -1; heading.focus({ preventScroll: true }); } };
-    if (lenis) lenis.scrollTo(Math.max(0, target), { immediate: instant, duration: .85, onComplete: finish });
+    if (lenis) lenis.scrollTo(Math.max(0, target), { immediate: instant, duration: 1.2, onComplete: finish });
     else { window.scrollTo({ top: Math.max(0, target), behavior: 'instant' }); finish(); }
     if (instant) { overviewAmount = 0; draw(performance.now(), true); }
   }
@@ -279,18 +284,8 @@ async function boot() {
   document.body.dataset.canvasReady = 'true';
 }
 boot().catch(error => {
-  document.documentElement.classList.remove('canvas-intro-active', 'canvas-name-moving'); document.querySelector('#canvas-intro')?.remove();
+  document.documentElement.classList.remove('canvas-intro-active', 'canvas-name-moving', 'canvas-seal-pending', 'canvas-content-pending'); document.querySelector('#canvas-intro')?.remove();
   console.error(error); app.innerHTML = '<p class="canvas-loading">The canvas could not open. <a href="reading.html#plain-home">Read the portfolio ↗</a></p>';
 });
 
-const themeButton = document.querySelector('button[data-canvas-theme]');
-function updateTheme(dark) {
-  document.documentElement.dataset.canvasTheme = dark ? 'dark' : 'light';
-  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#1d211e' : '#eeeadd';
-  themeButton.setAttribute('aria-pressed', String(dark));
-  themeButton.setAttribute('aria-label', dark ? 'Turn on light mode' : 'Turn on dark mode');
-  themeButton.firstElementChild.textContent = dark ? '☀' : '☾';
-}
-updateTheme(document.documentElement.dataset.canvasTheme === 'dark');
-themeButton.addEventListener('click', () => { const dark = document.documentElement.dataset.canvasTheme !== 'dark'; updateTheme(dark); try { localStorage.setItem('canvas-theme', dark ? 'dark' : 'light'); } catch {} });
+mountCanvasTheme(document.querySelector('button[data-canvas-theme]'), reduced);

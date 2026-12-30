@@ -14,8 +14,11 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .canvas-brand img { display:block; }
 .canvas-brand-dot { color:var(--vermillion); }
 .canvas-nav > nav { display:flex; align-items:center; gap:30px; }
-.canvas-nav nav a { display:grid; place-items:center; min-height:44px; text-decoration:none; font-size:13px; }
-.canvas-nav nav a[aria-current] { color:var(--vermillion); text-decoration:underline; text-underline-offset:7px; }
+.canvas-nav nav a { position:relative; isolation:isolate; display:grid; place-items:center; min-height:44px; text-decoration:none; font-size:13px; }
+.canvas-nav nav a::before { content:''; position:absolute; z-index:-1; inset:8px -10px; background:var(--vermillion); mask:url('brush-stroke.svg') center/100% 100% no-repeat; opacity:0; transform:scaleX(.25) rotate(-2deg); transform-origin:left center; transition:transform .48s cubic-bezier(.22,.8,.22,1),opacity .3s; pointer-events:none; }
+.canvas-nav nav a[aria-current] { color:var(--ink); text-decoration:none; }
+.canvas-nav nav a[aria-current]::before { opacity:.25; transform:scaleX(1) rotate(-2deg); }
+.canvas-nav nav a:not([aria-current]):hover::before { opacity:.17; transform:scaleX(1) rotate(-2deg); }
 .canvas-view-controls { justify-self:end; display:flex; gap:10px; align-items:center; }
 .canvas-view-controls button { min-height:40px; padding:8px 13px; background:none; color:var(--ink); border:1px solid var(--line); border-radius:0; font-size:12px; cursor:pointer; }
 .canvas-view-controls [data-canvas-theme] { width:44px; min-height:44px; font-size:23px; padding:4px; }
@@ -26,14 +29,28 @@ button,a { -webkit-tap-highlight-color:transparent; }
 html .canvas-portfolio { --reading-bg:var(--paper); --reading-surface:var(--surface); --reading-ink:var(--ink); --reading-muted:var(--muted); --reading-red:var(--vermillion); --reading-line:var(--line); --reading-japanese:var(--japanese); --reading-edge:0px; position:relative; width:100%; max-width:none; margin:0; padding:0; isolation:isolate; color:var(--ink); background:var(--paper); color-scheme:inherit; }
 .canvas-portfolio::before { display:none; }
 .canvas-viewport { position:relative; }
-.canvas-world { position:relative; }
+.canvas-world { position:relative; z-index:1; }
 [data-canvas-mode='spatial'] > .canvas-viewport { position:fixed; z-index:1; inset:0; height:100svh; width:100vw; overflow:clip; }
 [data-canvas-mode='spatial'] .canvas-world { position:absolute; top:0; left:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
 .canvas-scene { position:relative; padding:48px; background:var(--paper); }
 .canvas-scene.plain-projects { display:block; }
 [data-canvas-mode='spatial'] .canvas-scene { position:absolute; left:var(--scene-x); top:var(--scene-y); width:var(--scene-width); transform:translate3d(-50%,-50%,0) rotate(var(--scene-angle)); transform-origin:center; contain:layout style; will-change:transform; backface-visibility:hidden; }
 .canvas-scene-tag { margin:0 0 30px; font:400 12px/1.5 var(--mono); letter-spacing:.08em; color:var(--vermillion); text-transform:uppercase; }
-.canvas-ink-route { position:absolute; left:-1600px; top:-800px; width:9000px; height:6200px; overflow:visible; pointer-events:none; }
+.canvas-brush-title { position:relative; isolation:isolate; width:fit-content; max-width:100%; }
+.canvas-brush-title::before { content:''; position:absolute; inset:-.08em -.16em -.06em; z-index:-1; background:var(--title-brush,var(--vermillion)); mask:url('brush-stroke.svg') center/100% 100% no-repeat; opacity:.25; transform:rotate(-1.5deg); pointer-events:none; }
+[data-canvas-scene='contact'] .canvas-brush-title { --title-brush:#40231d; }
+[data-canvas-scene='contact'] .canvas-brush-title::before { opacity:.5; }
+.canvas-ambient { position:fixed; z-index:0; inset:0; overflow:clip; pointer-events:none; opacity:1; }
+.canvas-ink-wash { position:absolute; top:6%; left:-15%; width:95vw; height:35vh; background:radial-gradient(ellipse at center,var(--vermillion),transparent 68%); opacity:.13; transform:rotate(-11deg); animation:canvas-wash-drift 32s ease-in-out infinite alternate; }
+.canvas-ink-wash:nth-child(2) { top:auto; bottom:3%; left:36%; width:85vw; height:25vh; opacity:.035; animation-duration:39s; animation-delay:-18s; }
+.canvas-ink-wash:nth-child(3) { top:38%; left:62%; width:60vw; height:65vh; opacity:.035; animation-duration:28s; animation-delay:-9s; }
+.canvas-ambient-petal { position:absolute; top:0; left:var(--petal-x); width:var(--petal-size); height:calc(var(--petal-size) * 1.4); background:#bf748a; mask:url('sakura-petal.svg') center/contain no-repeat; animation:canvas-petal-drift var(--petal-duration) linear var(--petal-delay) infinite both; will-change:transform; }
+[data-canvas-theme='dark'] .canvas-ambient-petal { background:#edb0c1; }
+@keyframes canvas-wash-drift { from { transform:translate3d(-2vw,-2vh,0) rotate(-11deg) scale(.96); } to { transform:translate3d(5vw,4vh,0) rotate(-7deg) scale(1.04); } }
+@keyframes canvas-petal-drift { 0% { opacity:0; transform:translate3d(0,-12vh,0) rotate(0deg) scaleX(.6); } 8% { opacity:var(--petal-opacity); } 48% { transform:translate3d(calc(var(--petal-drift) * .35),49vh,0) rotate(170deg) scaleX(1); } 92% { opacity:var(--petal-opacity); } 100% { opacity:0; transform:translate3d(var(--petal-drift),114vh,0) rotate(340deg) scaleX(.5); } }
+.canvas-motion-paused :is(.canvas-ink-wash,.canvas-ambient-petal,.canvas-landscape canvas,.canvas-landscape-moon,.canvas-wind path) { animation-play-state:paused; }
+.canvas-ink-route { position:absolute; left:-1600px; top:-800px; width:9000px; height:6200px; overflow:visible; pointer-events:none; transition:opacity .7s ease; }
+.canvas-home-view:not(.canvas-overview) .canvas-ink-route,.canvas-intro-active .canvas-ink-route { opacity:0; }
 .canvas-ink-route path { fill:none; stroke:#b84d3f; stroke-width:5; stroke-dasharray:3 17; stroke-linecap:round; opacity:.5; }
 .canvas-landscape { position:absolute; right:-20px; top:-30px; width:800px; height:780px; pointer-events:none; z-index:-1; }
 .canvas-landscape-moon { position:absolute; right:80px; top:75px; width:340px; height:340px; background:#b54032; opacity:.14; border-radius:50%; }
@@ -60,7 +77,7 @@ html .canvas-portfolio { --reading-bg:var(--paper); --reading-surface:var(--surf
 .canvas-route-progress > span { display:block; width:100%; height:100%; background:var(--vermillion); transform:scaleX(0); transform-origin:left; }
 
 /* Identity is typography on the same canvas as the work. */
-.canvas-portfolio [data-canvas-scene='home'] { min-height:870px; }
+.canvas-portfolio [data-canvas-scene='home'] { min-height:870px; background:transparent; }
 .canvas-portfolio .reading-hero { position:relative; display:flex; flex-direction:column; justify-content:center; min-height:700px; padding:30px 0; overflow:visible; background:none; isolation:isolate; }
 .canvas-portfolio .reading-hero::after { display:none; }
 .canvas-portfolio .reading-hero .reading-sakura-hero { display:none; }
@@ -75,6 +92,10 @@ html .canvas-portfolio { --reading-bg:var(--paper); --reading-surface:var(--surf
 .canvas-portfolio .reading-hero-japanese { right:-15px; top:70px; background:none; border-color:var(--vermillion); color:var(--vermillion); padding:20px 7px; }
 .canvas-portfolio .reading-hero-japanese > span { font-size:48px; }
 .canvas-portfolio .reading-hero-down { display:none; }
+.canvas-landscape canvas { transform-origin:96% 100%; animation:canvas-tree-sway 13s ease-in-out infinite alternate; }
+.canvas-landscape-moon { animation:canvas-moon-breathe 17s ease-in-out infinite alternate; }
+@keyframes canvas-tree-sway { from { transform:rotate(-.45deg); } to { transform:rotate(.45deg); } }
+@keyframes canvas-moon-breathe { from { transform:scale(.98); } to { transform:scale(1.025); } }
 .canvas-index-cue { position:relative; align-self:start; margin-top:40px; padding:10px 0; min-height:48px; color:var(--vermillion); background:none; border:0; border-bottom:1px solid currentColor; font:400 13px/1.4 var(--mono); letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
 
 /* These elements stay in place. The viewpoint is what changes. */
@@ -233,6 +254,7 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
   .canvas-portfolio .reading-contact-copy a { font-size:17px; }
 }
 @media(max-width:650px) {
+  .canvas-ambient-petal:nth-child(n+13) { display:none; }
   .canvas-landscape { right:-20px; top:40px; width:100%; height:480px; opacity:.55; }
   .canvas-landscape-moon { width:180px; height:180px; right:0; }
   .canvas-portfolio .reading-hero { min-height:60svh; }
@@ -291,7 +313,16 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
 .canvas-intro > button { position:absolute; right:34px; bottom:28px; padding:12px 0; border:0; background:none; color:var(--muted); cursor:pointer; }
 .canvas-intro-active { overflow:hidden; }
 .canvas-intro-active #canvas-app { opacity:0; }
-.canvas-name-moving #canvas-app { opacity:1; animation:canvas-arrive .4s .18s both ease-out; }
+.canvas-name-moving #canvas-app { opacity:1; animation:canvas-arrive .8s .35s both ease-out; }
 .canvas-name-moving .reading-hero h1 { visibility:hidden; }
+.canvas-seal-pending .reading-signature-seal { opacity:0; }
+.canvas-content-pending :is(.reading-hero-eyebrow,.reading-hero-role,.reading-hero-japanese,.canvas-index-cue) { opacity:0; }
 @keyframes canvas-arrive { from { opacity:0; } to { opacity:1; } }
-@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } .canvas-wind path { animation:none; stroke-dasharray:none; } .canvas-name-moving #canvas-app { animation:none; } }
+
+/* The new palette grows out from the persistent theme button. */
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+::view-transition-old(root) { z-index:1; }
+::view-transition-new(root) { z-index:2; }
+.canvas-view-controls [data-canvas-theme]:disabled { cursor:progress; opacity:1; }
+.canvas-theme-fading,.canvas-theme-fading :is(.canvas-nav,.canvas-portfolio,.canvas-scene,.reading-contact-form,input,select,textarea) { transition:background-color .65s ease,color .65s ease,border-color .65s ease; }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } .canvas-ambient-petal { display:none; } .canvas-ink-wash,.canvas-landscape canvas,.canvas-landscape-moon { animation:none; } .canvas-wind path { animation:none; stroke-dasharray:none; } .canvas-name-moving #canvas-app { animation:none; } .canvas-nav nav a::before { transition:none; } }

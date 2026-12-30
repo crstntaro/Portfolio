@@ -12,7 +12,9 @@ Serve this directory over HTTP with any static web server. No build or package i
 
 Desktop scrolling moves the viewpoint across a continuous composition of identity, portrait, two featured projects, the wider work index, capabilities, client feedback, contact, and footer. Every scroll gesture translates to camera movement. Overview pulls back to the complete composition and supports dragging or selecting a destination. Read view places the same content into ordinary flow; phones and reduced-motion preferences use it automatically.
 
-The single-line name entrance settles into the landing typography in 650 ms. The illustrated tree grows at entry, retracts while leaving, and grows back when returning. A wind-and-petal cue suggests scrolling. A fixed theme button offers day and night views and remembers the visitor’s choice. Locally served Lenis and camera transforms share one animation clock. Fields, touch, and modal galleries retain native input.
+The single-line name entrance settles into the landing typography in 1.1 seconds after a brief hold. Supporting details arrive next, and the red seal stays hidden until its single pop begins. The illustrated tree grows at entry, retracts while leaving, and grows back when returning. Drifting sakura, soft ink washes, a breathing moon, and subtle tree sway keep the background alive. Brush strokes sit behind section titles and active navigation tabs. A wind-and-petal cue suggests scrolling.
+
+The fixed theme button offers a 1.1-second circular day/night reveal and remembers the visitor’s choice. Older browsers use a palette fade. Ambient motion pauses in hidden tabs, and reduced motion disables continuous background animation and the circular reveal. Locally served Lenis and camera transforms share one animation clock; navigation travels in 1.2 seconds. Fields, touch, and modal galleries retain native input.
 
 Beyond the canvas closes the journey by pulling back to all eight canvas sections above a compact footer anchored to the screen’s bottom edge. The framing includes the sections’ rotated corners. Scrolling upward reverses the pullback, and selecting a section in this final overview returns to its close view. Read view keeps the footer in ordinary document flow.
 
@@ -26,6 +28,8 @@ All eleven projects, four skill areas, four approved reviews, and the native con
 | reading.html | Semantic shared content and no-JavaScript fallback |
 | assets/canvas-edition.* | Responsive composition, scroll camera, overview, navigation, themes |
 | assets/canvas-intro.js, assets/footer-sakura.js | Name handoff and original growing tree |
+| assets/canvas-ambient.js, assets/canvas-theme.js | Composited background movement and circular theme reveal |
+| assets/brush-stroke.svg, assets/sakura-petal.svg | Original local brush and petal shapes |
 | assets/reading-assets.*, assets/reading-polish.js | Decoded images and gallery affordances |
 | assets/reading-contact.*, contact-sent.html | Native email submission and confirmation |
 | assets/project-catalog.js, assets/project-preview.* | Project screens, metadata, and accessible galleries |
