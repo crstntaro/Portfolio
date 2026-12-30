@@ -7,6 +7,7 @@ import { mountSakura } from './footer-sakura.js?v=story-20261231';
 import { openCanvasIntro } from './canvas-intro.js?v=motion-2';
 import { mountCanvasAmbient } from './canvas-ambient.js';
 import { mountCanvasTheme } from './canvas-theme.js';
+import { mountCanvasAtlas } from './canvas-atlas.js';
 
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -14,14 +15,14 @@ const ease = t => t * t * (3 - 2 * t);
 const degrees = Math.PI / 180;
 const travel = 780;
 const definitions = [
-  ['home', '', 720, 450, 0, 1440],
-  ['about', 'The person', 2250, 800, -7, 1280],
-  ['nippon', 'A client problem, solved', 3850, 300, 6, 1440],
-  ['whered', 'An everyday problem, solved', 5500, 1150, -5, 1440],
-  ['index', 'The wider picture', 4450, 2750, 0, 2100],
-  ['skills', 'The practice', 1720, 2700, 7, 1440],
-  ['reviews', 'In their words', -30, 2400, -6, 1440],
-  ['contact', 'Your next idea', 120, 4075, 0, 1440],
+  ['home', '', 600, 400, 0, 1440],
+  ['about', 'The person', 2500, 700, 0, 1280],
+  ['nippon', 'A client problem, solved', 4500, 450, 0, 1440],
+  ['whered', 'An everyday problem, solved', 6550, 900, 0, 1440],
+  ['index', 'The wider picture', 6500, 2850, 0, 2100],
+  ['skills', 'The practice', 4150, 2600, 0, 1440],
+  ['reviews', 'In their words', 2050, 3000, 0, 1440],
+  ['contact', 'Your next idea', 0, 2600, 0, 1440],
   ['footer', 'Beyond the canvas', 1780, 4200, 0, 1440],
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -79,10 +80,10 @@ async function boot() {
   const tree = document.createElement('canvas'); landscape.append(redMoon, tree); nodes.home.prepend(landscape);
   const sakura = mountSakura(tree, { placement: 'hero', growth: true, sky: false, layoutSize: true, pixelRatio: 1 });
   let treeEntrance = reduced.matches ? 1 : 0, treePaint = 0, treeValue = -1;
-  const spine = document.createElement('div'); spine.className = 'canvas-spine'; spine.setAttribute('aria-hidden', 'true'); spine.innerHTML = '<span>考える。</span><span>つくる。</span><small>Ideas have somewhere to go.</small>'; world.prepend(spine);
   const guide = document.createElement('button'); guide.type = 'button'; guide.className = 'canvas-index-cue'; guide.textContent = 'See the whole canvas ↗';
   guide.addEventListener('click', () => overview()); nodes.home.append(guide);
   const dojo = document.createElement('a'); dojo.className = 'canvas-dojo'; dojo.href = 'dojo.html#garden'; dojo.textContent = 'Take the scenic route. Enter the dojo ↗'; nodes.footer.append(dojo);
+  const atlas=mountCanvasAtlas(canvasScenes,nodes);
 
   let mode = 'linear', lenis, frame = 0, layoutFrame = 0, current = -1, lastY = NaN, width = innerWidth, height = innerHeight;
   let overviewAmount = 0, overviewTarget = 0, overviewPose = { x: 2500, y: 2150, angle: 0, zoom: .16 }, overviewHome, lastTime = 0, focusPose;
@@ -103,7 +104,7 @@ async function boot() {
     }
     const arc = Math.sin(Math.PI * t), dx = b.x - a.x, dy = b.y - a.y;
     return { x: mix(a.x, b.x, t) - dy * arc * .12, y: mix(a.y, b.y, t) + dx * arc * .12,
-      angle: mix(-a.angle, -b.angle, t) + arc * (index % 2 ? -3 : 3), zoom: mix(a.zoom, b.zoom, t) * (1 - arc * .32), index: raw < .5 ? index : index + 1 };
+      angle: mix(-a.angle, -b.angle, t) + arc * (index % 2 ? -.8 : .8), zoom: mix(a.zoom, b.zoom, t) * (1 - arc * .32), index: raw < .5 ? index : index + 1 };
   }
   function setCurrent(index) {
     if (index === current) return;
@@ -137,6 +138,7 @@ async function boot() {
     const changing = Math.abs(overviewAmount - overviewTarget) > .0001;
     overviewAmount += (overviewTarget - overviewAmount) * Math.min(1, dt * 7);
     if (Math.abs(overviewAmount - overviewTarget) < .0001) overviewAmount = overviewTarget;
+    atlas.update(mode==='spatial'?ease(clamp((Math.max(overviewAmount,endingProgress)-.12)/.72)):0);
     if (mode === 'spatial') {
       if (!force && y === lastY && !changing) return;
       const pose = focusPose || poseAt(y); setCurrent(pose.index ?? current);
@@ -170,7 +172,8 @@ async function boot() {
       // Fit the rotated outer corners, and keep the footer in screen space.
       const bounds = canvasScenes.map(scene => {
         const c = Math.abs(Math.cos(scene.angle * degrees)), s = Math.abs(Math.sin(scene.angle * degrees));
-        return { x: scene.x, y: scene.y, w: scene.width * c + scene.height * s, h: scene.height * c + scene.width * s };
+        const mapHeight=atlas.getHeight(scene.key);
+        return { x: scene.x, y: scene.y, w: scene.width * c + mapHeight * s, h: mapHeight * c + scene.width * s };
       });
       const minX = Math.min(...bounds.map(s => s.x - s.w / 2)), maxX = Math.max(...bounds.map(s => s.x + s.w / 2));
       const minY = Math.min(...bounds.map(s => s.y - s.h / 2)), maxY = Math.max(...bounds.map(s => s.y + s.h / 2));
@@ -187,6 +190,7 @@ async function boot() {
   function go(key, { instant = false, focus = false, history = true } = {}) {
     const index = scenes.findIndex(scene => scene.key === key); if (index < 0) return;
     focusPose = undefined; overviewTarget = 0; overviewButton.setAttribute('aria-pressed', 'false'); document.body.classList.remove('canvas-overview');
+    if(instant){overviewAmount=0;atlas.update(0);}
     hint.textContent = 'Scroll to travel';
     const scene = scenes[index];
     const target = mode === 'spatial' ? scene.stop : scene.element.getBoundingClientRect().top + scrollY - nav.offsetHeight - 20;
@@ -198,9 +202,11 @@ async function boot() {
   }
   function overview() {
     if (mode !== 'spatial') return;
+    if(document.documentElement.classList.contains('canvas-intro-active'))document.querySelector('[data-canvas-skip-intro]')?.click();
     focusPose = undefined; overviewTarget = overviewTarget ? 0 : 1;
     if (overviewTarget) overviewPose = { ...(endingProgress > 0 ? endingPose : overviewHome) };
     overviewButton.setAttribute('aria-pressed', String(!!overviewTarget)); document.body.classList.toggle('canvas-overview', !!overviewTarget); lastY = NaN;
+    if(!overviewTarget&&document.activeElement?.closest('[data-atlas-go]'))overviewButton.focus({preventScroll:true});
     hint.textContent = overviewTarget ? 'Drag to explore · choose a point to visit' : 'Scroll to travel';
   }
   function setMode(next, preserve = true) {
@@ -216,7 +222,9 @@ async function boot() {
   nav.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('[data-canvas-go]'); if (!link) return;
-    event.preventDefault(); go(link.dataset.canvasGo, { focus: true });
+    event.preventDefault();
+    if(document.documentElement.classList.contains('canvas-intro-active'))document.querySelector('[data-canvas-skip-intro]')?.click();
+    go(link.dataset.canvasGo, { focus: true });
   });
   overviewButton.addEventListener('click', overview);
   modeButton.addEventListener('click', () => setMode(mode === 'spatial' ? 'linear' : 'spatial'));
@@ -241,6 +249,8 @@ async function boot() {
   main.addEventListener('click', event => {
     if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const landmark=event.target.closest('[data-atlas-go]');
+    if(landmark){event.preventDefault();go(landmark.dataset.atlasGo,{focus:true});return;}
     const scene = event.target.closest('[data-canvas-scene]');
     if ((overviewTarget || endingProgress > .98) && scene && scene !== footerScene.element) { event.preventDefault(); event.stopImmediatePropagation(); go(scene.dataset.canvasScene, { focus: true }); }
     const anchor = event.target.closest('a[href^="#plain-"]');
@@ -248,9 +258,10 @@ async function boot() {
   }, true);
   main.addEventListener('focusin', event => {
     if (mode !== 'spatial' || document.querySelector('dialog[open]')) return;
+    if(event.target.closest('[data-atlas-go]'))return;
     const scene = event.target.closest('[data-canvas-scene]'); if (!scene) return;
     const index = scenes.findIndex(s => s.key === scene.dataset.canvasScene);
-    if (index !== current || scene === footerScene.element && endingProgress < 1) go(scenes[index].key, { instant: true, history: false });
+    if (index !== current || overviewTarget || endingProgress>0 && scene!==footerScene.element || scene === footerScene.element && endingProgress < 1) go(scenes[index].key, { instant: true, history: false });
     if (scenes[index].key === 'index') {
       const article = event.target.closest('article');
       if (article) {
@@ -273,7 +284,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { syncScroll(); if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
   new MutationObserver(syncScroll).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   const observer = new ResizeObserver(scheduleLayout); scenes.forEach(scene => observer.observe(scene.element));
-  window.canvasPortfolio = { go, overview, setMode, refresh: scheduleLayout, getState: () => ({ mode, current: scenes[Math.max(0, current)].key, camera, overview: overviewAmount, ending: endingProgress, stops: scenes.map(s => ({ key: s.key, stop: s.stop })), maxScroll: maximum }) };
+  window.canvasPortfolio = { go, overview, setMode, refresh: scheduleLayout, getState: () => ({ mode, current: scenes[Math.max(0, current)].key, camera, overview: overviewAmount, ending: endingProgress, atlas:atlas.getAmount(), stops: scenes.map(s => ({ key: s.key, stop: s.stop })), maxScroll: maximum }) };
   setMode(wide.matches && !reduced.matches ? 'spatial' : 'linear', false);
   await Promise.allSettled([prepare(scenes[0]), document.fonts.ready]); layout(); go(routeKey(), { instant: true, history: false });
   await openCanvasIntro(main, reduced);
