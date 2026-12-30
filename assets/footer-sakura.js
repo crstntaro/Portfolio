@@ -309,7 +309,7 @@ function paintGrowingTree(context, model, progress) {
   }
 }
 
-export function mountSakura(canvas, { placement = 'footer', growth = false } = {}) {
+export function mountSakura(canvas, { placement = 'footer', growth = false, sky = true, layoutSize = false, pixelRatio = 2 } = {}) {
   const idleController = { grow: () => Promise.resolve(), finish() {}, setProgress() {} };
   if (!canvas) return idleController;
   const context = canvas.getContext('2d');
@@ -336,9 +336,9 @@ export function mountSakura(canvas, { placement = 'footer', growth = false } = {
   }
 
   function draw(force = false) {
-    const { width, height } = canvas.getBoundingClientRect();
+    const { width, height } = layoutSize ? { width: canvas.clientWidth, height: canvas.clientHeight } : canvas.getBoundingClientRect();
     if (!width || !height) return;
-    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const density = Math.min(window.devicePixelRatio || 1, pixelRatio);
     const pixelWidth = Math.round(width * density);
     const pixelHeight = Math.round(height * density);
     const resized = canvas.width !== pixelWidth || canvas.height !== pixelHeight;
@@ -346,7 +346,7 @@ export function mountSakura(canvas, { placement = 'footer', growth = false } = {
     if (resized || !painted) {
       canvas.width = pixelWidth;
       canvas.height = pixelHeight;
-      if (hero) {
+      if (hero && sky) {
         skyLayer = document.createElement('canvas');
         skyLayer.width = pixelWidth; skyLayer.height = pixelHeight;
         const sky = skyLayer.getContext('2d');
@@ -358,7 +358,7 @@ export function mountSakura(canvas, { placement = 'footer', growth = false } = {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalAlpha = 1;
     context.clearRect(0, 0, pixelWidth, pixelHeight);
-    if (hero) context.drawImage(skyLayer, 0, 0);
+    if (hero && sky) context.drawImage(skyLayer, 0, 0);
     context.setTransform(density, 0, 0, density, 0, 0);
     const widthLimit = compact ? (hero ? 650 : 615) : (hero ? 780 : 730);
     const heightLimit = hero ? 545 : 510;

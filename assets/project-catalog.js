@@ -186,6 +186,11 @@ export const projectScreens = {
   ],
   "whered": [
     {
+      "label": "Spending overview",
+      "image": "assets/project-previews/whered-dashboard.webp",
+      "caption": "Spending overview with fictional demo records stored only in an isolated browser."
+    },
+    {
       "label": "Page preview",
       "image": "assets/project-previews/whered.webp",
       "caption": "Screenshot of the public project interface."

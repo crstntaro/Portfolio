@@ -1,7 +1,7 @@
 import { mountProjectDemos } from './project-demos.js';
 import { mountInkDesk } from './ink-desk.js';
 
-import { projects, publicProjectUrl } from './project-catalog.js?v=screen-galleries-20261222';
+import { projects, publicProjectUrl } from './project-catalog.js?v=story-20261231';
 export { projects };
 
 const email = 'cristian.gannaban24@gmail.com';

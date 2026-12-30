@@ -1,7 +1,7 @@
-import { mountDojoContent, projects } from './assets/dojo-content.js?v=client-reviews-20261227';
-import { mountProjectPreview } from './assets/project-preview.js?v=screen-galleries-20261222';
+import { mountDojoContent, projects } from './assets/dojo-content.js?v=story-20261231';
+import { mountProjectPreview } from './assets/project-preview.js?v=story-20261231';
 import { writeScrollInk } from './assets/scroll-ink.js';
-import { mountTextEdition } from './assets/text-edition.js?v=flow-20261230';
+import { mountTextEdition } from './assets/text-edition.js?v=story-20261230';
 import { mountDojoTransition } from './assets/dojo-transition.js';
 
 const $ = selector => document.querySelector(selector);
@@ -409,6 +409,11 @@ function readTextRoute() {
 }
 
 function enterTextMode(id = 'plain-home', { history = true } = {}) {
+  if (location.pathname.endsWith('/dojo.html')) {
+    const route = { 'plain-home': 'home', 'plain-about': 'about', 'plain-work': 'nippon', 'plain-skills': 'skills', 'plain-contact': 'contact', 'plain-footer': 'footer' }[id] || 'home';
+    location.href = './#' + route;
+    return;
+  }
   dojoEntry++;
   dojoTransition.cancel();
   delete experience.dataset.dojoBridge;

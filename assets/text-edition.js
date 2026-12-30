@@ -3,8 +3,7 @@ import { mountDojoInvitation } from './dojo-invitation.js';
 import { mountReadingIntro } from './reading-intro.js';
 import { mountReadingPolish } from './reading-polish.js?v=chapter-flow-20261228';
 import { mountReadingAssets } from './reading-assets.js?v=rooms-20261229';
-import { mountReadingRoomContent } from './reading-room-content.js?v=rooms-20261229';
-import { mountReadingRooms } from './reading-rooms.js?v=flow-20261230';
+import { mountReadingStory } from './reading-story.js?v=story-20261230';
 
 function mountShelf(root, reducedMotion) {
   const track = root.querySelector('.reading-project-track');
@@ -45,15 +44,14 @@ export function mountTextEdition(root, reducedMotion) {
   const syncShelf = mountShelf(root, reducedMotion);
   const polish = mountReadingPolish(root, reducedMotion);
   const assets = mountReadingAssets(root, reducedMotion);
-  const content = mountReadingRoomContent(root, reducedMotion, { prepare: element => assets.prepare(element, { limit: Infinity }), reveal: element => assets.reveal(element), onLayout: () => rooms.refresh() });
 
   function prepareHero() {
-    return heroReady ??= import('./footer-sakura.js?v=sakura-dojo-20261214').then(({ mountSakura }) => {
-      heroArtwork = mountSakura(hero.querySelector('canvas'), { placement: 'hero', growth: document.documentElement.dataset.readingIntro === 'loading' && !reducedMotion.matches });
+    return heroReady ??= import('./footer-sakura.js?v=story-20261231').then(({ mountSakura }) => {
+      heroArtwork = mountSakura(root.querySelector('.reading-sakura-hero'), { placement: 'hero', sky: false, growth: document.documentElement.dataset.readingIntro === 'loading' && !reducedMotion.matches });
     }).catch(() => {});
   }
   function prepareFooter() {
-    return footerReady ??= import('./footer-sakura.js?v=sakura-dojo-20261214').then(({ mountSakura }) => {
+    return footerReady ??= import('./footer-sakura.js?v=story-20261231').then(({ mountSakura }) => {
       mountSakura(footer.querySelector('.reading-sakura'));
       return import('./spotify-player.js').then(({ mountSpotifyPlayer }) => { spotify = mountSpotifyPlayer(); });
     }).catch(() => {});
@@ -75,23 +73,20 @@ export function mountTextEdition(root, reducedMotion) {
   function reveal(section) {
     assets.reveal(section);
     entrance.forEach(animation => animation.cancel()); entrance = [];
-    if (reducedMotion.matches || !rooms.enabled || root.hasAttribute('data-reading-depth')) return;
+    if (reducedMotion.matches || !rooms.enabled || root.hasAttribute('data-reading-story')) return;
     const targets = [...section.querySelectorAll('.reading-section-head,.reading-bio-lead,.reading-room-content-controls,.reading-contact-form')].slice(0, 4);
     targets.forEach((element, index) => {
       const animation = element.animate([{ opacity: 0, transform: 'translate3d(0,22px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 850, delay: 180 + index * 80, easing: 'cubic-bezier(.22,1,.36,1)' });
       animation.finished.catch(() => {}); entrance.push(animation);
     });
   }
-  const rooms = mountReadingRooms(root, reducedMotion, {
+  const rooms = mountReadingStory(root, reducedMotion, {
     async prepare(section) {
-      await Promise.allSettled([assets.prepare(section), content.prepare?.(section.id), section === hero ? prepareHero() : section === footer ? prepareFooter() : Promise.resolve()]);
+      await Promise.allSettled([assets.prepare(section), section === hero ? prepareHero() : section === footer ? prepareFooter() : Promise.resolve()]);
     },
     reveal,
     onChange(id) { updateNavigation(id); if (id === 'plain-footer') prepareFooter(); },
-    onMode(enabled) {
-      if (enabled) content.enable();
-      else { entrance.forEach(animation => animation.cancel()); content.disable(); assets.reset(); }
-    },
+    getHeroArtwork: () => heroArtwork,
   });
   const intro = mountReadingIntro(root, reducedMotion, { onReveal({ animate }) {
     prepareHero().then(() => animate && active && !reducedMotion.matches ? heroArtwork?.grow() : heroArtwork?.finish());

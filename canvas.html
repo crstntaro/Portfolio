@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eeeadd">
+  <meta name="description" content="Cristian Gannaban — freelance web and software developer in Manila. Thoughtful interfaces, useful software, and a different way to explore the work.">
+  <title>CG - Freelance Developer</title>
+  <link rel="canonical" href="https://crstntaro.dev/">
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('canvas-theme'); } catch {}
+      document.documentElement.dataset.canvasTheme = theme === 'dark' || theme === 'light' ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (!location.hash || ['#home','#plain-home'].includes(location.hash)) document.documentElement.classList.add('canvas-intro-active');
+      setTimeout(() => { document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving'); document.querySelector('#canvas-intro')?.remove(); document.querySelector('#canvas-app')?.removeAttribute('inert'); }, 5000);
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=seal">
+  <link rel="stylesheet" href="assets/fonts/dojo-type.css">
+  <link rel="stylesheet" href="assets/text-edition.css">
+  <link rel="stylesheet" href="assets/reading-contact.css">
+  <link rel="stylesheet" href="assets/client-reviews.css">
+  <link rel="stylesheet" href="assets/project-preview.css">
+  <link rel="stylesheet" href="assets/reading-assets.css">
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/canvas-edition.css?v=canvas-2">
+</head>
+<body>
+  <a class="canvas-skip" href="#canvas-app">Skip to portfolio</a>
+  <header class="canvas-nav" id="canvas-nav">
+    <a class="canvas-brand" href="#home" data-canvas-go="home" aria-label="Cristian Gannaban, home"><img src="assets/favicon.svg" width="34" height="34" alt=""><span>crstntaro<span class="canvas-brand-dot">.</span></span></a>
+    <nav aria-label="Portfolio">
+      <a href="#about" data-canvas-go="about">The person</a>
+      <a href="#nippon" data-canvas-go="nippon">The work</a>
+      <a href="#skills" data-canvas-go="skills">The practice</a>
+      <a href="#contact" data-canvas-go="contact">Let’s talk ↗</a>
+    </nav>
+    <div class="canvas-view-controls">
+      <button type="button" data-canvas-overview aria-pressed="false">Overview <span aria-hidden="true">↗</span></button>
+      <button type="button" data-canvas-mode>Read view</button>
+      <button type="button" data-canvas-theme aria-label="Turn on dark mode" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+  <div id="canvas-app" tabindex="-1"><p class="canvas-loading">Opening the canvas<span>少々お待ちください</span></p></div>
+  <div class="canvas-status" aria-hidden="true"><span class="canvas-route-label"></span><span class="canvas-wind"><svg viewBox="0 0 76 32" fill="none"><path d="M2 8h44c15 0 16 12 5 12M12 15h23c11 0 12 12 1 12M7 23h13"/><path class="wind-petal" d="M58 4q12-3 8 7-11 2-8-7Z"/></svg></span><span class="canvas-scroll-hint">Scroll to travel</span><span class="canvas-route-progress"><span></span></span></div>
+  <div class="canvas-intro" id="canvas-intro"><div class="canvas-intro-name" aria-hidden="true"><span>Cristian</span> <span>Gannaban</span></div><p role="status">Opening the canvas <span lang="ja">風にのって</span></p><button type="button" data-canvas-skip-intro>Skip intro ↗</button></div>
+  <noscript><style>.canvas-intro,.canvas-nav,.canvas-status,#canvas-app{display:none}</style><p class="canvas-loading"><a href="reading.html#plain-home">Read the portfolio</a>.</p></noscript>
+  <script type="module" src="assets/canvas-edition.js?v=canvas-2"></script>
+</body>
+</html>

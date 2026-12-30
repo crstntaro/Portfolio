@@ -1,5 +1,5 @@
 // This gallery loads static local images. It never mounts a project's app or account.
-import { projects, projectScreens, publicProjectUrl } from './project-catalog.js?v=screen-galleries-20261222';
+import { projects, projectScreens, publicProjectUrl } from './project-catalog.js?v=story-20261231';
 
 export function mountProjectPreview(root = document) {
   const dialog = root.querySelector('#project-preview');
