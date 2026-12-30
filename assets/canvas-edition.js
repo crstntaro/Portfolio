@@ -49,6 +49,7 @@ async function boot() {
     element.append(nodes[key]); world.append(element);
     return { key, label, x, y, angle, width, element, height: 900, zoom: 1, stop: index * travel };
   });
+  const canvasScenes = scenes.slice(0, -1), footerScene = scenes.at(-1);
   const shelfTitle = nodes.index.querySelector('h3'); shelfTitle.textContent = 'A few more directions.';
   main.replaceChildren(viewport); app.replaceChildren(main);
   main.querySelectorAll('img').forEach(image => { image.draggable = false; });
@@ -67,7 +68,7 @@ async function boot() {
   svg.setAttribute('viewBox', '-1600 -800 9000 6200'); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('canvas-ink-route');
   const path = document.createElementNS(svg.namespaceURI, 'path');
   let route = `M ${scenes[0].x} ${scenes[0].y}`;
-  scenes.slice(1).forEach((scene, i) => { const prev = scenes[i], dx = scene.x - prev.x, dy = scene.y - prev.y; route += ` Q ${(prev.x + scene.x) / 2 - dy * .12} ${(prev.y + scene.y) / 2 + dx * .12} ${scene.x} ${scene.y}`; });
+  canvasScenes.slice(1).forEach((scene, i) => { const prev = scenes[i], dx = scene.x - prev.x, dy = scene.y - prev.y; route += ` Q ${(prev.x + scene.x) / 2 - dy * .12} ${(prev.y + scene.y) / 2 + dx * .12} ${scene.x} ${scene.y}`; });
   path.setAttribute('d', route); svg.append(path); world.prepend(svg);
   const landscape = document.createElement('div'); landscape.className = 'canvas-landscape'; landscape.setAttribute('aria-hidden', 'true');
   const redMoon = document.createElement('div'); redMoon.className = 'canvas-landscape-moon';
@@ -81,6 +82,7 @@ async function boot() {
 
   let mode = 'linear', lenis, frame = 0, layoutFrame = 0, current = -1, lastY = NaN, width = innerWidth, height = innerHeight;
   let overviewAmount = 0, overviewTarget = 0, overviewPose = { x: 2500, y: 2150, angle: 0, zoom: .16 }, overviewHome, lastTime = 0, focusPose;
+  let endingPose, endingProgress = 0;
   let camera = { x: 720, y: 450, angle: 0, zoom: 1 }, maximum = scenes.at(-1).stop;
   const label = document.querySelector('.canvas-route-label'), progress = document.querySelector('.canvas-route-progress > span');
   const hint = document.querySelector('.canvas-scroll-hint');
@@ -91,6 +93,10 @@ async function boot() {
     const raw = value >= scenes.length - 1 ? 1 : value - index;
     // Wheel input already has inertia. Keep the camera responsive from the first pixel.
     const t = raw;
+    if (b === footerScene && endingPose) {
+      return { x: mix(a.x, endingPose.x, t), y: mix(a.y, endingPose.y, t), angle: mix(-a.angle, 0, t),
+        zoom: Math.exp(mix(Math.log(a.zoom), Math.log(endingPose.zoom), t)), centerY: mix(height / 2, endingPose.centerY, t), index: raw < .5 ? index : index + 1 };
+    }
     const arc = Math.sin(Math.PI * t), dx = b.x - a.x, dy = b.y - a.y;
     return { x: mix(a.x, b.x, t) - dy * arc * .12, y: mix(a.y, b.y, t) + dx * arc * .12,
       angle: mix(-a.angle, -b.angle, t) + arc * (index % 2 ? -3 : 3), zoom: mix(a.zoom, b.zoom, t) * (1 - arc * .32), index: raw < .5 ? index : index + 1 };
@@ -107,8 +113,18 @@ async function boot() {
   }
   function draw(now, force = false) {
     const y = window.scrollY, dt = lastTime ? Math.min(.05, (now - lastTime) / 1000) : .016; lastTime = now;
+    const ending = mode === 'spatial' ? clamp((y - canvasScenes.at(-1).stop) / travel) : 0;
+    if (force || ending !== endingProgress) {
+      endingProgress = ending;
+      const reveal = ease(clamp((ending - .15) / .85));
+      footerScene.element.style.setProperty('--ending-shift', `${(1 - reveal) * 100}%`);
+      footerScene.element.style.setProperty('--ending-opacity', reveal);
+      footerScene.element.classList.toggle('canvas-footer-visible', ending > .85);
+      document.body.classList.toggle('canvas-ending', ending > .15);
+      document.body.classList.toggle('canvas-final-view', ending > .98);
+    }
     const homeTop = mode === 'spatial' ? 0 : scenes[0].element.offsetTop;
-    const treeTarget = reduced.matches || overviewTarget ? 1 : treeEntrance * (1 - clamp((y - homeTop) / (mode === 'spatial' ? travel * .9 : height * .8)));
+    const treeTarget = reduced.matches || overviewTarget ? 1 : ending > 0 ? ease(clamp(ending * 1.5)) : treeEntrance * (1 - clamp((y - homeTop) / (mode === 'spatial' ? travel * .9 : height * .8)));
     if ((now - treePaint > 1000 / 24 || force) && (Math.abs(treeTarget - treeValue) >= .015 || (treeTarget === 0 || treeTarget === 1) && treeTarget !== treeValue)) {
       treeValue = treeTarget; treePaint = now; sakura.setProgress(treeTarget);
     }
@@ -120,8 +136,8 @@ async function boot() {
       if (!force && y === lastY && !changing) return;
       const pose = focusPose || poseAt(y); setCurrent(pose.index ?? current);
       const t = ease(overviewAmount);
-      camera = { x: mix(pose.x, overviewPose.x, t), y: mix(pose.y, overviewPose.y, t), angle: mix(pose.angle, 0, t), zoom: mix(pose.zoom, overviewPose.zoom, t) };
-      world.style.transform = `translate3d(${width / 2}px,${height / 2}px,0) scale(${camera.zoom}) rotate(${camera.angle}deg) translate3d(${-camera.x}px,${-camera.y}px,0)`;
+      camera = { x: mix(pose.x, overviewPose.x, t), y: mix(pose.y, overviewPose.y, t), angle: mix(pose.angle, 0, t), zoom: mix(pose.zoom, overviewPose.zoom, t), centerY: mix(pose.centerY ?? height / 2, overviewPose.centerY ?? height / 2, t) };
+      world.style.transform = `translate3d(${width / 2}px,${camera.centerY}px,0) scale(${camera.zoom}) rotate(${camera.angle}deg) translate3d(${-camera.x}px,${-camera.y}px,0)`;
       progress.style.transform = `scaleX(${clamp(y / maximum)})`;
     } else {
       let index = 0;
@@ -146,10 +162,19 @@ async function boot() {
         const pad = scene.key === 'home' ? 90 : 130;
         scene.zoom = Math.min((width - 110) / scene.width, (height - pad) / scene.height, 1.15);
       });
-      const minX = Math.min(...scenes.map(s => s.x - s.width / 2)), maxX = Math.max(...scenes.map(s => s.x + s.width / 2));
-      const minY = Math.min(...scenes.map(s => s.y - s.height / 2)), maxY = Math.max(...scenes.map(s => s.y + s.height / 2));
-      overviewPose = { x: (minX + maxX) / 2, y: (minY + maxY) / 2, angle: 0, zoom: Math.min((width - 110) / (maxX - minX), (height - 150) / (maxY - minY)) };
+      // Fit the rotated outer corners, and keep the footer in screen space.
+      const bounds = canvasScenes.map(scene => {
+        const c = Math.abs(Math.cos(scene.angle * degrees)), s = Math.abs(Math.sin(scene.angle * degrees));
+        return { x: scene.x, y: scene.y, w: scene.width * c + scene.height * s, h: scene.height * c + scene.width * s };
+      });
+      const minX = Math.min(...bounds.map(s => s.x - s.w / 2)), maxX = Math.max(...bounds.map(s => s.x + s.w / 2));
+      const minY = Math.min(...bounds.map(s => s.y - s.h / 2)), maxY = Math.max(...bounds.map(s => s.y + s.h / 2));
+      const top = nav.offsetHeight + 24, available = Math.max(140, height - footerScene.element.offsetHeight - top - 24);
+      endingPose = { x: (minX + maxX) / 2, y: (minY + maxY) / 2, angle: 0, centerY: top + available / 2,
+        zoom: Math.min((width - 110) / (maxX - minX), available / (maxY - minY)) };
+      overviewPose = { x: endingPose.x, y: endingPose.y, angle: 0, centerY: height / 2, zoom: Math.min((width - 110) / (maxX - minX), (height - 150) / (maxY - minY)) };
       overviewHome = { ...overviewPose };
+      if (overviewTarget && endingProgress > 0) overviewPose = { ...endingPose };
     } else { main.style.removeProperty('height'); world.style.removeProperty('transform'); }
     lenis?.resize(); lastY = NaN; draw(performance.now(), true);
   }
@@ -169,7 +194,7 @@ async function boot() {
   function overview() {
     if (mode !== 'spatial') return;
     focusPose = undefined; overviewTarget = overviewTarget ? 0 : 1;
-    if (overviewTarget) overviewPose = { ...overviewHome };
+    if (overviewTarget) overviewPose = { ...(endingProgress > 0 ? endingPose : overviewHome) };
     overviewButton.setAttribute('aria-pressed', String(!!overviewTarget)); document.body.classList.toggle('canvas-overview', !!overviewTarget); lastY = NaN;
     hint.textContent = overviewTarget ? 'Drag to explore · choose a point to visit' : 'Scroll to travel';
   }
@@ -177,6 +202,7 @@ async function boot() {
     const key = scenes[Math.max(0, current)].key;
     mode = next === 'spatial' && wide.matches && !reduced.matches ? 'spatial' : 'linear';
     main.dataset.canvasMode = mode; document.body.classList.toggle('canvas-spatial', mode === 'spatial');
+    (mode === 'spatial' ? viewport : world).append(footerScene.element);
     modeButton.textContent = mode === 'spatial' ? 'Read view' : 'Explore canvas';
     overviewButton.hidden = mode !== 'spatial'; modeButton.hidden = !wide.matches || reduced.matches;
     focusPose = undefined; overviewAmount = overviewTarget = 0; overviewButton.setAttribute('aria-pressed', 'false'); document.body.classList.remove('canvas-overview');
@@ -211,7 +237,7 @@ async function boot() {
     if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const scene = event.target.closest('[data-canvas-scene]');
-    if (overviewTarget && scene) { event.preventDefault(); event.stopImmediatePropagation(); go(scene.dataset.canvasScene, { focus: true }); }
+    if ((overviewTarget || endingProgress > .98) && scene && scene !== footerScene.element) { event.preventDefault(); event.stopImmediatePropagation(); go(scene.dataset.canvasScene, { focus: true }); }
     const anchor = event.target.closest('a[href^="#plain-"]');
     if (anchor) { const map = { 'plain-home': 'home', 'plain-about': 'about', 'plain-work': 'nippon', 'plain-skills': 'skills', 'plain-contact': 'contact', 'plain-footer': 'footer' }; const key = map[anchor.hash.slice(1)]; if (key) { event.preventDefault(); go(key, { focus: true }); } }
   }, true);
@@ -219,7 +245,7 @@ async function boot() {
     if (mode !== 'spatial' || document.querySelector('dialog[open]')) return;
     const scene = event.target.closest('[data-canvas-scene]'); if (!scene) return;
     const index = scenes.findIndex(s => s.key === scene.dataset.canvasScene);
-    if (index !== current) go(scenes[index].key, { instant: true, history: false });
+    if (index !== current || scene === footerScene.element && endingProgress < 1) go(scenes[index].key, { instant: true, history: false });
     if (scenes[index].key === 'index') {
       const article = event.target.closest('article');
       if (article) {
@@ -242,7 +268,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { syncScroll(); if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
   new MutationObserver(syncScroll).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   const observer = new ResizeObserver(scheduleLayout); scenes.forEach(scene => observer.observe(scene.element));
-  window.canvasPortfolio = { go, overview, setMode, refresh: scheduleLayout, getState: () => ({ mode, current: scenes[Math.max(0, current)].key, camera, overview: overviewAmount, stops: scenes.map(s => ({ key: s.key, stop: s.stop })), maxScroll: maximum }) };
+  window.canvasPortfolio = { go, overview, setMode, refresh: scheduleLayout, getState: () => ({ mode, current: scenes[Math.max(0, current)].key, camera, overview: overviewAmount, ending: endingProgress, stops: scenes.map(s => ({ key: s.key, stop: s.stop })), maxScroll: maximum }) };
   setMode(wide.matches && !reduced.matches ? 'spatial' : 'linear', false);
   await Promise.allSettled([prepare(scenes[0]), document.fonts.ready]); layout(); go(routeKey(), { instant: true, history: false });
   await openCanvasIntro(main, reduced);

@@ -1,6 +1,6 @@
 # Canvas experience
 
-The canvas is the production entry at index.html, also accessible through canvas.html.
+The canvas is the production entry at index.html, also accessible through canvas.html. Its ending pulls back to the eight content scenes while keeping the footer at the bottom of the viewport. The footer moves back into document flow in reading mode.
 
 Nine destinations share a single composition. Native document position drives a curved camera path: no wheel thresholds, section snapping, or paused zones. Lenis and the world transform use one animation clock. Travel is 780 document pixels between destinations. Overview fits the complete composition, supports dragging, and allows selecting a destination. Read view reuses the same content in ordinary flow; phones and reduced-motion preferences start there.
 

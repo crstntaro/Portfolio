@@ -12,6 +12,8 @@ Desktop scrolling moves the viewpoint across a continuous composition of identit
 
 The single-line name entrance settles into the landing typography in 650 ms. The illustrated tree grows at entry, retracts while leaving, and grows back when returning. A wind-and-petal cue suggests scrolling. A fixed theme button offers day and night views and remembers the visitor’s choice. Locally served Lenis and camera transforms share one animation clock. Fields, touch, and modal galleries retain native input.
 
+Beyond the canvas closes the journey by pulling back to all eight canvas sections above a compact footer anchored to the screen’s bottom edge. The framing includes the sections’ rotated corners. Scrolling upward reverses the pullback, and selecting a section in this final overview returns to its close view. Read view keeps the footer in ordinary document flow.
+
 All eleven projects, four skill areas, four approved reviews, and the native contact form remain available. The optional dojo lives at dojo.html#garden and returns to the main canvas through its reading controls. The script-free reading.html document provides a fallback and the shared content source for the canvas.
 
 ## Source

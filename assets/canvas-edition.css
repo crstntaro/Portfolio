@@ -168,6 +168,35 @@ html .canvas-portfolio { --reading-bg:var(--paper); --reading-surface:var(--surf
 .canvas-portfolio .reading-footer-links a,.canvas-portfolio .reading-footer-info p { font-size:20px; }
 .canvas-dojo { display:flex; align-items:end; min-height:200px; margin-top:40px; padding:30px; font:500 35px/1.2 var(--display); background:linear-gradient(0deg,#172018e8,#17201825),url('reading-dojo-ink.webp') center/cover; color:#fff0dc !important; text-decoration:none; }
 
+/* At the end, the composition pulls back above a footer in screen space. */
+[data-canvas-mode='spatial'] .canvas-scene[data-canvas-scene='footer'] { position:absolute; z-index:5; inset:auto 0 0; width:100%; padding:14px 34px 16px; transform:translate3d(0,var(--ending-shift,100%),0); transform-origin:bottom; opacity:var(--ending-opacity,0); pointer-events:none; border-top:1px solid #eeeadd35; }
+[data-canvas-mode='spatial'] .canvas-scene[data-canvas-scene='footer'].canvas-footer-visible { pointer-events:auto; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] > .canvas-scene-tag { margin:0 0 8px; font-size:10px; letter-spacing:.15em; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer { position:relative; min-height:0; padding:0; border:0; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-content { padding:0; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-main { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(200px,.75fr); align-items:start; gap:24px; min-height:128px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-name { font-size:30px; line-height:1.1; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-info p { margin:6px 0 0; font-size:12px; line-height:1.5; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-directory { gap:12px 25px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-links { gap:0; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-links p { margin:0 0 3px; font-size:10px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-links a { min-height:30px; font-size:12px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .canvas-dojo { position:absolute; z-index:3; left:0; top:82px; width:29%; min-height:44px; margin:0; padding:5px 0; align-items:center; background:none; font:500 13px/1.5 var(--sans); text-decoration:underline; text-underline-offset:4px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-music-box { padding:10px; gap:10px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-album { width:52px; height:52px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-track #track-name { font-size:16px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-track :is(#track-caption,#track-artist) { font-size:11px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-track a { min-height:30px; font-size:11px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-end { grid-template-columns:1fr auto 1fr; align-items:center; justify-items:start; margin-top:8px; padding-top:7px; gap:16px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-top { position:static; justify-self:end; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-end :is(small,.reading-footer-top) { font-size:11px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-social a { width:30px; height:30px; }
+[data-canvas-mode='spatial'] [data-canvas-scene='footer'] .reading-footer-social { display:flex; align-items:center; }
+.canvas-ending .canvas-status { opacity:0; }
+.canvas-final-view .canvas-world .canvas-scene { cursor:pointer; }
+.canvas-final-view .canvas-world .canvas-scene::after { content:''; position:absolute; inset:0; border:3px solid transparent; pointer-events:none; }
+.canvas-final-view .canvas-world .canvas-scene:hover::after { border-color:var(--vermillion); }
+
 /* The alternative reading mode keeps the exact content in ordinary flow. */
 [data-canvas-mode='linear'] { padding-top:90px; }
 [data-canvas-mode='linear'] .canvas-scene { width:min(1400px,100%); margin:0 auto; padding:65px clamp(24px,5vw,70px); }
