@@ -314,19 +314,25 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } .canvas-ambient-petal { display:none; } .canvas-ink-wash,.canvas-landscape canvas,.canvas-landscape-moon { animation:none; } .canvas-wind path { animation:none; stroke-dasharray:none; } .canvas-name-moving #canvas-app { animation:none; } .canvas-nav nav a::before { transition:none; } }
 
 .canvas-view-controls [data-canvas-theme] svg { display:block; margin:auto; }
-[data-canvas-theme][aria-pressed="false"] svg g,
-[data-canvas-theme][aria-pressed="true"] svg > path { display:none; }
+[data-canvas-theme][aria-pressed="false"] .icon-sun,
+[data-canvas-theme][aria-pressed="true"] .icon-moon { display:none; }
 .canvas-intro-name { opacity:0; }
 .intro-ink { position:absolute; inset:0; margin:auto; width:clamp(135px,22vw,240px); }
 .intro-ink path {
   stroke-dasharray:1 1;
-  animation:draw-initial 2.45s cubic-bezier(.43,.1,.32,.96) both;
+  animation:draw-initial 1.25s ease-in-out 3 both;
 }
-.intro-ink path + path { stroke:var(--vermillion); animation-delay:1.55s; }
+.intro-ink path + path { stroke:var(--vermillion); animation-name:draw-second; }
 @keyframes draw-initial {
   from { stroke-dashoffset:1; opacity:0; }
-  5% { opacity:1; }
+  6% { opacity:1; }
+  70% { stroke-dashoffset:0; }
   to { stroke-dashoffset:0; }
+}
+@keyframes draw-second {
+  0%, 15% { stroke-dashoffset:1; opacity:0; }
+  21% { opacity:1; }
+  90%, 100% { stroke-dashoffset:0; }
 }
 @media (prefers-reduced-motion:no-preference) {
   [data-canvas-mode='linear'] .ink-arrival { animation:ink-rise .75s cubic-bezier(.2,.7,.22,1) backwards; }
@@ -336,3 +342,19 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
   .canvas-intro-active .canvas-intro { display:none; }
 }
 .canvas-intro-active :is(#canvas-nav, .canvas-status) { visibility:hidden; }
+
+.intro-ink { overflow:visible; }
+.intro-ink path { transform-box:fill-box; transform-origin:center; }
+.canvas-name-moving .canvas-intro-name { opacity:1; }
+.canvas-portfolio .canvas-scene :is(h2,h3) {
+  line-height:1.09;
+  letter-spacing:.012em;
+  word-spacing:.055em;
+}
+.canvas-portfolio .reading-section-head .reading-section-japanese,
+.canvas-portfolio .client-reviews-heading .client-reviews-eyebrow {
+  display:block;
+  margin-bottom:16px;
+}
+.canvas-portfolio .reading-section-head { margin-bottom:32px; }
+.canvas-portfolio .reading-hero h1 { line-height:.97; letter-spacing:-.01em; }

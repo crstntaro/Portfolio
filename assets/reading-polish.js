@@ -25,7 +25,7 @@ export function mountReadingPolish(root, reducedMotion) {
     hint.id = 'reading-review-hint';
     const mark = document.createElement('span');
     mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = '↔';
+    mark.innerHTML = '<svg class="icon-arrow-left-right" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" style="vertical-align:middle"><use href="assets/vendor/lucide.svg#arrow-left-right"/></svg>';
     const keyboardHint = document.createElement('span');
     keyboardHint.className = 'sr-only';
     keyboardHint.textContent = ' When this row is focused, use the left and right arrow keys to read more reviews.';

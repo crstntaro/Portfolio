@@ -641,7 +641,7 @@ html .plain-portfolio .plain-projects a { color: var(--reading-red); align-self:
   border-top: 1px solid #ddbaa451;
 }
 .reading-footer-end small { color: var(--reading-muted); font-size: 13px; }
-.plain-portfolio .reading-footer-social { justify-content: center; gap: 8px; }
+.plain-portfolio .reading-footer-social { display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; gap: 8px; }
 .plain-portfolio .reading-footer-social a {
   display: grid;
   place-items: center;
