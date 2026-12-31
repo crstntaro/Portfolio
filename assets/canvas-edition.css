@@ -337,8 +337,11 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
   90%, 100% { stroke-dashoffset:0; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  [data-canvas-mode='linear'] .ink-arrival { animation:ink-rise .75s cubic-bezier(.2,.7,.22,1) backwards; }
-  @keyframes ink-rise { from { opacity:0; translate:0 22px; } }
+  [data-canvas-mode="linear"] .canvas-world { overflow-x:clip; }
+  [data-canvas-mode="linear"] .canvas-scene .camera-pan {
+    transform:var(--camera-pan);
+    will-change:transform;
+  }
 }
 @media (prefers-reduced-motion:reduce) {
   .canvas-intro-active .canvas-intro { display:none; }

@@ -1,3 +1,4 @@
+import { mobileCamera } from './mobile-camera.js';
 import Lenis from './vendor/lenis.mjs';
 import { mountReadingAssets } from './reading-assets.js';
 import { mountReadingPolish } from './reading-polish.js?v=lucide';
@@ -60,6 +61,7 @@ async function boot() {
   main.querySelectorAll('img').forEach(image => { image.draggable = false; });
   const gallery = doc.querySelector('#project-preview'); document.body.append(gallery);
   mountReadingPolish(main, reduced); mountProjectPreview(); mountReadingContact(nodes.contact);
+  const phone = mobileCamera(main, nodes);
   const assets = mountReadingAssets(main, reduced);
   const ready = new Map();
   function prepare(scene) {
@@ -147,6 +149,7 @@ async function boot() {
       world.style.transform = `translate3d(${width / 2}px,${camera.centerY}px,0) scale(${camera.zoom}) rotate(${camera.angle}deg) translate3d(${-camera.x}px,${-camera.y}px,0)`;
       progress.style.transform = `scaleX(${clamp(y / maximum)})`;
     } else {
+      phone.draw(y, width, height, nav.offsetHeight);
       let index = 0;
       scenes.forEach((scene, i) => { if (scene.element.getBoundingClientRect().top < height * .38) index = i; });
       setCurrent(index); progress.style.transform = `scaleX(${clamp(y / Math.max(1, document.documentElement.scrollHeight - height))})`;
@@ -184,6 +187,7 @@ async function boot() {
       overviewHome = { ...overviewPose };
       if (overviewTarget && endingProgress > 0) overviewPose = { ...endingPose };
     } else { main.style.removeProperty('height'); world.style.removeProperty('transform'); }
+    phone.measure(!wide.matches && !reduced.matches);
     lenis?.resize(); lastY = NaN; draw(performance.now(), true);
   }
   function scheduleLayout() { if (!layoutFrame) layoutFrame = requestAnimationFrame(layout); }
@@ -275,6 +279,7 @@ async function boot() {
     if (anchor) { const map = { 'plain-home': 'home', 'plain-about': 'about', 'plain-work': 'nippon', 'plain-skills': 'skills', 'plain-contact': 'contact', 'plain-footer': 'footer' }; const key = map[anchor.hash.slice(1)]; if (key) { event.preventDefault(); go(key, { focus: true }); } }
   }, true);
   main.addEventListener('focusin', event => {
+    if (mode === 'linear') lastY = NaN;
     if (mode !== 'spatial' || document.querySelector('dialog[open]')) return;
     if(event.target.closest('[data-atlas-go]'))return;
     const scene = event.target.closest('[data-canvas-scene]'); if (!scene) return;
@@ -310,16 +315,6 @@ async function boot() {
   await Promise.allSettled([prepare(scenes[0]), document.fonts.ready]); layout(); go(routeKey(), { instant: true, history: false });
   await openCanvasIntro(main, reduced);
   syncScroll();
-  if (!wide.matches && !reduced.matches && 'IntersectionObserver' in window) {
-    const arrivals = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting} of entries) {
-        if (!isIntersecting) continue;
-        arrivals.unobserve(target);
-        if (mode === 'linear' && !reduced.matches) target.classList.add('ink-arrival');
-      }
-    }, {rootMargin:'0px 0px -6%'});
-    main.querySelectorAll('.canvas-scene-tag, .reading-bio, .reading-project-image-link, .reading-contact-copy, .client-reviews-heading, #plain-skills article').forEach(el => arrivals.observe(el));
-  }
   const growthStart = performance.now();
   function enterTree(now) { treeEntrance = reduced.matches ? 1 : ease(clamp((now - growthStart) / 1050)); if (treeEntrance < 1) requestAnimationFrame(enterTree); }
   requestAnimationFrame(enterTree);
