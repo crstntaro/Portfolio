@@ -297,9 +297,6 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
 .canvas-intro-active .canvas-intro { position:fixed; inset:0; z-index:220; display:grid; place-content:center; background:var(--paper); color:var(--ink); }
 .canvas-intro-name { white-space:nowrap; font:700 clamp(32px,7.8vw,118px)/.86 var(--display); letter-spacing:-.025em; text-transform:uppercase; }
 .canvas-intro-name > span { display:inline-block; }
-.canvas-intro > p { text-align:center; color:var(--muted); font-size:12px; letter-spacing:.08em; }
-.canvas-intro > p span { margin-left:20px; color:var(--vermillion); }
-.canvas-intro > button { position:absolute; right:34px; bottom:28px; padding:12px 0; border:0; background:none; color:var(--muted); cursor:pointer; }
 .canvas-intro-active { overflow:hidden; }
 .canvas-intro-active #canvas-app { opacity:0; }
 .canvas-name-moving #canvas-app { opacity:1; animation:canvas-arrive .8s .35s both ease-out; }
@@ -315,3 +312,27 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
 .canvas-view-controls [data-canvas-theme]:disabled { cursor:progress; opacity:1; }
 .canvas-theme-fading,.canvas-theme-fading :is(.canvas-nav,.canvas-portfolio,.canvas-scene,.reading-contact-form,input,select,textarea) { transition:background-color .65s ease,color .65s ease,border-color .65s ease; }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } .canvas-ambient-petal { display:none; } .canvas-ink-wash,.canvas-landscape canvas,.canvas-landscape-moon { animation:none; } .canvas-wind path { animation:none; stroke-dasharray:none; } .canvas-name-moving #canvas-app { animation:none; } .canvas-nav nav a::before { transition:none; } }
+
+.canvas-view-controls [data-canvas-theme] svg { display:block; margin:auto; }
+[data-canvas-theme][aria-pressed="false"] svg g,
+[data-canvas-theme][aria-pressed="true"] svg > path { display:none; }
+.canvas-intro-name { opacity:0; }
+.intro-ink { position:absolute; inset:0; margin:auto; width:clamp(135px,22vw,240px); }
+.intro-ink path {
+  stroke-dasharray:1 1;
+  animation:draw-initial 2.45s cubic-bezier(.43,.1,.32,.96) both;
+}
+.intro-ink path + path { stroke:var(--vermillion); animation-delay:1.55s; }
+@keyframes draw-initial {
+  from { stroke-dashoffset:1; opacity:0; }
+  5% { opacity:1; }
+  to { stroke-dashoffset:0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-canvas-mode='linear'] .ink-arrival { animation:ink-rise .75s cubic-bezier(.2,.7,.22,1) backwards; }
+  @keyframes ink-rise { from { opacity:0; translate:0 22px; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .canvas-intro-active .canvas-intro { display:none; }
+}
+.canvas-intro-active :is(#canvas-nav, .canvas-status) { visibility:hidden; }

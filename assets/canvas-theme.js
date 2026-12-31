@@ -5,7 +5,6 @@ export function mountCanvasTheme(button, reduced) {
     root.dataset.canvasTheme = dark ? 'dark' : 'light'; root.style.colorScheme = dark ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]').content = dark ? '#1d211e' : '#eeeadd';
     button.setAttribute('aria-pressed', String(dark)); button.setAttribute('aria-label', dark ? 'Turn on light mode' : 'Turn on dark mode');
-    button.firstElementChild.textContent = dark ? '☀' : '☾';
     if (persist) try { localStorage.setItem('canvas-theme', dark ? 'dark' : 'light'); } catch {}
   }
   apply(root.dataset.canvasTheme === 'dark');

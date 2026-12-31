@@ -6,25 +6,35 @@ export async function openCanvasIntro(main, reduced) {
     intro.remove(); root.classList.remove('canvas-intro-active', 'canvas-seal-pending', 'canvas-content-pending'); root.dataset.canvasIntroPhase = 'complete'; return;
   }
   root.classList.add('canvas-seal-pending', 'canvas-content-pending');
-  root.dataset.canvasIntroPhase = 'name';
+  root.dataset.canvasIntroPhase = 'initials';
   main.inert = true;
   const source = [...intro.querySelectorAll('.canvas-intro-name > span')];
   const target = [...main.querySelectorAll('.reading-name-line')];
   let animations = [], ended = false, resolveSkip, skippedIntro = false;
   const skipped = new Promise(resolve => { resolveSkip = resolve; });
   const skip = event => { if (event?.type === 'keydown' && event.key !== 'Escape') return; skippedIntro = true; resolveSkip(); };
-  intro.querySelector('button').addEventListener('click', skip);
+  reduced.addEventListener('change', skip);
   window.addEventListener('keydown', skip);
   window.addEventListener('canvas-intro-skip', skip);
   const finish = () => {
     if (ended) return; ended = true;
     animations.forEach(animation => animation.cancel()); intro.remove(); main.inert = false;
     root.classList.remove('canvas-intro-active', 'canvas-name-moving');
+    reduced.removeEventListener('change', skip);
     window.removeEventListener('keydown', skip);
     window.removeEventListener('canvas-intro-skip', skip);
   };
   try {
-    await new Promise(requestAnimationFrame);
+    const ink = intro.querySelector('.intro-ink');
+    const drawing = ink.getAnimations({ subtree:true });
+    await Promise.race([Promise.allSettled(drawing.map(a => a.finished)), skipped]);
+    if (!skippedIntro) {
+      root.dataset.canvasIntroPhase = 'name';
+      const fade = ink.animate([{opacity:1}, {opacity:0}], {duration:320, fill:'forwards'});
+      const name = intro.querySelector('.canvas-intro-name');
+      const reveal = name.animate([{opacity:0}, {opacity:1}], {delay:180, duration:380, fill:'forwards'});
+      await Promise.race([Promise.all([fade.finished, reveal.finished]), skipped]);
+    }
     const bounds = source.map(span => span.getBoundingClientRect());
     root.classList.add('canvas-name-moving');
     source.forEach((span, i) => {
@@ -36,7 +46,6 @@ export async function openCanvasIntro(main, reduced) {
       ], { duration:1100, delay:140, easing:'cubic-bezier(.22,.8,.22,1)', fill:'both' }));
     });
     animations.push(intro.animate([{ backgroundColor:'var(--paper)' }, { backgroundColor:'transparent' }], { duration:760, delay:360, fill:'forwards' }));
-    intro.querySelector('p').animate([{opacity:1},{opacity:0}],{duration:280,delay:140,fill:'forwards'});
     await Promise.race([Promise.all(animations.map(animation => animation.finished)), skipped]);
   } finally { finish(); }
   if (skippedIntro || reduced.matches || document.hidden) {

@@ -19,9 +19,8 @@
         document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving','canvas-seal-pending','canvas-content-pending');
         document.querySelector('#canvas-portfolio')?.removeAttribute('inert');
       };
-      document.addEventListener('click', event => { if (event.target.closest?.('[data-canvas-skip-intro]')) skipIntro(); });
       document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.documentElement.classList.contains('canvas-intro-active')) skipIntro(); });
-      setTimeout(() => { document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving','canvas-seal-pending','canvas-content-pending'); document.querySelector('#canvas-intro')?.remove(); document.querySelector('#canvas-portfolio')?.removeAttribute('inert'); }, 7500);
+      setTimeout(() => { document.documentElement.classList.remove('canvas-intro-active','canvas-name-moving','canvas-seal-pending','canvas-content-pending'); document.querySelector('#canvas-intro')?.remove(); document.querySelector('#canvas-portfolio')?.removeAttribute('inert'); }, 10000);
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=seal">
@@ -36,7 +35,7 @@
   <link rel="stylesheet" href="assets/project-preview.css">
   <link rel="stylesheet" href="assets/reading-assets.css">
   <link rel="stylesheet" href="assets/vendor/lenis.css">
-  <link rel="stylesheet" href="assets/canvas-edition.css?v=canvas-atlas-1">
+  <link rel="stylesheet" href="assets/canvas-edition.css?v=ink-3">
   <link rel="stylesheet" href="assets/canvas-atlas.css?v=canvas-atlas-1">
 </head>
 <body>
@@ -47,18 +46,21 @@
       <a href="#about" data-canvas-go="about">The person</a>
       <a href="#nippon" data-canvas-go="nippon">The work</a>
       <a href="#skills" data-canvas-go="skills">The practice</a>
-      <a href="#contact" data-canvas-go="contact">Let’s talk ↗</a>
+      <a href="#contact" data-canvas-go="contact">Let’s talk</a>
     </nav>
     <div class="canvas-view-controls">
-      <button type="button" data-canvas-overview aria-pressed="false">Overview <span aria-hidden="true">↗</span></button>
+      <button type="button" data-canvas-overview aria-pressed="false">Overview</button>
       <button type="button" data-canvas-mode>Read view</button>
-      <button type="button" data-canvas-theme aria-label="Turn on dark mode" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+      <button type="button" data-canvas-theme aria-label="Turn on dark mode" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
     </div>
   </header>
-  <div id="canvas-app" tabindex="-1"><p class="canvas-loading">Opening the canvas<span>少々お待ちください</span></p></div>
+  <div id="canvas-app" tabindex="-1"></div>
   <div class="canvas-status" aria-hidden="true"><span class="canvas-route-label"></span><span class="canvas-wind"><svg viewBox="0 0 76 32" fill="none"><path d="M2 8h44c15 0 16 12 5 12M12 15h23c11 0 12 12 1 12M7 23h13"/><path class="wind-petal" d="M58 4q12-3 8 7-11 2-8-7Z"/></svg></span><span class="canvas-scroll-hint">Scroll to travel</span><span class="canvas-route-progress"><span></span></span></div>
-  <div class="canvas-intro" id="canvas-intro"><div class="canvas-intro-name" aria-hidden="true"><span>Cristian</span> <span>Gannaban</span></div><p role="status">Opening the canvas <span lang="ja">風にのって</span></p><button type="button" data-canvas-skip-intro>Skip intro ↗</button></div>
+  <div class="canvas-intro" id="canvas-intro"><div class="canvas-intro-name" aria-hidden="true"><span>Cristian</span> <span>Gannaban</span></div><svg class="intro-ink" aria-hidden="true" viewBox="0 0 172 116" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path pathLength="1" d="M71 29 C68 2 15 1 12 40 Q10 58 12 76 C15 115 68 114 71 87"/>
+    <path pathLength="1" d="M159 29 C156 2 103 1 100 40 Q98 58 100 76 C103 115 159 114 159 80 V62 H135"/>
+  </svg></div>
   <noscript><style>.canvas-intro,.canvas-nav,.canvas-status,#canvas-app{display:none}</style><p class="canvas-loading"><a href="reading.html#plain-home">Read the portfolio</a>.</p></noscript>
-  <script type="module" src="assets/canvas-edition.js?v=canvas-atlas-1"></script>
+  <script type="module" src="assets/canvas-edition.js?v=ink-3"></script>
 </body>
 </html>

@@ -4,9 +4,9 @@ import { mountReadingPolish } from './reading-polish.js';
 import { mountReadingContact } from './reading-contact.js?v=native-contact-20261227';
 import { mountProjectPreview } from './project-preview.js?v=story-20261231';
 import { mountSakura } from './footer-sakura.js?v=story-20261231';
-import { openCanvasIntro } from './canvas-intro.js?v=motion-2';
+import { openCanvasIntro } from './canvas-intro.js?v=ink-3';
 import { mountCanvasAmbient } from './canvas-ambient.js';
-import { mountCanvasTheme } from './canvas-theme.js';
+import { mountCanvasTheme } from './canvas-theme.js?v=ink-3';
 import { mountCanvasAtlas } from './canvas-atlas.js';
 
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
@@ -17,12 +17,12 @@ const travel = 780;
 const definitions = [
   ['home', '', 600, 400, 0, 1440],
   ['about', 'The person', 2500, 700, 0, 1280],
-  ['nippon', 'A client problem, solved', 4500, 450, 0, 1440],
-  ['whered', 'An everyday problem, solved', 6550, 900, 0, 1440],
-  ['index', 'The wider picture', 6500, 2850, 0, 2100],
+  ['nippon', 'Client work', 4500, 450, 0, 1440],
+  ['whered', 'Personal work', 6550, 900, 0, 1440],
+  ['index', 'Project index', 6500, 2850, 0, 2100],
   ['skills', 'The practice', 4150, 2600, 0, 1440],
   ['reviews', 'In their words', 2050, 3000, 0, 1440],
-  ['contact', 'Your next idea', 0, 2600, 0, 1440],
+  ['contact', 'Contact', 0, 2600, 0, 1440],
   ['footer', 'Beyond the canvas', 1780, 4200, 0, 1440],
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,7 +54,7 @@ async function boot() {
     return { key, label, x, y, angle, width, element, height: 900, zoom: 1, stop: index * travel };
   });
   const canvasScenes = scenes.slice(0, -1), footerScene = scenes.at(-1);
-  const shelfTitle = nodes.index.querySelector('h3'); shelfTitle.textContent = 'A few more directions.';
+  const shelfTitle = nodes.index.querySelector('h3'); shelfTitle.textContent = 'More projects';
   world.querySelectorAll('.reading-section-head h2, .reading-shelf-top h3, .client-reviews-heading h3').forEach(heading => heading.classList.add('canvas-brush-title'));
   main.replaceChildren(viewport); app.replaceChildren(main);
   main.querySelectorAll('img').forEach(image => { image.draggable = false; });
@@ -80,9 +80,9 @@ async function boot() {
   const tree = document.createElement('canvas'); landscape.append(redMoon, tree); nodes.home.prepend(landscape);
   const sakura = mountSakura(tree, { placement: 'hero', growth: true, sky: false, layoutSize: true, pixelRatio: 1 });
   let treeEntrance = reduced.matches ? 1 : 0, treePaint = 0, treeValue = -1;
-  const guide = document.createElement('button'); guide.type = 'button'; guide.className = 'canvas-index-cue'; guide.textContent = 'See the whole canvas ↗';
+  const guide = document.createElement('button'); guide.type = 'button'; guide.className = 'canvas-index-cue'; guide.textContent = 'View map';
   guide.addEventListener('click', () => overview()); nodes.home.append(guide);
-  const dojo = document.createElement('a'); dojo.className = 'canvas-dojo'; dojo.href = 'dojo.html#garden'; dojo.textContent = 'Take the scenic route. Enter the dojo ↗'; nodes.footer.append(dojo);
+  const dojo = document.createElement('a'); dojo.className = 'canvas-dojo'; dojo.href = 'dojo.html#garden'; dojo.textContent = 'Enter the dojo'; nodes.footer.append(dojo);
   const atlas=mountCanvasAtlas(canvasScenes,nodes);
 
   let mode = 'linear', lenis, frame = 0, layoutFrame = 0, current = -1, lastY = NaN, width = innerWidth, height = innerHeight;
@@ -202,12 +202,12 @@ async function boot() {
   }
   function overview() {
     if (mode !== 'spatial') return;
-    if(document.documentElement.classList.contains('canvas-intro-active'))document.querySelector('[data-canvas-skip-intro]')?.click();
+    if(document.documentElement.classList.contains('canvas-intro-active'))window.dispatchEvent(new Event('canvas-intro-skip'));
     focusPose = undefined; overviewTarget = overviewTarget ? 0 : 1;
     if (overviewTarget) overviewPose = { ...(endingProgress > 0 ? endingPose : overviewHome) };
     overviewButton.setAttribute('aria-pressed', String(!!overviewTarget)); document.body.classList.toggle('canvas-overview', !!overviewTarget); lastY = NaN;
     if(!overviewTarget&&document.activeElement?.closest('[data-atlas-go]'))overviewButton.focus({preventScroll:true});
-    hint.textContent = overviewTarget ? 'Drag to explore · choose a point to visit' : 'Scroll to travel';
+    hint.textContent = overviewTarget ? 'Drag or use ← → · Enter to visit' : 'Scroll to travel';
   }
   function setMode(next, preserve = true) {
     const key = scenes[Math.max(0, current)].key;
@@ -223,7 +223,7 @@ async function boot() {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('[data-canvas-go]'); if (!link) return;
     event.preventDefault();
-    if(document.documentElement.classList.contains('canvas-intro-active'))document.querySelector('[data-canvas-skip-intro]')?.click();
+    if(document.documentElement.classList.contains('canvas-intro-active'))window.dispatchEvent(new Event('canvas-intro-skip'));
     go(link.dataset.canvasGo, { focus: true });
   });
   overviewButton.addEventListener('click', overview);
@@ -241,10 +241,28 @@ async function boot() {
     overviewPose.x = drag.originX - dx / overviewPose.zoom; overviewPose.y = drag.originY - dy / overviewPose.zoom;
     lastY = NaN;
   });
-  window.addEventListener('pointerup', () => {
-    if (!drag) return;
-    suppressClick = drag.moved; drag = undefined; document.body.classList.remove('canvas-dragging');
+  function finishDrag(event) {
+    if (!drag || (event.pointerId != null && event.pointerId !== drag.pointer)) return;
+    suppressClick = event.type === 'pointerup' && drag.moved;
+    drag = undefined;
+    document.body.classList.remove('canvas-dragging');
     if (suppressClick) setTimeout(() => { suppressClick = false; }, 0);
+  }
+  for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, finishDrag);
+
+  window.addEventListener('keydown', event => {
+    if (!overviewTarget || drag || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (document.querySelector('dialog[open]')) return;
+    const markers = [...main.querySelectorAll('[data-atlas-go][tabindex="0"]')];
+    if (!markers.length) return;
+    event.preventDefault();
+    const index = markers.indexOf(document.activeElement);
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const next = index < 0 ? (step > 0 ? 0 : markers.length - 1) : (index + step + markers.length) % markers.length;
+    overviewPose = { ...(endingProgress > 0 ? endingPose : overviewHome) };
+    lastY = NaN;
+    markers[next].focus({ preventScroll: true });
   });
   main.addEventListener('click', event => {
     if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); return; }
@@ -271,7 +289,10 @@ async function boot() {
       }
     }
   });
-  window.addEventListener('wheel', () => { focusPose = undefined; if (overviewTarget) { overviewTarget = 0; overviewButton.setAttribute('aria-pressed', 'false'); document.body.classList.remove('canvas-overview'); } }, { passive: true });
+  window.addEventListener('wheel', () => {
+    focusPose = undefined;
+    if (overviewTarget) overview();
+  }, { passive: true });
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (overviewTarget) overview();
@@ -289,6 +310,16 @@ async function boot() {
   await Promise.allSettled([prepare(scenes[0]), document.fonts.ready]); layout(); go(routeKey(), { instant: true, history: false });
   await openCanvasIntro(main, reduced);
   syncScroll();
+  if (!wide.matches && !reduced.matches && 'IntersectionObserver' in window) {
+    const arrivals = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        arrivals.unobserve(target);
+        if (mode === 'linear' && !reduced.matches) target.classList.add('ink-arrival');
+      }
+    }, {rootMargin:'0px 0px -6%'});
+    main.querySelectorAll('.canvas-scene-tag, .reading-bio, .reading-project-image-link, .reading-contact-copy, .client-reviews-heading, #plain-skills article').forEach(el => arrivals.observe(el));
+  }
   const growthStart = performance.now();
   function enterTree(now) { treeEntrance = reduced.matches ? 1 : ease(clamp((now - growthStart) / 1050)); if (treeEntrance < 1) requestAnimationFrame(enterTree); }
   requestAnimationFrame(enterTree);
@@ -296,7 +327,7 @@ async function boot() {
 }
 boot().catch(error => {
   document.documentElement.classList.remove('canvas-intro-active', 'canvas-name-moving', 'canvas-seal-pending', 'canvas-content-pending'); document.querySelector('#canvas-intro')?.remove();
-  console.error(error); app.innerHTML = '<p class="canvas-loading">The canvas could not open. <a href="reading.html#plain-home">Read the portfolio ↗</a></p>';
+  console.error(error); app.innerHTML = '<p class="canvas-loading">The canvas could not open. <a href="reading.html#plain-home">Read the portfolio</a></p>';
 });
 
 mountCanvasTheme(document.querySelector('button[data-canvas-theme]'), reduced);
