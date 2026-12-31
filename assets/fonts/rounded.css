@@ -1,0 +1,11 @@
+@font-face {
+  font-family:Dosis;
+  src:url('dosis.woff2') format('woff2');
+  font-weight:200 800;
+  font-display:swap;
+}
+html:root {
+  --display:Dosis,'Arial Narrow',sans-serif;
+  --sans:Dosis,'Zen Kaku Gothic New',sans-serif;
+  --mono:var(--sans);
+}

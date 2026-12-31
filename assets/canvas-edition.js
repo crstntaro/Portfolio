@@ -4,7 +4,7 @@ import { mountReadingPolish } from './reading-polish.js?v=lucide';
 import { mountReadingContact } from './reading-contact.js?v=native-contact-20261227';
 import { mountProjectPreview } from './project-preview.js?v=story-20261231';
 import { mountSakura } from './footer-sakura.js?v=story-20261231';
-import { openCanvasIntro } from './canvas-intro.js?v=ink-4';
+import { openCanvasIntro } from './canvas-intro.js?v=bloom-1';
 import { mountCanvasAmbient } from './canvas-ambient.js';
 import { mountCanvasTheme } from './canvas-theme.js?v=ink-3';
 import { mountCanvasAtlas } from './canvas-atlas.js';

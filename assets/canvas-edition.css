@@ -131,7 +131,9 @@ html .canvas-portfolio { --reading-bg:var(--paper); --reading-surface:var(--surf
 .canvas-portfolio .reading-shelf-controls { display:none; }
 .canvas-portfolio .reading-project-track { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; gap:45px; margin:0; padding:0; overflow:visible; }
 .canvas-portfolio .reading-project-track article { padding:0 0 20px; background:none; border:0; border-bottom:1px solid #24251f35; }
-.canvas-portfolio .reading-project-track article > p:not(.project-category) { display:none; }
+.canvas-portfolio .reading-project-track article > p:not(.project-category,.project-tools) { display:block; margin:0 0 15px; color:var(--ink); font:500 24px/1.42 var(--sans); }
+[data-canvas-mode="linear"] .reading-project-track article > p:not(.project-category,.project-tools) { font-size:18px; }
+.canvas-portfolio .reading-project-track article > .project-tools { display:none; }
 .canvas-portfolio .reading-project-track article > .project-category { margin:22px 0 10px; color:var(--vermillion); font-size:20px; }
 .canvas-portfolio .reading-project-track article h3 { margin:0 0 15px; font:700 42px/1.02 var(--display); }
 .canvas-portfolio .reading-project-track img { aspect-ratio:1.6; border:0; }
@@ -358,3 +360,27 @@ body:not(.canvas-spatial) .canvas-status { display:none; }
 }
 .canvas-portfolio .reading-section-head { margin-bottom:32px; }
 .canvas-portfolio .reading-hero h1 { line-height:.97; letter-spacing:-.01em; }
+
+:root[data-canvas-theme="light"] { --paper:#f8edda; --muted:#53453b; }
+[data-canvas-theme="light"] .canvas-ambient::before {
+  content:""; position:absolute; inset:0; opacity:.22;
+  background:url(aged-washi.jpg) center / cover;
+  mix-blend-mode:multiply;
+}
+[data-canvas-theme="light"] .canvas-ambient {
+  background:radial-gradient(ellipse at 92% 34%, #df8a7c4d, transparent 45%),
+             radial-gradient(ellipse at 8% 100%, #9ca98948, transparent 46%);
+}
+[data-canvas-theme="light"] .canvas-landscape-moon { opacity:.38; background:#d24a33; }
+[data-canvas-theme="light"] .canvas-landscape canvas { opacity:.85; }
+[data-canvas-theme="light"] .canvas-ambient-petal { background:#b44b62; }
+@media (max-width:650px) {
+  [data-canvas-theme="light"] .canvas-landscape { opacity:.82; }
+  .canvas-portfolio .reading-hero h1 { font-size:min(17vw,100px); }
+}
+.canvas-portfolio .reading-hero h1, .canvas-intro-name { font-weight:550; }
+.canvas-portfolio .reading-name-line.ink-signature {
+  background:linear-gradient(105deg,var(--ink) 38%,var(--vermillion) 50%,var(--ink) 62%) 100% 0 / 300% 100%;
+  background-clip:text;
+  color:transparent;
+}

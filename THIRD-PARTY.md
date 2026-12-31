@@ -22,3 +22,5 @@ The canvas typography uses Barlow Condensed (600/700), IBM Plex Sans (variable 4
 - Use: smooth wheel scrolling drives the portfolio canvas camera and its alternative reading flow. Touch, keyboard, fields, and modal dialogs retain native input. Document scrolling and camera transforms share one animation clock. The controller is removed for the dojo and reduced-motion settings.
 
 [Lucide](https://lucide.dev/) 0.468.0 SVG icons are bundled as a local sprite with adjusted stroke weight. [ISC and MIT notices](assets/vendor/lucide-LICENSE.txt).
+
+[Dosis](https://github.com/impallari/Dosis) variable Latin font from Fontsource 5.2.5, [SIL Open Font License](assets/fonts/dosis-LICENSE.txt).

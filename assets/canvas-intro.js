@@ -71,6 +71,14 @@ export async function openCanvasIntro(main, reduced) {
   const reveals = [...main.querySelectorAll('.reading-hero-eyebrow, .reading-hero-role, .reading-hero-japanese, .canvas-index-cue')].map((element, index) => element.animate([
     { opacity:0, transform:'translate3d(0,12px,0)' }, { opacity:1, transform:'translate3d(0,0,0)' },
   ], { duration:700, delay:index * 90, easing:'cubic-bezier(.22,.8,.22,1)', fill:'both' }));
+  // A single vermilion glint follows the lettering as each line settles.
+  target.forEach((line, i) => {
+    line.classList.add('ink-signature');
+    const sweep = line.animate([{backgroundPosition:'100% 0'}, {backgroundPosition:'0% 0'}],
+      {duration:1300, delay:i*200, easing:'ease-in-out'});
+    sweep.finished.finally(() => line.classList.remove('ink-signature')).catch(() => {});
+    reveals.push(sweep);
+  });
   const seal = main.querySelector('.reading-signature-seal');
   if (seal) reveals.push(seal.animate([
     { transform:'rotate(-14deg) scale(.5)', opacity:0 }, { transform:'rotate(-6deg) scale(1.1)', opacity:1, offset:.7 }, { transform:'rotate(-8deg) scale(1)', opacity:1 },

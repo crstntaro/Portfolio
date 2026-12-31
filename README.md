@@ -2,7 +2,7 @@
 
 An open canvas of ideas and work at [crstntaro.dev](https://crstntaro.dev/). Cream paper, ink, a vermilion moon, original sakura artwork, and an optional explorable dojo.
 
-Typography pairs bold Barlow Condensed headlines with IBM Plex Sans copy and IBM Plex Mono labels. Japanese accents use the existing local Japanese font stack. The fonts and licenses are served locally; the name entrance uses matching letter spacing and proportions throughout its handoff.
+Dosis carries the rounded lettering of the drawn initials through headlines, copy and labels. Japanese accents use the existing local Japanese font stack. The fonts and licenses are served locally; the name entrance uses matching letter spacing and proportions throughout its handoff.
 
 ## Run locally
 
